@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/repo-profile.schema.json",
+  "title": "Goat It Agents repository profile",
+  "description": "Declarative profile placed at the root of a Goat It consuming repository as goat-it-agents.json. It tells the adaptation prompt which agents, skills and slash commands the repository enables, which shell scripts and quality gate it uses, and where its memory/configuration lives. Capabilities and fixed paths are intentionally not part of this schema: variation is derived from repo.kind, agents.enabled, skills.enabled, slashCommands.enabled and scripts/qualityGate; conventions are fixed in AGENTS.md (docs/architecture.md, docs/specs/, docs/plans/, docs/audits/).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "repo",
+    "agents",
+    "skills",
+    "slashCommands",
+    "scripts",
+    "qualityGate",
+    "memory",
+    "issueReporting"
+  ],
+  "properties": {
+    "$schema": {
+      "title": "JSON Schema reference",
+      "description": "URI of the strict profile schema. Use https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/repo-profile.schema.json.",
+      "type": "string",
+      "format": "uri",
+      "examples": [
+        "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/repo-profile.schema.json"
+      ]
+    },
+    "schemaVersion": {
+      "title": "Profile schema version",
+      "description": "Version of the profile contract. Must be 1 while this schema is current; bump together with the schema.",
+      "const": 1
+    },
+    "repo": {
+      "title": "Repository identity",
+      "description": "Identity and stack of the consuming repository.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "kind", "description", "baseBranch", "stack"],
+      "properties": {
+        "slug": {
+          "title": "Repository slug",
+          "description": "GitHub repository name in lowercase kebab-case, matching the directory name and used to resolve the goat-audit pack via registry.json.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "examples": ["goat-it-api", "goat-it-web-admin", "goat-it-web-game", "goat-it-infra"]
+        },
+        "kind": {
+          "title": "Repository kind",
+          "description": "High-level repository type used by the adapter to select agent/skill/command variants. api = backend HTTP API, web = frontend application, infra = infrastructure-as-code repository.",
+          "type": "string",
+          "enum": ["api", "web", "infra"],
+          "examples": ["web"]
+        },
+        "baseBranch": {
+          "title": "Base branch",
+          "description": "Branch from which feature branches are created and against which pull requests target. Use develop for repositories with a develop integration branch and main (or equivalent) for repositories that only have a main branch (for example infra). Never a feature branch.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
+          "minLength": 1,
+          "examples": ["develop", "main"]
+        },
+        "description": {
+          "title": "Repository description",
+          "description": "One-line human description injected into adapted agent descriptions and prompts.",
+          "type": "string",
+          "minLength": 1,
+          "examples": ["Goat It web administration front-end"]
+        },
+        "stack": {
+          "title": "Technology stack",
+          "description": "Technology identifiers injected into adapted agent prompts. Set a field to null when it does not apply (for example framework for an infrastructure repository).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["language", "framework", "runtime", "packageManager"],
+          "properties": {
+            "language": {
+              "title": "Primary language",
+              "description": "Primary implementation language, or a short slash-separated list for polyglot repositories.",
+              "type": ["string", "null"],
+              "minLength": 1,
+              "examples": ["TypeScript", "Shell/YAML"]
+            },
+            "framework": {
+              "title": "Framework",
+              "description": "Main framework or platform, or null when not applicable.",
+              "type": ["string", "null"],
+              "minLength": 1,
+              "examples": ["NestJS 12", "Nuxt 4", null]
+            },
+            "runtime": {
+              "title": "Runtime",
+              "description": "Execution runtime or system platform, or null when not applicable.",
+              "type": ["string", "null"],
+              "minLength": 1,
+              "examples": ["Node.js", "Docker Compose", null]
+            },
+            "packageManager": {
+              "title": "Package manager",
+              "description": "Package or task runner used by the repository, or null when none exists (for example a Makefile-only repository may still use 'make' here or null).",
+              "type": ["string", "null"],
+              "minLength": 1,
+              "examples": ["pnpm", "make", null]
+            }
+          }
+        }
+      }
+    },
+    "agents": {
+      "title": "Enabled agents",
+      "description": "Explicit allow-list of canonical agents generated into the consuming repository.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "title": "Enabled agent IDs",
+          "description": "Canonical agent IDs to generate. The adapter validates mandatory skill dependencies for every enabled agent (for example brainstormer requires brainstorming, docs-fetcher requires context7, plan-writer requires writing-plans, goat-auditor requires goat-audit, receiving-code-review requires receiving-code-review).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "brainstormer",
+              "docs-fetcher",
+              "final-reviewer",
+              "gatekeeper",
+              "git-operator",
+              "goat-auditor",
+              "implementer",
+              "orchestrator",
+              "plan-writer",
+              "receiving-code-review"
+            ]
+          },
+          "examples": [
+            [
+              "brainstormer",
+              "docs-fetcher",
+              "final-reviewer",
+              "gatekeeper",
+              "git-operator",
+              "implementer",
+              "orchestrator",
+              "plan-writer",
+              "receiving-code-review"
+            ]
+          ]
+        }
+      }
+    },
+    "skills": {
+      "title": "Enabled skills",
+      "description": "Explicit allow-list of canonical skills copied/adapted into the consuming repository. Every skill required by an enabled agent must be present.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "title": "Enabled skill IDs",
+          "description": "Canonical skill IDs (kebab-case, matching the central skill directory). writing-skills is maintained only in goat-it-agents and is not selectable here. goat-audit resolves stack-specific references through the repository's audit pack; unit-testing and acceptance-testing include stack-specific references. create-faketory and create-mock were removed from the catalog.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "acceptance-testing",
+              "brainstorming",
+              "context7",
+              "goat-audit",
+              "receiving-code-review",
+              "report-agent-issue",
+              "unit-testing",
+              "writing-plans"
+            ]
+          },
+          "examples": [
+            [
+              "brainstorming",
+              "context7",
+              "receiving-code-review",
+              "report-agent-issue",
+              "unit-testing",
+              "acceptance-testing",
+              "writing-plans"
+            ]
+          ]
+        }
+      }
+    },
+    "slashCommands": {
+      "title": "Enabled slash commands",
+      "description": "Explicit allow-list of canonical slash commands generated into the consuming repository.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "title": "Enabled command names",
+          "description": "Canonical command names (without the leading slash). implement-eslint-rules applies only to repositories with ESLint rules; translate-questions is API-only; write-release-changelog is web-game-only; report-agent-issue is core and should be enabled everywhere.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "goat-audit",
+              "implement-eslint-rules",
+              "implement-oxlint-rules",
+              "lint-acceptance-tests",
+              "lint-unit-tests",
+              "report-agent-issue",
+              "translate-questions",
+              "write-release-changelog"
+            ]
+          },
+          "examples": [
+            [
+              "goat-audit",
+              "implement-eslint-rules",
+              "implement-oxlint-rules",
+              "lint-acceptance-tests",
+              "lint-unit-tests",
+              "report-agent-issue"
+            ]
+          ]
+        }
+      }
+    },
+    "scripts": {
+      "title": "Project scripts",
+      "description": "Named shell commands the adapted agents may reference. Keys are lowerCamelCase identifiers; qualityGate and agent prompts refer to them by key. Values are executed by the repository's own tooling and are listed in the consuming repository's quality documentation.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "examples": [
+        {
+          "lintFix": "pnpm run lint:oxlint:fix",
+          "typecheck": "pnpm run typecheck",
+          "unitTests": "pnpm run test:unit:cov",
+          "acceptanceTests": "pnpm run test:acceptance"
+        }
+      ]
+    },
+    "qualityGate": {
+      "title": "Quality gate order",
+      "description": "Ordered list of script keys from scripts that the gatekeeper and other agents must run, in this exact order. Every entry must exist in scripts; the semantic validator rejects unknown keys and unused or missing required steps for the repository kind.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "examples": [
+        ["lintFix", "typecheck", "unitTests", "acceptanceTests"]
+      ]
+    },
+    "models": {
+      "title": "Model overrides",
+      "description": "Optional model overrides applied when generating agent frontmatter. Canonical agents are model-agnostic and inherit the session/parent model; set default for the repository default model and agents for per-agent overrides. Omit to inherit.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "$ref": "#/$defs/modelRef",
+          "title": "Default model",
+          "description": "Model written as the default in the consuming repository config, in provider/model or provider/model#variant form."
+        },
+        "agents": {
+          "title": "Per-agent model overrides",
+          "description": "Map of canonical agent ID to provider/model or provider/model#variant. The adapter writes model: into generated agent frontmatter only for agents listed here.",
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "brainstormer",
+              "docs-fetcher",
+              "final-reviewer",
+              "gatekeeper",
+              "git-operator",
+              "goat-auditor",
+              "implementer",
+              "orchestrator",
+              "plan-writer",
+              "receiving-code-review"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/modelRef"
+          }
+        }
+      }
+    },
+    "memory": {
+      "title": "MemPalace memory protocol",
+      "description": "MemPalace configuration for the consuming repository. Agents query this wing at session start and write the session diary and durable learnings at the end.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "wing", "rooms"],
+      "properties": {
+        "enabled": {
+          "title": "Memory enabled",
+          "description": "Whether agents follow the MemPalace protocol in this repository. Memory must never block the task.",
+          "type": "boolean",
+          "examples": [true]
+        },
+        "wing": {
+          "title": "MemPalace wing",
+          "description": "Canonical MemPalace wing name for the repository.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "examples": ["wing_project_goat-it-api"]
+        },
+        "rooms": {
+          "title": "MemPalace rooms",
+          "description": "Rooms used inside the wing. Use an empty array only when the repository has no room taxonomy.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "examples": [["architecture", "workflow", "decisions", "bugs", "setup"]]
+        }
+      }
+    },
+    "permissions": {
+      "title": "Repository permission extensions",
+      "description": "Optional repository-specific permission extensions added on top of the canonical role presets and scripts. Use only for commands or paths that cannot be derived from scripts and skills; the baseline allow/deny rules stay canonical.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "extraShellAllow": {
+          "title": "Extra shell allow patterns",
+          "description": "Additional V2 shell resource patterns to allow (scanner-produced command strings). Keep them narrow and read-only where possible.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "extraEditAllow": {
+          "title": "Extra edit allow paths",
+          "description": "Additional V2 edit resources to allow (globs relative to the repository root).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "extraReadDeny": {
+          "title": "Extra read deny paths",
+          "description": "Additional V2 read resources to deny (globs relative to the repository root).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        }
+      }
+    },
+    "deviations": {
+      "title": "Explicit local deviations",
+      "description": "One-off prose deltas from canonical agent behavior, injected verbatim into the generated agent prompt under 'Local deviations'. Use this instead of editing generated files; systematic variation belongs in repo.kind, enabled lists, scripts or capabilities-free derivation.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent", "text"],
+        "properties": {
+          "agent": {
+            "title": "Target agent",
+            "description": "Canonical agent ID the deviation applies to.",
+            "type": "string",
+            "enum": [
+              "brainstormer",
+              "docs-fetcher",
+              "final-reviewer",
+              "gatekeeper",
+              "git-operator",
+              "goat-auditor",
+              "implementer",
+              "orchestrator",
+              "plan-writer",
+              "receiving-code-review"
+            ]
+          },
+          "text": {
+            "title": "Deviation text",
+            "description": "Verbatim instruction appended to the generated agent prompt.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "default": []
+    },
+    "issueReporting": {
+      "title": "Agent issue reporting",
+      "description": "Controls whether agents may report problems with shared definitions to antoinezanardi/goat-it-agents through the report-agent-issue flow.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "title": "Issue reporting enabled",
+          "description": "Enable ask-first reporting of agent/skill/command/permission problems to antoinezanardi/goat-it-agents. Target repository, labels and template are fixed centrally.",
+          "type": "boolean",
+          "examples": [true]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "modelRef": {
+      "title": "Model reference",
+      "description": "OpenCode model reference in provider/model form with an optional #variant suffix.",
+      "type": "string",
+      "pattern": "^[^/\\s]+/[^/\\s]+(#.+)?$",
+      "examples": ["opencode-go/deepseek-v4.1-flash", "opencode-go/gpt-6-luna#high"]
+    }
+  }
+}
