@@ -7,7 +7,7 @@ Agent prompts do not duplicate these checklists. When a rulebook file applies to
 ## 1. How this rulebook is resolved and amended
 
 - **Central source:** `antoinezanardi/goat-it-agents/goat-rulebook/` owns the shared baseline, generic family stack defaults (`families/<kind>/`) and the repository Goat Audit packs (`packs/<slug>/`, audit checklists and metadata only), with strict schemas in `schemas/`.
-- **Resolution:** adaptation selects the audit pack from the profile's `repo.slug` and `repo.kind` through `goat-rulebook/registry.json`. Non-audit files compose shared + generic family layers + consumer overlay; audit files compose shared audit core + optional family audit layer + audit pack + consumer overlay. The category index in `audit/index.md` is rendered from the audit manifest and composed reference check lines.
+- **Resolution:** adaptation selects the audit pack from the profile's `repo.slug` and `repo.kind` through `goat-rulebook/registry.json`. Non-audit files compose shared + generic family layers + consumer overlay; audit files compose shared audit core + optional family audit layer + audit pack + consumer overlay. The category index in `audit/index.md` is rendered from the audit manifest and the final composed, overlaid reference check lines.
 - **Consumer overlay:** the consuming repository owns a committed `goat-rulebook/` source directory with `overlay.json` (`append` or `replace` operations; no delete). It carries repository-specific non-audit rules (gate relevance, test checklists, ignored paths, review deltas) and repository-specific audit checklist amendments. The normal repository change cycle applies them; adaptation re-composes `.opencode/goat-rulebook/`. Repository docs (`AGENTS.md`, `docs/*`) remain authoritative for project facts.
 - **Shared, family and audit-pack changes** are reworked upstream in `antoinezanardi/goat-it-agents` — never by editing `.opencode/goat-rulebook/**`.
 - **Managed files:** `.opencode/goat-rulebook/**` is generated and read-only. Never edit it directly; edits are overwritten by the next adaptation.
@@ -30,10 +30,10 @@ Agent prompts do not duplicate these checklists. When a rulebook file applies to
 |---|---|
 | `index.md` | This entry point: resolution, authority, file map, selective loading map and conventions. |
 | `review.md` | Review checklist: architecture and file placement, naming, companions, dependencies, code conventions, Definition of Done/domain invariants, security, configuration/documentation drift, ignored paths and verdict blockers. |
-| `gates.md` | Quality-gate execution contract: step order, relevance rules for skipping, auto-fix constraints, pack-specific safe commands and prohibitions. |
+| `gates.md` | Quality-gate execution contract: step order, relevance rules for skipping, auto-fix constraints, family/consumer-overlay-specific safe commands and prohibitions. |
 | `audit/unit-tests.md` | Unit-test audit contract: classification method, violation/reporting rules, fix discipline and the repository tag index/established patterns appended from the consumer overlay (pointing to the repo's unit-testing docs). |
-| `audit/acceptance-tests.md` | Acceptance-test audit contract: classification method, violation/reporting rules, Cucumber execution rules pointer, fix discipline and the repository tag index/established patterns appended from the consumer overlay (pointing to the repo's acceptance-testing docs). |
-| `triage.md` | Shared triage interaction contract: compact triage list first, then one full Review Point Card per point, one `question` per point (tailored options + `Elaborate`), never batched, decision summary. |
+| `audit/acceptance-tests.md` | Acceptance-test audit contract: classification method, violation/reporting rules, acceptance-test execution rules pointer, fix discipline and the repository tag index/established patterns appended from the consumer overlay (pointing to the repo's acceptance-testing docs). |
+| `triage.md` | Shared triage interaction contract: compact triage list first, then one full Review Point Card per point, one `question` per point (tailored options + `Elaborate`), never batched by default, decision summary. |
 | `audit/index.md` | GOAT-audit contract: modes (full, partial, diff, plan, design), iron rules, check format/IDs/outcomes, Core/Target tiers, severity/grading/release/platinum verdicts, category index and triggers, decision-note protocol, diff-mode procedure and checklist maintenance. |
 | `audit/evidence.md` | Evidence tiers, safe audit commands, runtime probes, measured-data rules and pack-specific evidence profile. |
 | `audit/triage.md` | Audit triage flow: finding-to-artifact mapping (public issue, private draft advisory, decision note), duplicates, follow-up log, Appendix B reconciliation and `git-operator` handoffs. |
@@ -63,11 +63,11 @@ Load only what the current work needs. Use headings and each reference's `## Con
 - **Shared status codes:** `DONE`, `DONE_WITH_CONCERNS`, `BLOCKED`, `NEEDS_CONTEXT`, `NEEDS_PROBE`, `PASS`, `FAIL`.
 - **Question tool:** every user-facing `question` call follows the `Elaborate` contract in `AGENTS.md` §4 (one question at a time; an `Elaborate` option is always present; selecting it re-explains the same question without treating it as an answer).
 - **Severity and grades:** the audit contract defines the single severity scale, grade formula, release verdict and priority mapping (`audit/index.md`).
-- **Names:** removed skills, commands and legacy workflow naming never appear in generated definitions or rulebook files.
+- **Names:** generated definitions and rulebook files use only canonical catalog names and current workflow paths.
 - **No training-data facts:** external behavior is fetched and cited; checklist sources are maintained and verified.
 
 ## 6. Maintenance and validation
 
 - All rulebook sources are validated against strict JSON Schemas (`schemas/goat-rulebook-registry.schema.json`, `schemas/goat-rulebook-pack.schema.json`, `schemas/goat-rulebook-overlay.schema.json`) plus semantic validation.
-- Semantic rules: registry, audit pack, family and profile consistency; packs contribute only to audit outputs; every manifest layer and reference exists; layer order is shared → family → pack; every fixed output file is produced; check IDs are gap-free per category and check lines carry valid attributes; generated category index totals match the reference files; overlay operations only touch allowed fixed targets and never escape the overlay directory; the consumer overlay never deletes.
+- Semantic rules: registry, audit pack, family and profile consistency; packs contribute only to audit outputs; every manifest layer and reference exists; layer order is shared → family → pack; every fixed output file is produced; check IDs follow the unique semantic slug format per category and check lines carry valid attributes; generated category index totals match the reference files; overlay operations only touch allowed fixed targets and never escape the overlay directory; the consumer overlay never deletes.
 - Central catalog and every adapted repository run the same validation. A rulebook change is complete only when schema and semantic validation pass.

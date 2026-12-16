@@ -1,6 +1,6 @@
 # Full audit report template
 
-Skeleton of `docs/audits/GOAT-AUDIT-YYYY-MM-DD[-N].md`. Replace every `<…>` placeholder, keep the headings and their order, and never overwrite an existing report: the report lives in the gitignored `docs/audits/` workspace (it may list unfixed weaknesses) and is published to `goat-plans` through `git_operator` when appropriate.
+Skeleton of `docs/audits/GOAT-AUDIT-YYYY-MM-DD[-N].md`. Replace every `<…>` placeholder, keep the headings and their order, and never overwrite an existing report: the report lives in the gitignored `docs/audits/` workspace (it may list unfixed weaknesses). A report containing any 🔒 finding or detail is withheld from `publish-docs` (it stays local and gitignored) or published only as a sanitized copy that replaces each 🔒 finding with a sanitized summary citing the private advisory or link and contains no exploit path, secret or PII detail. Reports without 🔒 findings are published to `goat-plans` through `git-operator` when appropriate.
 
 **Kind:** report skeleton, not a category checklist. **Read by:** `/goat-audit` only. **Decision docs:** the mapped decision docs declared by the repository audit pack.
 
@@ -121,12 +121,12 @@ This table is authoritative for triage resumability; Appendix B mirrors it.
 ## Appendix A — Check status matrix
 
 ### <CODE>
-- PASS: `[<CODE>-01]`, `[<CODE>-02]`, …
-- FAIL: `[<CODE>-09]`, …
-- N/A: `[<CODE>-…]` (<reason>)
-- GAP: `[<CODE>-…]` (<missing capability>) *(packs with reach checks only)*
-- UNVERIFIED: `[<CODE>-…]` (<reason>)
-- DECIDED: `[<CODE>-…]` (`docs/…md:<line>`)
+- PASS: `[<CODE>-<SLUG>]`, …
+- FAIL: `[<CODE>-<SLUG>]`, …
+- N/A: `[<CODE>-<SLUG>]` (<reason>)
+- GAP: `[<CODE>-<SLUG>]` (<missing capability>) *(packs with reach checks only)*
+- UNVERIFIED: `[<CODE>-<SLUG>]` (<reason>)
+- DECIDED: `[<CODE>-<SLUG>]` (`docs/…md:<line>`)
 
 <One block per audited category, in category order of `audit/index.md`. Every check of every audited reference appears exactly once.>
 
@@ -135,8 +135,8 @@ This table is authoritative for triage resumability; Appendix B mirrors it.
 ```json
 [
   {
-    "id": "SEC-01",
-    "fingerprint": "SEC-01::src/path/to/file.ts",
+    "id": "SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD",
+    "fingerprint": "SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD::src/path/to/file.ts",
     "title": "Every business route is guarded by the audience API key",
     "severity": "high",
     "status": "confirmed",
@@ -150,20 +150,20 @@ This table is authoritative for triage resumability; Appendix B mirrors it.
 
 ### Field rules
 
-- `id` — the `[CODE-NN]` check ID; a finding keeps the ID of the check it violates.
-- `fingerprint` — `<ID>::<subject>`; the subject is the normalized primary evidence path without line numbers (repo-relative) or a resource key (`gh:rulesets`, `live:production:/health`, `artifact:dist/main.js`).
+- `id` — the stable semantic slug check ID `[<CODE>-<SLUG>]` (stored without brackets in this JSON); a finding keeps the slug of the check it violates.
+- `fingerprint` — `<ID>::<subject>`; `<ID>` is the stable semantic slug check ID, so the fingerprint remains stable across audits because slugs are permanent and never reused. The subject is the normalized primary evidence path without line numbers (repo-relative) or a resource key (`gh:rulesets`, `live:production:/health`, `artifact:dist/main.js`).
 - `title` — the check title, or a shorter subject when the finding is narrower than the check.
 - `severity` — `critical` | `high` | `medium` | `low` | `info`. Info findings are indexed but never triaged.
 - `status` — `confirmed` | `gap` | `decided` | `discarded`.
 - `private` — `true` when the finding carries 🔒. A 🔒 finding never pairs with `decision: issue` or `comment`; only `advisory`, `accepted-risk`, `not-applicable`, `false-positive`, `skipped` or `pending` are valid, and public handling requires the maintainer to clear the mark first.
-- `decision` — `issue` | `advisory` | `comment` | `accepted-risk` | `not-applicable` | `false-positive` | `skipped` | `pending`. A `gap` uses `issue` (feature or performance) or `skipped`; it never uses a decision note.
+- `decision` — `issue` | `advisory` | `comment` | `accepted-risk` | `not-applicable` | `false-positive` | `skipped` | `pending`. A high or critical GOAT finding ends in a fix (with its documented fix path), a recorded artifact handoff (`issue`/`advisory`/`comment` with an artifact link), or a recorded push-back decision note (`accepted-risk`/`not-applicable`/`false-positive`); `pending` or `skipped` without a recorded artifact is limited to medium, low and info findings. A `gap` uses `issue` (feature or performance) or `skipped`; it never uses a decision note.
 - `artifact` — `#612` | `GHSA-xxxx-xxxx-xxxx` | `docs/security.md:80` | `null`.
 - `duplicate_of` — `null`, or the ID of the finding that reports the same evidence path and root cause in another category. Resolve the group before creating any artifact: one artifact is created for a duplicate group and the same artifact is recorded on every member.
-- Delta computation against the previous report compares fingerprints: **Resolved** (was FAIL, now PASS/N/A), **Still open**, **New**, **Regressed** (Resolved in an earlier report or PASS previously, now FAIL), **Newly decided** (now DECIDED), **Still a gap** (was GAP, still GAP), **Closed gap** (was GAP, now PASS).
+- Delta computation against the previous report compares fingerprints: **Resolved** (was FAIL, now PASS/N/A), **Still open**, **New**, **Regressed** (Resolved in an earlier report or PASS previously, now FAIL), **Newly decided** (now DECIDED), **Still a gap** (was GAP, still GAP), **Closed gap** (was GAP, now PASS). When comparing against an older report produced before slug check IDs, reconcile its findings by check title once before comparing fingerprints.
 ````
 
 ## Notes
 
 - This template is repository-neutral; category rows and section H3 headings follow the category index generated in `audit/index.md` from the repository audit pack.
 - If the repository pack includes `Target: reach` checks, keep the GAP column, Platinum readiness line, Platinum gaps subsection, GAP statuses and Appendix A GAP line; omit them for packs without reach checks.
-- Never link the local gitignored report from public issues; the report is published only through `git_operator publish-docs` to `goat-plans`.
+- Never link the local gitignored report from public issues; the report is published only through `git-operator publish-docs` to `goat-plans` when appropriate. A report containing any 🔒 finding or detail is withheld from `publish-docs` (it stays local and gitignored) or published only as a sanitized copy that replaces each 🔒 finding with a sanitized summary citing the private advisory or link and contains no exploit path, secret or PII detail.

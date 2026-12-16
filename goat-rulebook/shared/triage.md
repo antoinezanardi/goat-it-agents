@@ -5,7 +5,7 @@ This file defines the universal contract for presenting findings to the maintain
 ## 1. Preparation before any question
 
 - **Collect everything first.** Build the complete finding list before triage starts; never begin triage while collection is incomplete. An unavailable source is recorded as `not collected — reason`, never silently skipped.
-- **Stable IDs.** Assign a stable ID to every point (point IDs such as `P1…Pn`, or audit check IDs such as `[SEC-01]`). Merge exact duplicates under one ID keeping all source references; keep distinct claims separate.
+- **Stable IDs.** Assign a stable ID to every point (point IDs such as `P1…Pn`, or audit check IDs such as `[SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD]`). Merge exact duplicates under one ID keeping all source references; keep distinct claims separate.
 - **Verify every claim against the codebase.** Read the cited files/lines and surrounding code, imports, types, callers, tests and docs with read-only tools. Never trust a reviewer's report without reading the code. Library, framework, API or tool behavior claims are verified through `docs-fetcher`/Context7 (one library or tool per dispatch), never training data; otherwise mark `⚠️ UNVERIFIED`.
 - **Evaluate in context.** Judge against `AGENTS.md`, `docs/architecture.md`, the Goat Rulebook, existing tests/callers/compatibility, YAGNI and binding GOAT/decision notes. Assign a verdict:
   - **✅ Agreed — valid**
@@ -60,7 +60,7 @@ Rules:
 - Option labels state the plain consequence; include a recommendation when possible.
 - Every question includes an `Elaborate` option and follows the `AGENTS.md` §4 contract: when selected, never treat it as an answer or approval, never advance and never change or drop the original options — reformulate the same point in simpler terms with more context (why it matters, option consequences, concrete scenario/example, supporting evidence and pros/cons), then re-ask the same question with the same options plus `Elaborate`. Repeatable.
 - **Risk acknowledgement:** skipping a `Critical` issue, a security finding, or a tagged checklist/GOAT violation requires an explicit risk-acknowledgement follow-up question.
-- **GOAT decision notes:** a high/critical GOAT push-back requires one follow-up question for decision kind (`Accepted risk` / `Not applicable` / `False positive`), rationale and `Revisit when` trigger, following `audit/index.md` decision-note protocol. A skip-with-no-record option exists only for medium/low/info findings; high/critical GOAT findings require a fix or a recorded push-back decision note.
+- **GOAT decision notes:** a high/critical GOAT push-back requires one follow-up question for decision kind (`Accepted risk` / `Not applicable` / `False positive`), rationale and `Revisit when` trigger, following `audit/index.md` decision-note protocol. High/critical GOAT findings require a fix, a recorded artifact handoff (public issue, private draft advisory or duplicate comment with its link recorded), or a recorded push-back decision note; a skip-with-no-record option exists only for medium/low/info findings.
 - Record the decision in the todo/triage state; optionally acknowledge briefly before moving to the next point.
 
 ## 5. Batch exception
@@ -70,7 +70,7 @@ Never batch by default. Only when an explicit repository/command option opts in 
 ## 6. Decision summary and close-out ledger
 
 - After all points, output the **decision summary**: ID → Fix / Fix valid part / Skip (risk accepted) / Push back; approved fixes list; waived/push-back list; decision notes to write.
-- Maintain a complete close-out ledger for the session: every finding (including `Minor` and tiny fixes), review/audit finding, implementer concern/follow-up, newly surfaced issue, GOAT/rulebook observation, doc drift and decision note has an explicit recorded decision — **resolved**, **waived (explicit risk accepted)**, **pushed back (evidence)**, or **already addressed/outdated**.
+- Maintain a complete close-out ledger for the session: every finding (including `Minor` and tiny fixes), review/audit finding, implementer concern/follow-up, newly surfaced issue, GOAT/rulebook observation, doc drift and decision note has an explicit recorded decision — **resolved**, **waived (explicit risk accepted)**, **pushed back (evidence)**, **already addressed/outdated**, or **filed as an artifact (issue, advisory or comment) with its link recorded**. An artifact handoff is neither a fix nor risk acceptance and requires recording the artifact reference/link in the ledger and follow-up log.
 - Any open, ambiguous or newly surfaced entry re-enters the compact list + Review Point Card + single `question` flow; never dispatch fixes or the gatekeeper while any point is undecided.
 - Approved fixes are delegated to `implementer`; commits/pushes/PRs/issues and other git/GitHub mutations go through `git-operator`; decision notes require maintainer approval; checklist amendment proposals are never auto-applied.
 - Record any friction encountered in the `## Friction log` per `AGENTS.md` §9.

@@ -32,7 +32,7 @@ Place `goat-it-agents.json` at the repository root. It is validated against `sch
 | `repo.slug`, `repo.kind`, `repo.description`, `repo.baseBranch`, `repo.stack` | Repository identity and stack vocabulary used in adapted prompts. `kind` is `api`, `web` or `infra` for consuming repositories (`meta` exists only for the central repository's `goat-it-agents.json` self-profile); `baseBranch` is the branch feature branches start from and PRs target (`develop` for api/web, `main` for infra and the central repo). |
 | `agents.enabled` | Explicit canonical agent allow-list. |
 | `skills.enabled` | Explicit canonical skill allow-list. Mandatory `agent → skills` dependencies are validated. |
-| `slashCommands.enabled` | Explicit canonical command allow-list. |
+| `slashCommands.enabled` | Optional canonical command allow-list; omit `slashCommands` when the repository has no commands (a missing entry is treated as an empty allow-list). |
 | `scripts` | Named shell commands (lowerCamelCase keys). |
 | `qualityGate` | Ordered script keys executed by the gatekeeper. Cross-validated against `scripts`. |
 | `models` | Optional `provider/model[#variant]` overrides (`default`, `agents`). Canonical agents omit `model` and inherit unless overridden here. |
@@ -42,7 +42,7 @@ Place `goat-it-agents.json` at the repository root. It is validated against `sch
 | `issueReporting.enabled` | Enables the ask-first agent-problem issue flow. |
 
 Explicitly **not** in the profile:
-- **No `capabilities`**: all variation derives from `repo.kind`, `agents.enabled`, `skills.enabled`, `slashCommands.enabled`, `scripts`/`qualityGate`. This avoids contradictory flags.
+- **No `capabilities`**: all variation derives from `repo.kind`, `agents.enabled`, `skills.enabled`, optional `slashCommands.enabled` (when declared) and `scripts`/`qualityGate`. This avoids contradictory flags.
 - **No `paths`**: conventions are fixed — architecture is `docs/architecture.md`, specs are `docs/specs/`, plans are `docs/plans/`, audits are `docs/audits/`.
 
 ## 3. Adaptation step
@@ -53,16 +53,16 @@ The adaptation prompt (run in the consuming repository) must:
 2. Validate the profile against `schemas/repo-profile.schema.json` and semantic rules:
    - every qualityGate entry exists in `scripts`;
    - every enabled agent has its required skills enabled (see mapping in `AGENTS.md` / central catalog);
-   - every skill/command is applicable to the repo kind;
+   - every declared skill/command is applicable to the repo kind (a missing `slashCommands` is treated as an empty allow-list);
    - model references match `provider/model[#variant]`.
 3. Resolve the `goat-audit` pack chain for `repo.slug` using the central `registry.json`.
-4. Generate/update tailored `.opencode/agents`, `.opencode/skills` (Model 1: invariant `SKILL.md` + relevant stack `references/` and assets), `.opencode/commands` (canonical + stack variants), and merge managed keys from `opencode.json` (`model`, `small_model`, `default_agent`, `experimental`, shared `permissions`, hard `policies`) while preserving repo-specific keys (`plugins`, `references`, MCP, local models/permissions). Show the diff for validation.
+4. Generate/update tailored `.opencode/agents`, `.opencode/skills` (Model 1: invariant `SKILL.md` + relevant stack `references/` and assets), and `.opencode/commands` only for declared commands (canonical + stack variants), and merge managed keys from `opencode.json` (`model`, `small_model`, `default_agent`, `experimental`, shared `permissions`, hard `policies`) while preserving repo-specific keys (`plugins`, `references`, MCP, local models/permissions). Show the diff for validation.
 5. Record provenance and a generated lock file `.opencode/goat-it-agents.lock.json`:
    - upstream commit/version read from the reference;
    - `schemaVersion`, profile hash;
    - managed files and hashes;
    - adapted-at timestamp and explicit deviations.
-6. Never overwrite repo-owned files that are not listed as managed; never copy removed skills (`systematic-debugging`, `create-faketory`, `create-mock`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `vite`, `vitest`) or removed commands (`brainstorming`, `complete-i18n`, `write-unit-test`, `write-acceptance-test`).
+6. Never overwrite repo-owned files that are not listed as managed; only copy definitions from the canonical catalog/allow-lists in this reference (the adapter detects outdated or non-canonical items in consuming repositories).
 
 ## 4. Permissions baseline and model policy
 

@@ -224,9 +224,6 @@ permissions:
     resource: "git ls-files *2>/dev/null*"
     effect: allow
   - action: shell
-    resource: "git branch*2>/dev/null*"
-    effect: allow
-  - action: shell
     resource: "gh issue view *2>/dev/null*"
     effect: allow
   - action: shell

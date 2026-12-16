@@ -43,43 +43,51 @@ Every check criterion must satisfy **all** of these rules:
 - **CR7 — No remediation essay.** The criterion describes the pass condition only; remediation belongs in report findings and issues.
 - **CR8 — No duplicate gate rule.** Do not restate a lint/format rule already enforced by a deterministic gate unless the check verifies enforcement exists, covers the full surface and cannot be bypassed.
 - **CR9 — Version-sensitive behavior is tagged.** Use `(verified: <library> <x.y[.z]>)` and re-verify on installed major/minor changes; exact patch-level values belong in the verification metadata or decision doc, never inside a durable criterion.
-- **CR10 — No legacy or removed names.** No references to removed skills/commands, retired agent paths or legacy workflow naming inside criteria, titles, sources or overview prose.
+- **CR10 — Canonical names only.** Criteria, titles, sources and overview prose reference only canonical Goat It skills, commands, agents and current workflow paths.
 
 ### Before/after examples
 
-- **API SEC-01**
+- **API — SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD**
   - Before: “Every business controller route is protected by exactly one API-key guard matching its audience; only the routes documented as public in `docs/api-contract.md` are unguarded…”
   - After: “Every non-public endpoint requires the API key of its audience; only endpoints documented as public are reachable without a valid key.” · `Look: src/**/http/**` · `Src: project: docs/api-contract.md`
-- **API LOGIC-01**
+- **API — LOGIC-CREATION-STATUS-DERIVED**
   - Before: “Every creation command derives its initial status through a domain rule, and no creation DTO or contract accepts a status…”
   - After: “Every creation operation derives the initial lifecycle state from domain rules; clients cannot submit or override it.” · `Src: project: docs/domain-logic.md`
-- **API I18N-07**
+- **API — I18N-PARSING-CONTRACT-CONSISTENT**
   - Before: parsing-table examples (`fr-FR, fr;q=0.9` serves `fr`, `En` serves `en`, …)
   - After: “Locale resolution follows the documented `Accept-Language` parsing contract end to end.” · `Src: project: docs/i18n.md`
-- **API ARCH-07**
+- **API — ARCH-APPLICATION-SHELL-PURE-COMPOSITION**
   - Before: literal list of files contained in `src/app/`
   - After: “The application shell composes the application without owning domain rules or persistence logic.” · `Look: src/app/**` · `Src: project: docs/architecture.md`
-- **Web-game A11Y-04**
+- **Web-game A11Y — A11Y-AUTOMATED-SCAN-DOCUMENTED-RULE-SET** (illustrative)
   - Before: exact `AXE_TAGS` array and rule names
   - After: “Automated accessibility scans apply the documented WCAG 2.2 AA rule set and reporting profile.” · `Look: tests/acceptance/**, configs/**` · `Src: project: docs/accessibility.md` + fetched WCAG source
-- **Web-game LOGIC-01**
+- **Web-game LOGIC — LOGIC-PLAYABLE-SURFACE-INFORMATION** (illustrative)
   - Before: enumerated card elements (`statement, answer, context, trivia, sources, primary theme…`)
   - After: “Every playable question surface exposes all information the documented rules promise to the game master.” · `Look: app/**/*.vue, content/*/rules.md` · `Src: project: content/*/rules.md`
-- **Web-game UX-02**
+- **Web-game UX — UX-DOCUMENTED-PRODUCT-VOCABULARY** (illustrative)
   - Before: enumerated game vocabulary list
   - After: “User-facing copy uses the documented product vocabulary and exposes no transport, storage or implementation terms.” · `Src: project: docs/ux.md`, `docs/i18n.md`
 - **Infra (new pack example)**
-  - “Every published container port binds loopback only, databases publish no port, and no service runs privileged, host-networked or with added capabilities; configuration drift is rejected by a guard.” · `Look: compose/**, scripts/**` · `Src: project: docs/security-model.md`
-- **Strictness upgrade**
-  - Weak: “Documentation lists the rate limits and backup procedure.”
-  - Strict: “Rate limits are documented, enforced at runtime for every public entry point, and tested for drift; the backup procedure is documented, executable, and its restore path is verified by an automated test.” · `Src: project: docs/security.md`, `docs/operations.md`
+  - “Every published container port binds loopback only.” · `Look: compose/**` · `Src: project: docs/security-model.md`
+  - “No database service publishes a container port.” · `Look: compose/**` · `Src: project: docs/security-model.md`
+  - “No service runs privileged.” · `Look: compose/**, scripts/**` · `Src: project: docs/security-model.md`
+  - “No service adds Linux capabilities.” · `Look: compose/**, scripts/**` · `Src: project: docs/security-model.md`
+  - “No service uses host networking.” · `Look: compose/**` · `Src: project: docs/security-model.md`
+  - “Configuration drift is rejected by a guard.” · `Look: scripts/**` · `Src: project: docs/security-model.md`
+- **Strictness upgrade — rate limits**
+  - Weak: “Documentation lists the rate limits.”
+  - Strict: “Rate limits are documented, enforced at runtime for every public entry point, and tested for drift.” · `Src: project: docs/security.md`
+- **Strictness upgrade — backups**
+  - Weak: “Documentation lists the backup procedure.”
+  - Strict: “The backup procedure is documented, executable, and its restore path is verified by an automated test.” · `Src: project: docs/operations.md`
 
 ## 4. Titles, check lines and category files
 
-- **Title:** short outcome phrase, sentence case, no trailing period, no file paths/code recipes, unique within the category; cited as `[CODE-NN] Title`.
+- **Title:** short outcome phrase, sentence case, no trailing period, no file paths/code recipes, unique within the category; cited as `[<CODE>-<UPPER-KEBAB-SLUG>] Title`.
 - **Check line (exact attribute order):**
   ```markdown
-  - **[CODE-NN] Short title** — <criterion>.
+  - **[<CODE>-<UPPER-KEBAB-SLUG>] Short title** — <criterion>.
     Evidence: `<static|artifact|command|runtime|manual>` · Diff: `<✓|✗>` · [Core: ✓ ·] [Target: reach ·] Severity: `<critical|high|medium|low|info>` · [Look: `<glob>`[, `<glob>`] ·] Src: [n][, project: path[ §n]]
   ```
   - `Diff: ✓` only when Evidence is `static`; `✗` otherwise.
@@ -87,7 +95,7 @@ Every check criterion must satisfy **all** of these rules:
   - `Target: reach` only for aims (§7).
   - `Look` is optional for category-wide checks; every glob must match at least one existing path when validated against the repository.
   - `Src` is required; every `[n]` resolves into the file's `## Sources`; every `project:` path exists or is declared as a planned new decision doc in pack prose.
-- **IDs:** `<CODE>-<NN>`, zero-padded (three digits from 100), gap-free per category, unique. New checks append after the last number; removals renumber in file order and update all references in the same change. A removed check's decision note keeps the historical ID marked `(removed)`.
+- **IDs:** `[<CODE>-<UPPER-KEBAB-SLUG>]` — uppercase kebab-case slug of 2–6 meaningful words derived from the check title or outcome, unique per category. The slug is a permanent stable identity: never renumber or reuse it. New checks allocate a new unique slug; removing a check deletes its check line and its decision note keeps the retired slug marked `(removed)`. All references use the slug format.
 - **Category reference file structure:**
   - `# <CODE> — <Category>`
   - 1–2 paragraph scope and professional bar
@@ -108,7 +116,7 @@ Every check criterion must satisfy **all** of these rules:
 
 ## 6. Aims, coverage and applicability
 
-- **Aims are mandatory where a higher professional target exists.** Each pack defines its `Target: reach` capabilities per relevant category in the checklist and summarizes them in pack prose. A category with no aim states why. API's 13 reach checks are the reference pattern.
+- **Aims are mandatory where a higher professional target exists.** Each pack defines its `Target: reach` capabilities per relevant category in the checklist and summarizes them in pack prose. A category with no aim states why. API's 12 reach checks are the reference pattern.
 - **Coverage matrix:** each relevant professional dimension is covered by a category or declared not applicable with a reason in pack prose (for example, PWA/SEO aims on an authenticated admin app only when documented). No silent omissions.
 - Aim criteria follow the same criterion rules; a reach check is never a conformance rule and is never suppressed by a decision note.
 
@@ -124,17 +132,17 @@ Every check criterion must satisfy **all** of these rules:
 - [ ] Categories, category order, codes and boundaries defined; relevant dimensions covered or not-applicable reasons recorded.
 - [ ] Mapped decision docs listed; primary decision docs chosen; planned new docs listed with titles/scopes.
 - [ ] Check classes known (kind-universal vs repository-conformance); no duplicate checks across family/packs/categories.
-- [ ] Every criterion satisfies CR1–CR10 (outcome-only, decisions referenced, durable, single property, measurable, cited standards, no gate duplication, version tags, no legacy names).
-- [ ] Every title/line follows §4; IDs gap-free; attributes in order; Diff ✓ only static; Look globs exist in the target repo; Sources fetched and resolvable.
+- [ ] Every criterion satisfies CR1–CR10 (outcome-only, decisions referenced, durable, single property, measurable, cited standards, no gate duplication, version tags, canonical names only).
+- [ ] Every title/line follows §4; IDs are unique slug format; attributes in order; Diff ✓ only static; Look globs exist in the target repo; Sources fetched and resolvable.
 - [ ] Severity/Core/Reach calibrated per §7; Core ratio within 10–20 %; aims defined/reviewed.
 - [ ] Evidence profile complete for every check; Tier 2/3 category eligibility and probes defined; tracked-state rules stated.
 - [ ] Manifest validates against schema; counts are derived by the generator/validator, never hand-written.
-- [ ] No legacy retired paths/names; no repository doc prose duplicated.
+- [ ] Canonical names/paths only; no repository doc prose duplicated.
 
 ## 9. Migration policy (current decision)
 
 For existing API and web-game packs:
-- Rewrite titles/criteria/legacy references to conform to this standard while **preserving every existing conformance check ID, count, severity, Core mark and Reach mark** (no splitting/merging/renumbering of existing conformance checks).
-- Add new `Target: reach` aims to web-game (and define aims in new infra/web-admin packs); new aims are appended with new gap-free IDs and do not alter existing IDs.
-- Remove legacy workflow naming and retired path references from all migrated sources.
+- Rewrite titles and criteria to conform to this standard while **preserving every existing conformance check count, severity, Core mark and Reach mark** (no splitting or merging of existing conformance checks); assign each check its new stable slug ID (`[<CODE>-<UPPER-KEBAB-SLUG>]`).
+- Add new `Target: reach` aims to web-game (and define aims in new infra/web-admin packs); new aims receive new unique slugs and do not alter existing slugs.
+- All migrated sources use canonical names and current workflow paths.
 - New packs (infra, web-admin) are authored directly under this standard.

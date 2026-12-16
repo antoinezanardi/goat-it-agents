@@ -2,7 +2,7 @@
 
 This repository (`antoinezanardi/goat-it-agents`) is the canonical, public reference for Goat It agents, skills, commands, permission baselines and adaptation rules. Every agent in every consuming Goat It repository follows these rules; the rules may be duplicated into generated agents so they are always present in context.
 
-All definitions in this repository are **OpenCode V2 only**. Never use V1 fields (`permission`, `bash`, `task`, `tools`, `disable`, `maxSteps`, `temperature`, `top_p`, `prompt`, `subtask`). Use `permissions` arrays of `{ action, resource, effect }`, `shell`, `subagent`, and `subagent: true|false` for commands.
+All definitions in this repository use **OpenCode V2 only**: `permissions` arrays of `{ action, resource, effect }`, `shell`, `subagent`, and `subagent: true|false` for commands.
 
 ## 1. Authority and precedence
 
@@ -52,7 +52,7 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - No implementation before an approved spec; no commits by agents except through `git-operator`.
 - **Todo tracking:** every agent whose work spans a series of tasks or multiple steps creates a todo list at the start with the todo tool (`experimental.todo`) and marks items complete as it goes.
 - Pass full task context inline to subagents. Resume the **same** subagent session on `BLOCKED` / `NEEDS_CONTEXT` / follow-ups.
-- **Parallel implementation waves:** `plan-writer` assigns tasks to explicit waves (DAG dependencies, disjoint write file sets, shared/cross-cutting files serialized, max **4** concurrent implementers per wave, conservative fallback when uncertain). `orchestrator` dispatches only same-wave tasks concurrently, gives each implementer its file ownership boundaries + scoped-check-only instructions, waits for every task, and runs a **wave-barrier typecheck** after each parallel wave (mapping errors back to owning implementer sessions). Parallel implementers never run repo-wide typecheck or full gates; gatekeeper owns the full `qualityGate` at Definition of Done.
+- **Parallel implementation waves:** `plan-writer` assigns tasks to explicit waves (DAG dependencies, disjoint write file sets, shared/cross-cutting files serialized, max **4** concurrent implementers per wave, conservative fallback when uncertain). `orchestrator` dispatches only same-wave tasks concurrently, gives each implementer its file ownership boundaries + scoped-check-only instructions, waits for every task, and runs a **wave-barrier verification** after each parallel wave (the profile's configured typecheck/static-check step when present, following repository docs; mapping errors back to owning implementer sessions). Parallel implementers never run the repo-wide barrier/static check or full gates; gatekeeper owns the full `qualityGate` at Definition of Done.
 - Shared status codes: `DONE`, `DONE_WITH_CONCERNS`, `BLOCKED`, `NEEDS_CONTEXT`, `NEEDS_PROBE`, `PASS`, `FAIL`.
 - Fixed doc conventions: architecture is always `docs/architecture.md`; specs are `docs/specs/`, plans are `docs/plans/`, audits are `docs/audits/`.
 
@@ -97,8 +97,8 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - Consuming repositories add the V2 `references` entry pointing to `antoinezanardi/goat-it-agents`.
 - An adaptation prompt reads the refreshed reference plus the repo profile and generates/updates tailored `.opencode/agents`, `.opencode/skills` and `.opencode/commands`; results are committed and reviewed like code.
 - One canonical ID per skill/command concept; invariant workflow in `SKILL.md`, stack specifics in `references/`/assets copied only when relevant (Model 1). `goat-audit` uses shared core + repo packs with family inheritance and a central `registry.json`.
-- Canonical skills: `brainstorming`, `context7`, `receiving-code-review`, `writing-plans`, `writing-skills` (central only), `report-agent-issue`, `goat-audit`, `unit-testing`, `acceptance-testing`. Removed: `systematic-debugging`, `create-faketory`, `create-mock`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `vite`, `vitest`.
-- Canonical commands: `goat-audit`, `lint-unit-tests`, `lint-acceptance-tests`, `implement-oxlint-rules`, `implement-eslint-rules` (repos with ESLint rules), `translate-questions` (API only), `write-release-changelog` (web-game only), `report-agent-issue`. Removed: `brainstorming`, `complete-i18n`, `write-unit-test`, `write-acceptance-test`.
+- Canonical skills: `brainstorming`, `context7`, `receiving-code-review`, `writing-plans`, `writing-skills` (central only), `report-agent-issue`, `goat-audit`, `unit-testing`, `acceptance-testing`.
+- Canonical commands: `goat-audit`, `lint-unit-tests`, `lint-acceptance-tests`, `implement-oxlint-rules`, `implement-eslint-rules` (repos with ESLint rules), `translate-questions` (API only), `write-release-changelog` (web-game only), `report-agent-issue`.
 - Mandatory dependency validation: e.g. `brainstormer` requires `brainstorming`, `docs-fetcher` requires `context7`, `plan-writer` requires `writing-plans`, `goat-auditor` requires `goat-audit`, `receiving-code-review` requires `receiving-code-review`.
 - Model policy: canonical agents omit `model` and inherit session/parent model; profile `models` overrides (`default`, per-agent) are the only place model IDs are written into generated agents.
 

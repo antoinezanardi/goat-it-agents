@@ -15,7 +15,7 @@ Load this file when:
 
 Acceptance-test convention auditing is static analysis. Never execute acceptance tests, builds, browsers or servers from the review or lint flow.
 
-Execution semantics belong to `gates.md`: during fix loops re-runs are scoped only with `--tags "<tag>"` matching the modified scenarios (never by feature/file path and never untagged during fix loops); the final acceptance `qualityGate` step runs the full untagged suite; build first when artifacts may be stale.
+Execution semantics belong to `.opencode/goat-rulebook/gates.md` and the repository's family/consumer-overlay layers: during fix loops re-runs follow their documented scoping rules; the final acceptance `qualityGate` step runs the full configured suite; build first when artifacts may be stale.
 
 ## 3. Applying the repository checklist
 

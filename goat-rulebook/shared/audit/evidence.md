@@ -25,7 +25,8 @@ The pack layer defines which commands belong to each tier and which categories n
 
 ## 3. Safe command boundaries
 
-- Run only read-only inspection commands and the evidence commands listed in the pack layer / profile scripts. Never run `--fix`, installs, dependency updates, `git add`/`commit`/`push`, history rewrites or GitHub mutations; every GitHub write goes through `git_operator` structured operations (`audit/triage.md`).
+- Run only read-only inspection commands and the evidence commands listed in the pack layer / profile scripts. Never run `--fix`, installs, dependency updates, `git add`/`commit`/`push`, history rewrites or GitHub mutations; every GitHub write goes through `git-operator` structured operations (`audit/triage.md`).
+- **Sanitization boundary:** API responses that may contain secret literals or untrusted free text (for example secret-scanning alerts, security advisories, issues) must be requested with available redaction parameters and written through an explicit field allowlist; never persist raw secret fields, descriptions, bodies or comment fields in evidence files.
 - Never read or print `.env` secrets; allowed example env files only as documented. Never include secrets, credentials, tokens or personal data in evidence files, reports or artifacts.
 - Build and test commands produce expected generated artifacts (`dist/`, `.output/`, coverage output, tracked incremental test state). Keep them; never hand-edit, revert or delete them to hide a failure.
 - Tracked incremental test state: if the repository tracks a file rewritten by a test command (for example mutation incremental state) and it already has uncommitted changes before the audit, do not overwrite it silently — skip the command, record the skip reason in `evidence/INDEX.md` and ask the maintainer to commit or stash it before re-running. The pack layer states any repository-specific rule.

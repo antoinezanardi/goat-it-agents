@@ -23,115 +23,115 @@ The professional bar: every quality gate is enforced on the path to merge and re
 
 ## 1. Workflow hardening and trigger surface
 
-- **[CICD-01] Remote action references pin immutable commit SHAs** — No remote action reference uses a tag or branch instead of a full-length commit SHA with a visible version annotation; local repository action references are exempt.
+- **[CICD-REMOTE-ACTION-SHA-PINNING] Remote action references pin immutable commit SHAs** — No remote action reference uses a tag or branch instead of a full-length commit SHA with a visible version annotation; local repository action references are exempt.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `.github/workflows/*.yml`, `.github/actions/*/action.yml` · Src: [1], [4], [6]
-- **[CICD-02] Default workflow token permissions are read-only** — Every workflow limits its default token permissions to read-only repository content or none, so no job inherits a write-capable default scope.
+- **[CICD-WORKFLOW-DEFAULT-TOKEN-READ-ONLY] Default workflow token permissions are read-only** — Every workflow limits its default token permissions to read-only repository content or none, so no job inherits a write-capable default scope.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `.github/workflows/*.yml` · Src: [1], [4], [7]
-- **[CICD-03] No privileged pull-request or issue-comment triggers** — No workflow uses `pull_request_target` or `issue_comment`, pull-request automation runs on `pull_request` with a read-only fork token, and a `workflow_run` trigger exists only with a documented reason and checks out the trusted default branch, never the triggering pull-request head.
+- **[CICD-PRIVILEGED-WORKFLOW-TRIGGER-FORBIDDEN] No privileged pull-request or issue-comment triggers** — No workflow uses `pull_request_target` or `issue_comment`, pull-request automation runs on `pull_request` with a read-only fork token, and a `workflow_run` trigger exists only with a documented reason and checks out the trusted default branch, never the triggering pull-request head.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `.github/workflows/*.yml` · Src: [1], [4], [7], project: docs/ci-cd.md
-- **[CICD-04] No expression injection in workflow run steps** — No run step body or inline script action interpolates untrusted event, input or step-output expressions directly into executed code; such values flow through environment variables and are referenced as quoted shell variables.
+- **[CICD-WORKFLOW-EXPRESSION-INJECTION-GUARD] No expression injection in workflow run steps** — No run step body or inline script action interpolates untrusted event, input or step-output expressions directly into executed code; such values flow through environment variables and are referenced as quoted shell variables.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `.github/workflows/*.yml`, `.github/actions/*/action.yml` · Src: [4], [7]
-- **[CICD-05] Every job declares a bounded timeout** — Every job that runs steps declares a bounded execution timeout; jobs that only invoke a reusable workflow rely on the callee's job timeouts.
+- **[CICD-JOB-BOUNDED-TIMEOUT] Every job declares a bounded timeout** — Every job that runs steps declares a bounded execution timeout; jobs that only invoke a reusable workflow rely on the callee's job timeouts.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `.github/workflows/*.yml` · Src: [7]
-- **[CICD-06] Superseded pull-request runs are cancelled** — Every pull-request-triggered workflow cancels superseded runs of the same workflow and pull request, so obsolete pushes stop consuming runner capacity.
+- **[CICD-SUPERSEDED-PULL-REQUEST-CONCURRENCY-CANCEL] Superseded pull-request runs are cancelled** — Every pull-request-triggered workflow cancels superseded runs of the same workflow and pull request, so obsolete pushes stop consuming runner capacity.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `.github/workflows/*.yml` · Src: [7], [15]
 
 ## 2. CI completeness
 
-- **[CICD-07] Pull-request CI runs every documented quality gate** — Pull-request CI runs every documented repository quality gate and required validation job for changes targeting the protected branches, each in a merge-blocking job.
+- **[CICD-PULL-REQUEST-CI-QUALITY-GATES] Pull-request CI runs every documented quality gate** — Pull-request CI runs every documented repository quality gate and required validation job for changes targeting the protected branches, each in a merge-blocking job.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `.github/workflows/build.yml`, `.github/actions/*/action.yml`, `AGENTS.md` · Src: [8], project: AGENTS.md
-- **[CICD-08] No quality gate can fail silently** — No quality-gate step is made non-fatal through soft-fail settings, command-level error suppression or a disabled shell error mode; a failed gate always fails its job.
+- **[CICD-QUALITY-GATE-SILENT-FAIL-FORBIDDEN] No quality gate can fail silently** — No quality-gate step is made non-fatal through soft-fail settings, command-level error suppression or a disabled shell error mode; a failed gate always fails its job.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `.github/actions/*/action.yml`, `.github/workflows/*.yml` · Src: [1], project: AGENTS.md
-- **[CICD-09] CI uses the repository's pinned toolchain and lockfile** — CI installs the repository runtime and package-manager versions from their single version sources and installs dependencies strictly from the committed lockfile without modifying it.
+- **[CICD-CI-PINNED-TOOLCHAIN-LOCKFILE] CI uses the repository's pinned toolchain and lockfile** — CI installs the repository runtime and package-manager versions from their single version sources and installs dependencies strictly from the committed lockfile without modifying it.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/actions/install-project/action.yml`, `configs/node/.node-version` · Src: [8], project: AGENTS.md
-- **[CICD-10] Every script referenced by automation exists** — Every package script and repository script path invoked by workflows, composite actions and hooks exists in the project script manifest or on disk.
+- **[CICD-AUTOMATION-REFERENCED-SCRIPT-EXISTS] Every script referenced by automation exists** — Every package script and repository script path invoked by workflows, composite actions and hooks exists in the project script manifest or on disk.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/actions/*/action.yml`, `.github/workflows/*.yml`, `.husky/*`, `package.json`, `scripts/**/*.sh`, `scripts/**/*.ts` · Src: [8], project: AGENTS.md
-- **[CICD-11] Static security analysis covers pull requests and releases** — Static code security analysis runs on every pull request and on every push to the release branch, and write access to security findings is scoped to that analysis job only.
+- **[CICD-STATIC-SECURITY-ANALYSIS-PULL-REQUEST-RELEASE] Static security analysis covers pull requests and releases** — Static code security analysis runs on every pull request and on every push to the release branch, and write access to security findings is scoped to that analysis job only.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/build.yml`, `.github/workflows/release-creation.yml`, `.github/actions/code-ql/action.yml` · Src: [2], [8]
 
 ## 3. Rulesets and repository governance
 
-- **[CICD-12] Protected branches block deletion, force pushes and direct pushes** — Active branch rulesets protect the integration and release branches against deletion, non-fast-forward updates and direct pushes.
+- **[CICD-PROTECTED-BRANCH-PUSH-DELETION-BLOCK] Protected branches block deletion, force pushes and direct pushes** — Active branch rulesets protect the integration and release branches against deletion, non-fast-forward updates and direct pushes.
   Evidence: `command` · Diff: ✗ · Core: ✓ · Severity: high · Src: [2], [5]
-- **[CICD-13] Required status checks match merge-blocking jobs** — The protected-branch rulesets require every merge-blocking validation job of the pull-request workflow, enable strict up-to-date required checks, and reference no renamed or deleted check.
+- **[CICD-REQUIRED-STATUS-CHECKS-MERGE-JOBS] Required status checks match merge-blocking jobs** — The protected-branch rulesets require every merge-blocking validation job of the pull-request workflow, enable strict up-to-date required checks, and reference no renamed or deleted check.
   Evidence: `command` · Diff: ✗ · Severity: high · Src: [2], [5]
-- **[CICD-14] Review protection is enforced or its exception is documented** — Pull-request review protection requires an approving review with stale-approval dismissal, unresolved-thread blocking and last-push approval, or the documented solo-maintainer exception records a revisit trigger. Under the exception, stale-approval dismissal and unresolved-thread blocking stay active, and last-push approval is enabled only alongside a positive required approval count.
+- **[CICD-REVIEW-PROTECTION-ENFORCED-EXCEPTION-DOCUMENTED] Review protection is enforced or its exception is documented** — Pull-request review protection requires an approving review with stale-approval dismissal, unresolved-thread blocking and last-push approval, or the documented solo-maintainer exception records a revisit trigger. Under the exception, stale-approval dismissal and unresolved-thread blocking stay active, and last-push approval is enabled only alongside a positive required approval count.
   Evidence: `command` · Diff: ✗ · Severity: high · Src: [2], [5], project: docs/ci-cd.md
-- **[CICD-15] No branch ruleset allows bypass actors** — Every active branch ruleset has an empty bypass list, so no actor is exempt from its protections.
+- **[CICD-RULESET-BYPASS-ACTORS-FORBIDDEN] No branch ruleset allows bypass actors** — Every active branch ruleset has an empty bypass list, so no actor is exempt from its protections.
   Evidence: `command` · Diff: ✗ · Severity: high · Src: [2], [5]
-- **[CICD-16] Release branch rejects non-integration pull requests** — The release-branch protection workflow fails every pull request whose head is not the integration branch, and no workflow merges into the release branch from another branch.
+- **[CICD-RELEASE-BRANCH-SOURCE-INTEGRATION-ENFORCED] Release branch rejects non-integration pull requests** — The release-branch protection workflow fails every pull request whose head is not the integration branch, and no workflow merges into the release branch from another branch.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/protect-main-branch.yml` · Src: [2], project: docs/ci-cd.md
-- **[CICD-17] Code ownership configuration has no validation errors** — The repository code ownership configuration reports no validation errors.
+- **[CICD-CODEOWNERS-CONFIG-VALIDATION-CLEAN] Code ownership configuration has no validation errors** — The repository code ownership configuration reports no validation errors.
   Evidence: `command` · Diff: ✗ · Severity: medium · Src: [11]
-- **[CICD-18] Contribution templates cover the enforced requirements** — Issue and pull-request templates exist, and the pull-request checklist requires the branch-name convention, a Conventional Commits title and the local quality gates before opening.
+- **[CICD-CONTRIBUTION-TEMPLATES-ENFORCED-REQUIREMENTS] Contribution templates cover the enforced requirements** — Issue and pull-request templates exist, and the pull-request checklist requires the branch-name convention, a Conventional Commits title and the local quality gates before opening.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/**`, `.github/CONTRIBUTING.md` · Src: [8], [12]
 
 ## 4. Release engineering
 
-- **[CICD-19] Release automation branches match release workflows** — Release automation configures only branches that run a release, preview or changelog workflow, and every release invocation resolves the shared root configuration (verified: semantic-release 26.0.1).
+- **[CICD-RELEASE-AUTOMATION-BRANCH-WORKFLOW-MATCH] Release automation branches match release workflows** — Release automation configures only branches that run a release, preview or changelog workflow, and every release invocation resolves the shared root configuration (verified: semantic-release 26.0.1).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `release.config.ts`, `configs/semantic-release/**`, `.github/workflows/release-creation.yml`, `.github/workflows/upsert-pr-release.yml`, `.github/workflows/prepare-release.yml`, `.github/actions/compute-release-changelog/action.yml` · Src: [13]
-- **[CICD-20] Release publication runs only from the release branch** — The release publication job runs only on pushes to the release branch, checks out without persisted credentials and authenticates through a dedicated release token.
+- **[CICD-RELEASE-PUBLICATION-BRANCH-SCOPED] Release publication runs only from the release branch** — The release publication job runs only on pushes to the release branch, checks out without persisted credentials and authenticates through a dedicated release token.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/release-creation.yml` · Src: [1], [8]
-- **[CICD-21] Commit types map to documented semantic version increments** — Commit types map to semantic version increments according to the documented release-rule policy, preserving standard feature, fix and breaking-change precedence.
+- **[CICD-COMMIT-TYPE-SEMVER-INCREMENT-POLICY] Commit types map to documented semantic version increments** — Commit types map to semantic version increments according to the documented release-rule policy, preserving standard feature, fix and breaking-change precedence.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `configs/semantic-release/**` · Src: [9], [10], [13], project: docs/ci-cd.md
-- **[CICD-22] Release version and changelog are committed before tagging** — The release version and generated changelog are committed on the integration branch before the release pull request merges, so the release pull request, tag and changelog heading name the same version; the release branch run publishes the tag and release without pushing a release commit.
+- **[CICD-RELEASE-VERSION-CHANGELOG-PRETAG-COMMIT] Release version and changelog are committed before tagging** — The release version and generated changelog are committed on the integration branch before the release pull request merges, so the release pull request, tag and changelog heading name the same version; the release branch run publishes the tag and release without pushing a release commit.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `configs/semantic-release/**`, `.github/workflows/upsert-pr-release.yml`, `.github/workflows/prepare-release.yml`, `scripts/release/prepare-release-commit.sh`, `CHANGELOG.md` · Src: [10], [13]
-- **[CICD-23] Release commits originate on the integration branch** — The release version commit originates on the integration branch, reaches the release branch only through the release pull request, and the release branch is synced back to the integration branch without direct pushes so release tags stay reachable.
+- **[CICD-RELEASE-COMMIT-INTEGRATION-BRANCH-ORIGIN] Release commits originate on the integration branch** — The release version commit originates on the integration branch, reaches the release branch only through the release pull request, and the release branch is synced back to the integration branch without direct pushes so release tags stay reachable.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/prepare-release.yml`, `.github/workflows/upsert-pr-release.yml`, `.github/workflows/release-creation.yml` · Src: [1], [10], project: docs/ci-cd.md
-- **[CICD-24] Release process is documented end to end** — The release process is documented end to end from Conventional commit through release pull request, release publication, image build and production deploy, including the branch rules and release authority.
+- **[CICD-RELEASE-PROCESS-FULLY-DOCUMENTED] Release process is documented end to end** — The release process is documented end to end from Conventional commit through release pull request, release publication, image build and production deploy, including the branch rules and release authority.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `docs/ci-cd.md`, `docs/release.md`, `.github/CONTRIBUTING.md` · Src: [8], [12], project: docs/ci-cd.md
 
 ## 5. Hooks and commit, branch and PR-title enforcement
 
-- **[CICD-25] Commit messages are validated at commit time** — The commit-message hook validates the edited message against the configured Conventional Commits rules.
+- **[CICD-COMMIT-MESSAGE-HOOK-VALIDATION] Commit messages are validated at commit time** — The commit-message hook validates the edited message against the configured Conventional Commits rules.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.husky/*`, `configs/commitlint/**` · Src: [10], [14]
-- **[CICD-26] Pre-commit hook runs the documented local gates** — The pre-commit hook executes the documented local gate sequence in order through the same scripts CI runs.
+- **[CICD-PRECOMMIT-HOOK-LOCAL-GATES] Pre-commit hook runs the documented local gates** — The pre-commit hook executes the documented local gate sequence in order through the same scripts CI runs.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.husky/*`, `configs/lint-staged/**`, `package.json` · Src: [8], project: AGENTS.md
-- **[CICD-27] Hooks are installed outside CI and never bypassed** — The hooks are installed by the post-install setup outside CI, an environment guard prevents installation in CI, and no repository path bypasses them.
+- **[CICD-HOOK-INSTALL-OUTSIDE-CI-PROTECTED] Hooks are installed outside CI and never bypassed** — The hooks are installed by the post-install setup outside CI, an environment guard prevents installation in CI, and no repository path bypasses them.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `scripts/setup/post-install-prepare.sh`, `package.json` · Src: [8], project: AGENTS.md
-- **[CICD-28] Pull-request CI re-enforces the hook rules** — Pull-request CI re-enforces the hook rules: the pull-request title is validated against Conventional Commits across every title lifecycle event, and branch-name validation remains available for pull-request heads.
+- **[CICD-PULL-REQUEST-CI-HOOK-RULES] Pull-request CI re-enforces the hook rules** — Pull-request CI re-enforces the hook rules: the pull-request title is validated against Conventional Commits across every title lifecycle event, and branch-name validation remains available for pull-request heads.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/lint-pr-name-into-develop.yml`, `configs/validate-branch-name/**` · Src: [10], [14], project: AGENTS.md
-- **[CICD-29] Allowed commit types agree across every enforcement point** — The allowed commit types are identical across commit-message validation, pull-request title validation, branch-name validation, review automation and release rules; no type is accepted in one place and rejected in another (verified: @commitlint/config-conventional 21.2.4).
+- **[CICD-COMMIT-TYPE-ENFORCEMENT-PARITY] Allowed commit types agree across every enforcement point** — The allowed commit types are identical across commit-message validation, pull-request title validation, branch-name validation, review automation and release rules; no type is accepted in one place and rejected in another (verified: @commitlint/config-conventional 21.2.4).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `configs/commitlint/**`, `configs/validate-branch-name/**`, `configs/semantic-release/**`, `.github/workflows/lint-pr-name-into-develop.yml`, `.coderabbit.yaml` · Src: [10], [14]
 
 ## 6. Deploy safety and credentials
 
-- **[CICD-30] Secrets are scoped to the step that consumes them** — Secrets are injected only into the step that consumes them, never at workflow or job scope where unrelated or third-party steps receive them; reusable-workflow calls pass an explicit secrets map rather than inheriting all secrets.
+- **[CICD-STEP-SCOPED-SECRET-INJECTION] Secrets are scoped to the step that consumes them** — Secrets are injected only into the step that consumes them, never at workflow or job scope where unrelated or third-party steps receive them; reusable-workflow calls pass an explicit secrets map rather than inheriting all secrets.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/*.yml` · Src: [1], [4], [7]
-- **[CICD-31] Pull-request jobs receive no production credentials** — Pull-request-triggered jobs receive no production credentials or production host targets; production secrets are reachable only from integration or release push jobs or environment-gated jobs.
+- **[CICD-PULL-REQUEST-PRODUCTION-CREDENTIAL-FREE] Pull-request jobs receive no production credentials** — Pull-request-triggered jobs receive no production credentials or production host targets; production secrets are reachable only from integration or release push jobs or environment-gated jobs.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/build.yml` · Src: [1], [4]
-- **[CICD-32] Deploy jobs read environment-scoped secrets** — Staging and production deploy and publication jobs declare a deployment environment and read credentials and server targets from environment-scoped secrets rather than repository-level secrets.
+- **[CICD-DEPLOY-ENVIRONMENT-SCOPED-SECRETS] Deploy jobs read environment-scoped secrets** — Staging and production deploy and publication jobs declare a deployment environment and read credentials and server targets from environment-scoped secrets rather than repository-level secrets.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/deploy-*.yml`, `.github/workflows/docker-build-and-push.yml` · Src: [4], [16]
-- **[CICD-33] Deploy connections verify a pinned host key** — Deploy jobs connect with strict host-key checking against a reviewed host-key trust entry supplied from a secret; no deploy workflow disables host-key verification or generates the host key at deploy time.
+- **[CICD-DEPLOY-HOST-KEY-PIN-VERIFIED] Deploy connections verify a pinned host key** — Deploy jobs connect with strict host-key checking against a reviewed host-key trust entry supplied from a secret; no deploy workflow disables host-key verification or generates the host key at deploy time.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `.github/actions/deploy/action.yml`, `.github/workflows/deploy-*.yml` · Src: [1], [4]
-- **[CICD-34] Deploy key material is contained and cleaned up** — The deploy private key is created with owner-only permissions, never echoed to logs or traced, and a cleanup step that runs even after failure deletes the key file and terminates the SSH agent.
+- **[CICD-DEPLOY-KEY-MATERIAL-CLEANUP-CONTAINED] Deploy key material is contained and cleaned up** — The deploy private key is created with owner-only permissions, never echoed to logs or traced, and a cleanup step that runs even after failure deletes the key file and terminates the SSH agent.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/actions/deploy/action.yml` · Src: [1], [4]
-- **[CICD-35] Registry credentials are scoped to the image repository** — The CI registry password secret holds an access token scoped to the published image repository rather than an account password, and the deployment host holds a pull-only credential.
+- **[CICD-REGISTRY-CREDENTIAL-IMAGE-REPOSITORY-SCOPE] Registry credentials are scoped to the image repository** — The CI registry password secret holds an access token scoped to the published image repository rather than an account password, and the deployment host holds a pull-only credential.
   Evidence: `manual` · Diff: ✗ · Severity: high · Src: [1], [4]
 
 ## 7. Schemas package publication
 
-- **[CICD-36] Schemas publication is path-filtered and branch-scoped** — Schemas package publication runs only for documented source changes on the integration and release branches, selects the documented distribution channel per branch and requires an explicit channel on manual dispatch.
+- **[CICD-SCHEMAS-PUBLICATION-PATH-BRANCH-SCOPED] Schemas publication is path-filtered and branch-scoped** — Schemas package publication runs only for documented source changes on the integration and release branches, selects the documented distribution channel per branch and requires an explicit channel on manual dispatch.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/publish-schemas-package.yml` · Src: [17], project: docs/ci-cd.md
-- **[CICD-37] Schemas publication proves provenance and skips existing versions** — Schemas publication attaches provenance through a job-scoped OIDC identity token and skips a version that already exists on the registry instead of republishing it.
+- **[CICD-SCHEMAS-PUBLICATION-PROVENANCE-EXISTING-VERSION-SKIP] Schemas publication proves provenance and skips existing versions** — Schemas publication attaches provenance through a job-scoped OIDC identity token and skips a version that already exists on the registry instead of republishing it.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/publish-schemas-package.yml` · Src: [3], [17]
-- **[CICD-38] Schemas version bumps follow the documented changeset policy** — The schemas package follows the documented changeset and version-bump policy: the package version is never edited by hand, and pending changesets determine every release.
+- **[CICD-SCHEMAS-CHANGESET-VERSION-BUMP-POLICY] Schemas version bumps follow the documented changeset policy** — The schemas package follows the documented changeset and version-bump policy: the package version is never edited by hand, and pending changesets determine every release.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `packages/schemas/package.json`, `AGENTS.md` · Src: [9], project: AGENTS.md
 
 ## 8. Renovate and automation alignment
 
-- **[CICD-39] Dependency update automation maintains pins under the release-age floor** — Dependency update automation keeps every action pin current with digest pinning, delays upgrades until the documented release-age floor, bases update pull requests on the integration branch and runs the standard pull-request pipeline.
+- **[CICD-RENOVATE-PIN-DIGEST-RELEASE-AGE-FLOOR] Dependency update automation maintains pins under the release-age floor** — Dependency update automation keeps every action pin current with digest pinning, delays upgrades until the documented release-age floor, bases update pull requests on the integration branch and runs the standard pull-request pipeline.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/renovate.json` · Src: [6], project: docs/ci-cd.md
-- **[CICD-40] Automation trust checks cannot be spoofed through the actor** — Conditions that skip or trust automation identity inspect the pull-request author login or an application identity, never the workflow actor, so a spoofed actor cannot bypass or trigger trust.
+- **[CICD-AUTOMATION-TRUST-ACTOR-SPOOF-GUARD] Automation trust checks cannot be spoofed through the actor** — Conditions that skip or trust automation identity inspect the pull-request author login or an application identity, never the workflow actor, so a spoofed actor cannot bypass or trigger trust.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `.github/workflows/build.yml` · Src: [7]
-- **[CICD-41] Long or embedded pipeline logic delegates to repository scripts** — Workflow and composite-action run blocks that exceed the documented length or embed a heredoc or multi-line inline program delegate to a repository script; a single-line value extraction remains permitted.
+- **[CICD-PIPELINE-LOGIC-DELEGATES-REPOSITORY-SCRIPTS] Long or embedded pipeline logic delegates to repository scripts** — Workflow and composite-action run blocks that exceed the documented length or embed a heredoc or multi-line inline program delegate to a repository script; a single-line value extraction remains permitted.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/*.yml`, `.github/actions/*/action.yml`, `scripts/ci/**`, `scripts/checks/**` · Src: [8], project: docs/architecture.md
 
 ## 9. Repository script quality gates
 
-- **[CICD-42] Tracked shell scripts are linted in CI with scoped suppressions** — Shell script static analysis runs in the lint job over every tracked shell script with sourced-file following and passes; the lint configuration contains only supported directives, and each intentional suppression is scoped with a reason.
+- **[CICD-SHELL-SCRIPT-LINT-CI-SCOPED-SUPPRESSIONS] Tracked shell scripts are linted in CI with scoped suppressions** — Shell script static analysis runs in the lint job over every tracked shell script with sourced-file following and passes; the lint configuration contains only supported directives, and each intentional suppression is scoped with a reason.
   Evidence: `command` · Diff: ✗ · Severity: medium · Look: `scripts/**/*.sh`, `.shellcheckrc`, `.github/actions/lint/action.yml`, `package.json` · Src: [18], [19], project: docs/scripts.md
-- **[CICD-43] Script conventions are enforced in lint and pre-commit** — The repository script-convention check enforces the documented layout, header and colocation conventions and every script path referenced by package scripts, workflows, composite actions and container builds; it runs in lint and in pre-commit when scripts or the package manifest are staged.
+- **[CICD-SCRIPT-CONVENTION-LINT-PRECOMMIT-ENFORCEMENT] Script conventions are enforced in lint and pre-commit** — The repository script-convention check enforces the documented layout, header and colocation conventions and every script path referenced by package scripts, workflows, composite actions and container builds; it runs in lint and in pre-commit when scripts or the package manifest are staged.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `package.json`, `.husky/pre-commit`, `scripts/checks/conventions/**`, `.github/actions/lint/action.yml` · Src: project: docs/scripts.md, project: scripts/README.md, project: AGENTS.md
 
 ## Sources

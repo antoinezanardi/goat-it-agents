@@ -29,26 +29,12 @@
   },
   "skills": {
     "enabled": [
-      "acceptance-testing",
       "brainstorming",
       "context7",
       "goat-audit",
       "receiving-code-review",
       "report-agent-issue",
-      "unit-testing",
       "writing-plans"
-    ]
-  },
-  "slashCommands": {
-    "enabled": [
-      "goat-audit",
-      "implement-eslint-rules",
-      "implement-oxlint-rules",
-      "lint-acceptance-tests",
-      "lint-unit-tests",
-      "report-agent-issue",
-      "translate-questions",
-      "write-release-changelog"
     ]
   },
   "scripts": {

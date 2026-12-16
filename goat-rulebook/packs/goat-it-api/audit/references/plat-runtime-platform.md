@@ -22,106 +22,106 @@ The professional bar: the shipped image contains only compiled output and produc
 
 ## 1. Dockerfile and image
 
-- **[PLAT-01] Base images pin an exact version and digest** — Every container stage base image uses an exact version tag paired with a cryptographic digest; floating, variant-only and untagged images are absent.
+- **[PLAT-BASE-IMAGES-PINNED-VERSION-DIGEST] Base images pin an exact version and digest** — Every container stage base image uses an exact version tag paired with a cryptographic digest; floating, variant-only and untagged images are absent.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `Dockerfile` · Src: [1], [6]
-- **[PLAT-02] Production stage ships only compiled output and production dependencies** — The final runtime stage starts from a runtime base image separate from the build stage and contains only pruned production dependencies and compiled application output: no source tree, no lockfile-driven install at runtime and no compilers.
+- **[PLAT-PRODUCTION-STAGE-COMPILED-OUTPUT-PROD-DEPS] Production stage ships only compiled output and production dependencies** — The final runtime stage starts from a runtime base image separate from the build stage and contains only pruned production dependencies and compiled application output: no source tree, no lockfile-driven install at runtime and no compilers.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `Dockerfile` · Src: [1], [5], [7]
-- **[PLAT-03] Runtime container runs as a non-root user** — The final stage runs as a non-root runtime user and every copied file in that stage is owned by that user rather than root.
+- **[PLAT-RUNTIME-CONTAINER-NON-ROOT-USER] Runtime container runs as a non-root user** — The final stage runs as a non-root runtime user and every copied file in that stage is owned by that user rather than root.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `Dockerfile` · Src: [3], [4], [5], [6]
-- **[PLAT-04] Build context excludes local artifacts and credentials** — The container build context excludes version-control metadata, local artifacts, dependencies, build output, tests, documentation, CI configuration, environment files and credential files, so no build copy can pull secrets or local artifacts into a layer.
+- **[PLAT-BUILD-CONTEXT-EXCLUDES-ARTIFACTS-CREDENTIALS] Build context excludes local artifacts and credentials** — The container build context excludes version-control metadata, local artifacts, dependencies, build output, tests, documentation, CI configuration, environment files and credential files, so no build copy can pull secrets or local artifacts into a layer.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.dockerignore` · Src: [1], [7]
-- **[PLAT-05] Dependency installation caches independently of source changes** — Dependency manifests and only the inputs required by dependency installation are copied before installation; application sources are copied after it, so source-only changes do not invalidate the dependency-installation layer.
+- **[PLAT-DEPENDENCY-INSTALLATION-CACHED-INDEPENDENTLY] Dependency installation caches independently of source changes** — Dependency manifests and only the inputs required by dependency installation are copied before installation; application sources are copied after it, so source-only changes do not invalidate the dependency-installation layer.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `Dockerfile` · Src: [1], [7]
-- **[PLAT-06] Final image contains no development dependencies** — The build stage prunes development dependencies after building and the runtime stage receives only the pruned production dependency set, so no development dependency ships in the final image.
+- **[PLAT-FINAL-IMAGE-NO-DEV-DEPENDENCIES] Final image contains no development dependencies** — The build stage prunes development dependencies after building and the runtime stage receives only the pruned production dependency set, so no development dependency ships in the final image.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `Dockerfile` · Src: [1], [7]
-- **[PLAT-07] Runtime stage boots in production mode** — The runtime stage sets the production runtime mode and the production start command preserves it, so the process never boots with development semantics.
+- **[PLAT-RUNTIME-STAGE-PRODUCTION-MODE] Runtime stage boots in production mode** — The runtime stage sets the production runtime mode and the production start command preserves it, so the process never boots with development semantics.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `Dockerfile` · Src: [5], [7]
-- **[PLAT-08] Container starts the runtime directly in exec form** — The final image starts the runtime process directly in exec form on the compiled entrypoint, with no shell-form or package-manager wrapper, so stop signals reach the application process.
+- **[PLAT-CONTAINER-STARTS-RUNTIME-EXEC-FORM] Container starts the runtime directly in exec form** — The final image starts the runtime process directly in exec form on the compiled entrypoint, with no shell-form or package-manager wrapper, so stop signals reach the application process.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `Dockerfile` · Src: [1], [5], [6], [7]
-- **[PLAT-09] Container health check probes liveness, never readiness** — The container health check performs a real GET on the documented liveness root, never the readiness endpoint, using the documented probe timeout, interval, retry count and cold-boot start period.
+- **[PLAT-CONTAINER-HEALTHCHECK-LIVENESS-NOT-READINESS] Container health check probes liveness, never readiness** — The container health check performs a real GET on the documented liveness root, never the readiness endpoint, using the documented probe timeout, interval, retry count and cold-boot start period.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `Dockerfile`, `docs/operations.md` · Src: [4], [8], project: docs/operations.md
-- **[PLAT-10] Runtime runs with an init process and explicit stop signal** — The runtime process is guarded as PID 1 by an init process through the image entrypoint or the documented run configuration, and the documented stop signal is `SIGTERM`.
+- **[PLAT-RUNTIME-INIT-PROCESS-SIGTERM-SIGNAL] Runtime runs with an init process and explicit stop signal** — The runtime process is guarded as PID 1 by an init process through the image entrypoint or the documented run configuration, and the documented stop signal is `SIGTERM`.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `Dockerfile`, `docs/operations.md` · Src: [4], [5], [9], project: docs/operations.md
 
 ## 2. Build secrets and image scanning
 
-- **[PLAT-11] Build arguments and environment declarations carry no credentials** — No build argument or environment declaration in any image stage carries a token, key or password; build steps that need a credential mount it as a build secret.
+- **[PLAT-BUILD-ARGS-ENV-NO-CREDENTIALS] Build arguments and environment declarations carry no credentials** — No build argument or environment declaration in any image stage carries a token, key or password; build steps that need a credential mount it as a build secret.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `Dockerfile`, `.github/workflows/deploy-*.yml` · Src: [2], [3], [6]
-- **[PLAT-12] Final image has no files matching secret-scan patterns** — The documented secret-file scan of the final image reports no matches for its documented filename patterns; the pattern list defines the scanned surface.
+- **[PLAT-FINAL-IMAGE-NO-SECRET-FILES] Final image has no files matching secret-scan patterns** — The documented secret-file scan of the final image reports no matches for its documented filename patterns; the pattern list defines the scanned surface.
   Evidence: `command` · Diff: ✗ · Core: ✓ · Severity: critical · Src: [3], [7], project: docs/operations.md
-- **[PLAT-13] Containerfile lint passes with justified suppressions** — Containerfile linting passes with no findings, and every inline suppression carries a written justification.
+- **[PLAT-CONTAINERFILE-LINT-JUSTIFIED-SUPPRESSIONS] Containerfile lint passes with justified suppressions** — Containerfile linting passes with no findings, and every inline suppression carries a written justification.
   Evidence: `command` · Diff: ✗ · Severity: medium · Src: [6]
 
 ## 3. Container and compose configuration
 
-- **[PLAT-14] Acceptance database is pinned, health-checked and awaited** — The acceptance-test database service pins its image to an exact tag, declares a bounded health check independent of the test failpoints the acceptance suite manipulates, and is awaited by CI before the suite runs.
+- **[PLAT-ACCEPTANCE-DATABASE-PINNED-HEALTHCHECK-AWAITED] Acceptance database is pinned, health-checked and awaited** — The acceptance-test database service pins its image to an exact tag, declares a bounded health check independent of the test failpoints the acceptance suite manipulates, and is awaited by CI before the suite runs.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docker/goat-it-api-acceptance-tests/**` · Src: [17]
-- **[PLAT-15] Production supervision is documented outside the repository** — The repository ships no production compose definition that claims to own the production runtime; restart policy, stop grace period and environment injection are documented in a maintained document that names the external runtime file holding them.
+- **[PLAT-PRODUCTION-SUPERVISION-DOCUMENTED-EXTERNAL] Production supervision is documented outside the repository** — The repository ships no production compose definition that claims to own the production runtime; restart policy, stop grace period and environment injection are documented in a maintained document that names the external runtime file holding them.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docker/**`, `docs/operations.md` · Src: [9], [11], project: docs/operations.md
-- **[PLAT-16] Test containers run unprivileged without host mounts** — No container service in the repository runs privileged, uses host networking or bind-mounts host paths into the container.
+- **[PLAT-TEST-CONTAINERS-UNPRIVILEGED-NO-HOST-MOUNTS] Test containers run unprivileged without host mounts** — No container service in the repository runs privileged, uses host networking or bind-mounts host paths into the container.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docker/**` · Src: [3]
-- **[PLAT-17] No container runtime socket is mounted into a container** — No compose definition, deploy script or workflow mounts the container runtime socket into a container.
+- **[PLAT-NO-CONTAINER-RUNTIME-SOCKET-MOUNT] No container runtime socket is mounted into a container** — No compose definition, deploy script or workflow mounts the container runtime socket into a container.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `docker/**`, `.github/**` · Src: [3]
 
 ## 4. Environment and configuration
 
-- **[PLAT-18] Boot environment schema covers every consumed variable** — The boot-time environment schema declares every variable the application reads with a type, validation and either a documented default or a documented no-default rule that fails at boot.
+- **[PLAT-BOOT-ENV-SCHEMA-COVERS-VARIABLES] Boot environment schema covers every consumed variable** — The boot-time environment schema declares every variable the application reads with a type, validation and either a documented default or a documented no-default rule that fails at boot.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/infrastructure/api/config/schemas/env.schema.ts`, `src/infrastructure/api/config/**` · Src: [19], project: docs/architecture.md
-- **[PLAT-19] Invalid configuration fails fast at boot** — The configuration layer validates the parsed environment against the schema and exits non-zero at boot when a required variable is missing or invalid, naming the offending variable in the log.
+- **[PLAT-INVALID-CONFIG-FAILS-FAST-BOOT] Invalid configuration fails fast at boot** — The configuration layer validates the parsed environment against the schema and exits non-zero at boot when a required variable is missing or invalid, naming the offending variable in the log.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `src/infrastructure/api/config/**` · Src: [10], [19]
-- **[PLAT-20] Environment template matches the schema keys** — The environment example lists every schema key with a placeholder and its meaning, and lists no stale variable.
+- **[PLAT-ENV-TEMPLATE-MATCHES-SCHEMA-KEYS] Environment template matches the schema keys** — The environment example lists every schema key with a placeholder and its meaning, and lists no stale variable.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `env/.env.example`, `env/.env.test`, `src/infrastructure/api/config/schemas/env.schema.ts` · Src: [10]
-- **[PLAT-21] Environment file selection follows the runtime mode** — The environment file path derives from the runtime mode, each mode loads only its documented environment file and production loads none, preventing an operator error from loading a test or local file in production.
+- **[PLAT-ENV-FILE-SELECTION-RUNTIME-MODE] Environment file selection follows the runtime mode** — The environment file path derives from the runtime mode, each mode loads only its documented environment file and production loads none, preventing an operator error from loading a test or local file in production.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/config/helpers/env/env.helpers.ts` · Src: [10], [19], project: docs/operations.md
-- **[PLAT-22] Configuration defaults expose no credentials and disable proxy trust** — The schema defaults contain no credential, disable proxy trust and enforce minimum lengths on API keys; no configuration disables TLS certificate verification.
+- **[PLAT-CONFIG-DEFAULTS-NO-CREDENTIALS-PROXY-TRUST] Configuration defaults expose no credentials and disable proxy trust** — The schema defaults contain no credential, disable proxy trust and enforce minimum lengths on API keys; no configuration disables TLS certificate verification.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `src/infrastructure/api/config/schemas/env.schema.ts`, `env/.env.example` · Src: [10]
-- **[PLAT-23] Test environment contains no production values** — The test environment file uses a dedicated database name and placeholder test credentials only and contains no production value.
+- **[PLAT-TEST-ENV-NO-PRODUCTION-VALUES] Test environment contains no production values** — The test environment file uses a dedicated database name and placeholder test credentials only and contains no production value.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `env/.env.test` · Src: [10], [13]
 
 ## 5. Node and engine
 
-- **[PLAT-24] Runtime version has one effective value across the repository** — The runtime version declared in the version file, the package engine range, every container base image tag and the CI setup resolve to the same exact version.
+- **[PLAT-RUNTIME-VERSION-SINGLE-EFFECTIVE-VALUE] Runtime version has one effective value across the repository** — The runtime version declared in the version file, the package engine range, every container base image tag and the CI setup resolve to the same exact version.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `configs/node/.node-version`, `package.json`, `Dockerfile`, `.github/actions/install-project/action.yml` · Src: [1], [5], [21]
-- **[PLAT-25] Package manager version matches across image, CI and manifest** — The package manager version installed in the container image and in CI equals the version declared in the package manifest.
+- **[PLAT-PACKAGE-MANAGER-VERSION-ALIGNMENT] Package manager version matches across image, CI and manifest** — The package manager version installed in the container image and in CI equals the version declared in the package manifest.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `package.json`, `Dockerfile`, `.github/actions/install-project/action.yml` · Src: [21]
-- **[PLAT-26] Runtime base image stays supported and refreshed monthly** — The runtime base image remains within vendor support: the runtime major and its base distribution release are supported, and the image is rebuilt from a freshly pulled base at least monthly.
+- **[PLAT-RUNTIME-BASE-IMAGE-SUPPORTED-MONTHLY] Runtime base image stays supported and refreshed monthly** — The runtime base image remains within vendor support: the runtime major and its base distribution release are supported, and the image is rebuilt from a freshly pulled base at least monthly.
   Evidence: `command` · Diff: ✗ · Severity: high · Look: `Dockerfile` · Src: [1], [15]
 
 ## 6. Build pipeline
 
-- **[PLAT-27] Build output matches development module resolution** — The application build compiles with decorator metadata enabled, type-checking on and path aliases resolved from the shared configuration, so compiled output matches development module resolution.
+- **[PLAT-BUILD-OUTPUT-MATCHES-DEV-RESOLUTION] Build output matches development module resolution** — The application build compiles with decorator metadata enabled, type-checking on and path aliases resolved from the shared configuration, so compiled output matches development module resolution.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `configs/nest/nest-cli.config.json`, `configs/swc/swc.config.json` · Src: [20]
-- **[PLAT-28] Build pipeline produces and verifies the ESM entrypoint** — The build emits the ESM entrypoint, and the CI build job fails when that entrypoint is missing.
+- **[PLAT-BUILD-PIPELINE-VERIFIES-ESM-ENTRYPOINT] Build pipeline produces and verifies the ESM entrypoint** — The build emits the ESM entrypoint, and the CI build job fails when that entrypoint is missing.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `package.json`, `configs/typescript/tsconfig.app.json`, `.github/actions/build/action.yml` · Src: [22]
-- **[PLAT-29] Built output is secret-scanned on every build path** — The built-output secret scan runs after the CI build and inside the container build stage before pruning, fails closed when the scan itself errors, and never prints a detected secret value.
+- **[PLAT-BUILT-OUTPUT-SECRET-SCANNED-BUILD-PATHS] Built output is secret-scanned on every build path** — The built-output secret scan runs after the CI build and inside the container build stage before pruning, fails closed when the scan itself errors, and never prints a detected secret value.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `scripts/checks/secrets/check-secrets-in-built-output.sh`, `.github/actions/build/action.yml`, `Dockerfile` · Src: [2], project: docs/ci-cd.md
-- **[PLAT-30] Build output is never committed** — The build output directory is git-ignored and no workflow or hook reads a committed build artifact, so every environment builds from source.
+- **[PLAT-BUILD-OUTPUT-NEVER-COMMITTED] Build output is never committed** — The build output directory is git-ignored and no workflow or hook reads a committed build artifact, so every environment builds from source.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.gitignore`, `.github/workflows/*.yml` · Src: [12]
-- **[PLAT-31] Development and production share one entrypoint path** — Development and production start the same ESM entrypoint through the configured loaders, with no divergent transpilation step between them.
+- **[PLAT-DEV-PROD-SHARED-ENTRYPOINT] Development and production share one entrypoint path** — Development and production start the same ESM entrypoint through the configured loaders, with no divergent transpilation step between them.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `configs/nest/nest-cli.config.json`, `package.json`, `Dockerfile` · Src: [20], [22]
 
 ## 7. Server bootstrap and runtime configuration
 
-- **[PLAT-32] Startup logs are buffered until the logger is ready** — The bootstrap creates the application with log buffering enabled and installs the structured logger before the server listens, so no startup log line is lost.
+- **[PLAT-STARTUP-LOGS-BUFFERED-LOGGER-READY] Startup logs are buffered until the logger is ready** — The bootstrap creates the application with log buffering enabled and installs the structured logger before the server listens, so no startup log line is lost.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/infrastructure/api/server/server.ts` · Src: [18]
-- **[PLAT-33] CORS policy derives from validated configuration** — The CORS policy is constructed from validated configuration and applied once at bootstrap, never assembled per request from raw environment variables.
+- **[PLAT-CORS-POLICY-VALIDATED-CONFIG] CORS policy derives from validated configuration** — The CORS policy is constructed from validated configuration and applied once at bootstrap, never assembled per request from raw environment variables.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/server/**`, `src/infrastructure/api/config/validators/cors/cors.validator.ts` · Src: [10], [19]
-- **[PLAT-34] Graceful shutdown is enabled and documented** — The bootstrap enables shutdown hooks, the database connection closes through the application lifecycle on `SIGTERM` and `SIGINT`, and the stop grace period contract is documented.
+- **[PLAT-GRACEFUL-SHUTDOWN-ENABLED-DOCUMENTED] Graceful shutdown is enabled and documented** — The bootstrap enables shutdown hooks, the database connection closes through the application lifecycle on `SIGTERM` and `SIGINT`, and the stop grace period contract is documented.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `src/infrastructure/api/server/server.ts`, `docs/operations.md` · Src: [9], [18], project: docs/operations.md
-- **[PLAT-35] Server binds only the validated host and port** — The server binds the host and port from validated configuration; the container environment and container health check use the same port.
+- **[PLAT-SERVER-BINDS-VALIDATED-HOST-PORT] Server binds only the validated host and port** — The server binds the host and port from validated configuration; the container environment and container health check use the same port.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/server/server.ts`, `src/infrastructure/api/config/**`, `Dockerfile` · Src: [14], [19]
-- **[PLAT-36] Production start and image agree on the runtime mode** — The production start script sets the production runtime mode before starting the runtime process, and the image declares the same mode.
+- **[PLAT-PROD-START-IMAGE-RUNTIME-MODE-AGREEMENT] Production start and image agree on the runtime mode** — The production start script sets the production runtime mode before starting the runtime process, and the image declares the same mode.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `package.json`, `Dockerfile` · Src: [12]
 
 ## 8. Deployment runtime
 
-- **[PLAT-37] Release version tags are immutable** — Each production release publishes an immutable version tag beside the moving default tag, and no environment overwrites an existing version tag with a new image.
+- **[PLAT-RELEASE-VERSION-TAGS-IMMUTABLE] Release version tags are immutable** — Each production release publishes an immutable version tag beside the moving default tag, and no environment overwrites an existing version tag with a new image.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/deploy-*.yml`, `.github/workflows/docker-build-and-push.yml` · Src: [12], [16]
-- **[PLAT-38] Pushed image tags match the deployment host architectures** — Every pushed image tag publishes multi-architecture manifests covering each supported deployment host architecture.
+- **[PLAT-IMAGE-TAGS-MATCH-HOST-ARCHITECTURES] Pushed image tags match the deployment host architectures** — Every pushed image tag publishes multi-architecture manifests covering each supported deployment host architecture.
   Evidence: `command` · Diff: ✗ · Severity: medium · Src: [16]
-- **[PLAT-39] Staging and production images share one build definition** — Staging and production images build from the same container definition with identical build-argument names and platform matrix; only image tags and environment values differ.
+- **[PLAT-STAGING-PRODUCTION-SHARED-BUILD-DEFINITION] Staging and production images share one build definition** — Staging and production images build from the same container definition with identical build-argument names and platform matrix; only image tags and environment values differ.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/deploy-*.yml` · Src: [13], [16]
-- **[PLAT-40] Deployed hosts run an identifiable pinned image** — The staging and production update scripts pull and run a version tag or digest, never only a moving tag or branch tag, so the running image is identifiable and redeployable.
+- **[PLAT-DEPLOYED-HOSTS-PINNED-IDENTIFIABLE-IMAGE] Deployed hosts run an identifiable pinned image** — The staging and production update scripts pull and run a version tag or digest, never only a moving tag or branch tag, so the running image is identifiable and redeployable.
   Evidence: `manual` · Diff: ✗ · Severity: high · Src: [12]
 
 ## Sources

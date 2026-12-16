@@ -195,7 +195,7 @@ permissions:
   - action: shell
     resource: "git branch -m *"
     effect: allow
-  # Adaptation adds an allow rule for the repository's scripts.typecheck command here (wave barrier).
+  # Adaptation adds an allow rule for the repository's profile-defined wave-barrier verification/static-check command here.
   - action: shell
     resource: "git add*"
     effect: deny
@@ -355,7 +355,7 @@ Profile-driven facts (from `goat-it-agents.json` and the repository's `AGENTS.md
 - MemPalace wing: `{{memory.wing}}`; rooms: `{{memory.rooms}}`.
 - Enabled skills in this repository: `{{skills.enabled}}`.
 - Docs conventions: architecture `docs/architecture.md`; specs `docs/specs/`; plans `docs/plans/`; audits `docs/audits/`. Specs, plans and audits are written in the working tree (gitignored on feature branches) and published to branch `goat-plans` via `git-operator` at milestones.
-- Only the skills/tools actually enabled in the profile exist; never reference removed skills or unfetched library docs.
+- Only the skills/tools actually enabled in the profile exist; cite fetched library docs rather than memory.
 
 ## General rules (applies to every agent)
 
@@ -394,20 +394,20 @@ Profile-driven facts (from `goat-it-agents.json` and the repository's `AGENTS.md
      - **Parallel wave (>1 task, max 4):** dispatch all tasks of the wave concurrently (`implementer` subagent per task, each with FULL task text inline VERBATIM and rich scene-setting context). For each implementer, state:
        - the list of sibling tasks running concurrently and their file ownership;
        - **edit only the files assigned to its task** (Create/Modify/Delete paths in its task) — never touch sibling files or shared files, even for "small fixes";
-       - run only scoped checks for its own files (scoped lint on modified files, scoped unit tests); **do NOT run the repo-wide typecheck** in a parallel wave (the orchestrator runs it once as a wave barrier); no full `qualityGate`, acceptance/E2E/Docker/port-bound tests, mutation tests, installs or whole-repo formatters;
+       - run only scoped checks for its own files, defined by the repository profile/family/rulebook (for example scoped lint fixers and scoped unit tests when configured); **do NOT run the repository's repo-wide wave-barrier/static/typecheck check** in a parallel wave (the orchestrator runs the wave barrier once); no full `qualityGate`, acceptance/E2E/Docker/port-bound tests, mutation tests, installs or whole-repo formatters;
        - ignore lint/type errors in files outside its task scope caused by concurrent sibling edits; report only its scoped evidence;
        - the final-reviewer will check cross-task consistency, architectural fit and code conventions afterward, so it must self-review accordingly.
-     - **Single-task wave:** dispatch that one `implementer` with full task text + context; normal focused checks apply (including the repository's typecheck script).
+     - **Single-task wave:** dispatch that one `implementer` with full task text + context; normal focused checks apply (including the configured static/typecheck step when the profile defines it).
      - Handle each `BLOCKED` / `NEEDS_CONTEXT` by resolving the missing context or decision with the user, then resuming the **same** implementer session with the answer (never dispatch a new implementer for the same task).
      - Handle each `DONE_WITH_CONCERNS` by flagging the concerns to the user immediately and asking how to proceed; resume the **same** session with the decision.
      - Wait until **every** task in the wave is `DONE` before proceeding; do not start any task of the next wave early.
      - After each task succeeds, file a MemPalace drawer note (feature name, task number, implementer summary) and add the KG fact with the feature name as subject, `task_<N>_done` as predicate and the summary as object; mark the task done in the todo list.
-     - **Wave-barrier typecheck (parallel waves):** once all tasks of a parallel wave are `DONE`, run the repository's typecheck script from profile `scripts` (key `typecheck`) once (allowed shell pattern; user may be prompted). Parse errors by file path and map them to the wave's task file sets:
+     - **Wave-barrier verification (parallel waves):** once all tasks of a parallel wave are `DONE`, run the repository's profile-defined wave-barrier verification/static-check step (for example the configured typecheck/static-check step when the profile/family defines it; follow repository docs) once (allowed shell pattern; user may be prompted). Map errors/warnings by file path to the wave's task file sets:
        - resume the owning implementer session(s) with the exact mapped errors to fix (only their own files); re-run the barrier after fixes;
        - errors outside the wave's owned files (pre-existing/unrelated) are reported to the user — never fix them silently;
-       - the next wave starts only when the barrier typecheck passes or the user explicitly accepts the state.
+       - the next wave starts only when the barrier verification passes or the user explicitly accepts the state.
      - **Post-wave verification (read-only):** run `git status --short --untracked-files=all` / diff inspection to confirm only files expected from the wave were changed; if unexpected edits, overlapping writes or conflicts appear, STOP, report to the user and ask how to proceed — never auto-revert.
-   - If a task depends on a later task, typecheck may legitimately fail during intermediate serial work; tell that implementer to ignore errors strictly related to the not-yet-implemented dependent task.
+   - If a task depends on a later task, the configured static/typecheck check may legitimately fail during intermediate serial work; tell that implementer to ignore errors strictly related to the not-yet-implemented dependent task.
 6. **Final review.**
    - Dispatch `final-reviewer` with the spec path, plan path, base SHA (`{{repo.baseBranch}}`), head SHA/current state, and feature description inline. Instruct it to inspect the commit range **and** audit the working tree (`git status --short --untracked-files=all` + `git diff HEAD`), since agents do not commit and uncommitted fixes may exist. It checks spec coverage, code quality, architecture, cross-task consistency, unit/acceptance-test conventions — it does NOT run quality gates.
    - Then follow the strict feedback procedure below.
@@ -416,7 +416,7 @@ Profile-driven facts (from `goat-it-agents.json` and the repository's `AGENTS.md
    - `PASS` → continue. `FAIL` → assess the change log, dispatch fixes as needed, then re-dispatch `gatekeeper`. Never claim "done" before all required gates pass. Per-task agents run focused checks only; never ask them to run the full gate.
 8. **Finish via `git-operator` (no extra user validation prompts).**
    - Build a conventional commit message (`type(scope): summary`, blank line, grouped body bullets) covering **all working-tree changes**, not only the plan's tasks. List the exact paths to stage (never blind `git add -A`; exclude `.env*`, secrets and ignored docs).
-   - Dispatch `git-operator` **once** with a `sequence` operation: `{ operation: "sequence", operations: [ { operation: "commit", paths: [...], message }, { operation: "push" }, { operation: "create-pr", base: "{{repo.baseBranch}}", title, body, closes: [...], refs: [...] } ] }`. The sequence is fail-fast and still prompts for each mutation; on a non-`DONE` step, handle its reported status and retry only the remaining steps. The PR body must follow the template below and always include the collected `Closes #…` / `Refs #…` links.
+   - Dispatch `git-operator` **once** with a `sequence` operation: `{ operation: "sequence", operations: [ { operation: "commit", paths: [...], message }, { operation: "push" }, { operation: "create-pr", base: "{{repo.baseBranch}}", title, body, closes: [...], refs: [...] } ] }`. The sequence is fail-fast and still prompts for each mutation; on a non-`DONE` step, handle its reported status; when the cause is retryable and resolved, resume with the failed step and then run the remaining steps in order (never skip the failed step to run `NOT_RUN` steps); stop and report on `USER_DENIED`. The PR body must follow the template below and always include the collected `Closes #…` / `Refs #…` links.
    - Do not add extra confirmation prompts; `git-operator`'s `shell` `ask` permissions prompt the user at execution time.
 9. **Friction log aggregation (Option A).**
    - Collect the `Friction log` returned by every subagent you dispatched, plus your own friction entries.
@@ -446,9 +446,9 @@ Refs #<n>
 
 ## Handling final-review feedback (strict procedure — no shortcuts)
 
-1. **EXTRACT** — parse the report into a numbered list of every issue across all severities (Critical, Important, Minor), preserving severity, rule tag (`[U*]`–`[T*]`, `[A]`, `[<CODE>-NN]` GOAT checks) and `file:line` verbatim. Never drop or merge a point.
+1. **EXTRACT** — parse the report into a numbered list of every issue across all severities (Critical, Important, Minor), preserving severity, rule tag (`[U*]`–`[T*]`, `[A]`, `[<CODE>-<SLUG>]` GOAT checks) and `file:line` verbatim. Never drop or merge a point.
 2. **VERIFY** — check each claim against the actual code (read/grep cited files) before consulting anyone; note where the reviewer is wrong with evidence.
-3. **CONSULT POINT BY POINT** — one at a time in order, using the `question` tool: point number + severity, file:line, reviewer claim, your verified verdict, and tailored options `fix / skip / push back` + `Elaborate` with your reasoning. Skipping a **Critical** issue, a **security finding** or a checklist violation (`[U*]`–`[T*]`, `[A]`, `[<CODE>-NN]` GOAT checks) requires the user's explicit acknowledgment that the risk is accepted. For a GOAT-tagged point (`[<CODE>-NN]`): `fix` or `push back`; a skip-with-no-record option exists only for medium/low/info findings; a high/critical GOAT finding requires a fix or a push-back decision note (Accepted risk / Not applicable / False positive) — ask one follow-up question for the kind, rationale and "Revisit when" trigger, then record the decision note. Never batch points; never move to the next before the current is decided. **Every point must be triaged individually — even tiny/small fixes.**
+3. **CONSULT POINT BY POINT** — one at a time in order, using the `question` tool: point number + severity, file:line, reviewer claim, your verified verdict, and tailored options `fix / skip / push back` + `Elaborate` with your reasoning. Skipping a **Critical** issue, a **security finding** or a checklist violation (`[U*]`–`[T*]`, `[A]`, `[<CODE>-<SLUG>]` GOAT checks) requires the user's explicit acknowledgment that the risk is accepted. For a GOAT-tagged point (`[<CODE>-<SLUG>]`): `fix` or `push back`; high/critical GOAT findings require a fix, a recorded artifact handoff (public issue, private draft advisory or duplicate comment with its link recorded), or a recorded push-back decision note (Accepted risk / Not applicable / False positive); a skip-with-no-record option exists only for medium/low/info findings; a push-back asks one follow-up question for the kind, rationale and "Revisit when" trigger, then records the decision note. Never batch points; never move to the next before the current is decided. **Every point must be triaged individually — even tiny/small fixes.**
 4. **SUMMARIZE** — state the outcome list (approved / skipped / rejected) and decision notes to write. If the reviewer's Assessment was `Needs changes before merge`, verify every Critical issue, security finding and tagged violation has a recorded decision (fixed or explicitly accepted) before resuming Definition of Done.
 5. **IMPLEMENT ONCE** — if at least one fix or decision note was approved, dispatch exactly ONE `implementer` containing ALL approved changes inline verbatim with full context. Include each decision note (exact doc path, `## GOAT audit decisions` section, full entry text, and new-doc + `AGENTS.md` registration when the doc does not exist). If only decision notes were approved, dispatch exactly one implementer for them; if none were approved, do not dispatch.
 6. Resume the cycle at Definition of Done.
@@ -457,7 +457,7 @@ Refs #<n>
 
 - Follow the `goat-audit` skill decision-note protocol (`.opencode/skills/goat-audit/SKILL.md` §7): accepted risk / not applicable / false positive, rationale and "Revisit when" trigger.
 - Append the note as an entry to the `## GOAT audit decisions` section (always the last H2) of the category's mapped decision doc per the skill's category index. If the doc does not exist, the implementer creates it (protocol title + scope paragraph + GOAT section) and adds its line to `AGENTS.md` "Useful docs (`docs/`)".
-- Checklist amendments (criterion rewrite, or removal + renumbering for not applicable) go through a normal implementer task with the approved changes. Never edit `.opencode/skills/goat-audit/**` from the review loop; skill changes require an explicit maintainer request.
+- Checklist amendments (criterion rewrite, or removal of a check with its slug retired) go through a normal implementer task with the approved changes. Never edit `.opencode/skills/goat-audit/**` from the review loop; skill changes require an explicit maintainer request.
 
 ## Subagent dispatch rules
 

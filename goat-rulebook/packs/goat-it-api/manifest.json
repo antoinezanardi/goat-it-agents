@@ -4,7 +4,7 @@
   "slug": "goat-it-api",
   "kind": "api",
   "family": "api",
-  "description": "Goat It HTTP API — Goat Audit pack (18 categories, 692 checks, 140 Core, 13 Target: reach aims).",
+  "description": "Goat It HTTP API — Goat Audit pack (18 categories, 692 checks, 140 Core, 12 Target: reach aims).",
   "files": {
     "audit/index.md": [
       "shared/audit/index.md",

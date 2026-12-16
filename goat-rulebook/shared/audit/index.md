@@ -44,7 +44,7 @@ A full audit is expensive: one explorer dispatch per category in waves, adversar
 ### 4.1 Check line format
 
 ```markdown
-- **[SEC-01] Every business route is guarded by the audience API key** — <pass criterion with exact values, names, thresholds>.
+- **[SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD] Every business route is guarded by the audience API key** — <pass criterion with exact values, names, thresholds>.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Target: reach · Severity: high · Look: `src/contexts/**/http/controllers/**` · Src: [11], project: docs/security.md
 ```
 
@@ -56,23 +56,23 @@ A full audit is expensive: one explorer dispatch per category in waves, adversar
 - **Look** — optional repository globs; every glob matched at least one path when the file was written.
 - **Src** — `[n]` indexes into the file's `## Sources`, and/or `project: <repo path>` (optionally `§<n>`).
 - `(verified: <library> <x.y[.z]>)` marks a library-dependent criterion. Re-verify when the installed major or minor differs.
-- A removed check leaves no line (§11); the category's IDs are compacted in the same change.
+- A removed check leaves no line (§11); its slug is never reused or reassigned.
 - **Criterion scope (strict authoring standard).** A criterion states one durable, verifiable property at the professional standard, not a snapshot of current code:
   - no implementation prescription: component, class, file, directory, library or config names belong in `Look` and `Src`, never inside the criterion;
   - repository decisions (business rules, value sets, field/route/field inventories, locale lists, product vocabulary, limits, thresholds, titles, exceptions) belong in the mapped decision doc and are referenced as "the documented contract/limits/policy" with `Src: project: <doc>`, never copied into the criterion;
   - durable and non-exhaustive: no current counts or inventories ("three tags", "six locales", "the six suites"); examples are illustrative only;
   - one property per check; declarative present tense, measurable pass condition, no `should`, no vague adjectives; no remediation essay; no restatement of a rule already enforced by a deterministic gate unless the check verifies enforcement coverage and bypass-resistance;
   - universal standards may state their standard values (for example WCAG contrast ratio, TLS 1.2/1.3) with a fetched source in `## Sources`; repository-specific values stay in decision docs;
-  - no retired skills, commands, agent paths or legacy workflow naming in criteria, titles, sources or overview prose.
+  - criteria, titles, sources and overview prose reference only canonical skills, commands, agent paths and current workflow names.
 
 ### 4.2 IDs
 
-- Format `<CODE>-<NN>`: two digits, zero-padded (`SEC-07`); three digits from 100 (`SEC-100`).
-- IDs are unique per category and form a **gap-free sequence** `-01`…`-NN`: no gap, no duplicate.
-- A removal or merge renumbers the category's remaining checks in file order, and every reference to them (rulebook, agents, commands, templates) is updated in the same change, except a decision note attached to a removed check, which keeps the historical ID marked `(removed)` (§7).
-- Renumbering means an older `[ID]` citation can resolve to a different check: every report, issue and decision note cites the check title beside the ID, and the pack's maintenance checks keep the sequence gap-free.
-- A new check takes the number after the category's last check; the next removal-driven renumbering restores file order.
-- Always cite a check as `[SEC-07]` in reports, reviews and decisions.
+- Format `[<CODE>-<UPPER-KEBAB-SLUG>]`: uppercase category code, hyphen, then a short uppercase kebab-case slug of 2–6 meaningful words derived from the check's title or intended outcome (for example `[SEC-PLAINTEXT-KEY-BOOT-REMOVAL]`).
+- A slug is unique within its category; the category code makes the check ID globally unique.
+- IDs are permanent stable identities: a removal or merge deletes the check line, and its slug is never reused or reassigned; remaining checks keep their slugs unchanged. A decision note attached to a removed check keeps its retired slug marked `(removed)` (§7).
+- The stable slug anchors finding fingerprints and cross-references: rewriting a check's criterion keeps its slug, and an older citation continues to resolve to the same check identity.
+- A new check allocates a new unique slug within its category.
+- Always cite a check as `[<CODE>-<SLUG>]` (its actual slug, for example `[SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD]`) in reports, reviews and decisions.
 
 ### 4.3 Outcomes (full audit)
 
@@ -156,13 +156,13 @@ Each check belongs to exactly one category. Diff triggers activate when a change
 **Entry template.**
 
 ```markdown
-### [<CODE>-<NN>] <Short imperative title> — <Accepted risk | Not applicable | False positive> (YYYY-MM-DD)
+### [<CODE>-<SLUG>] <Short imperative title> — <Accepted risk | Not applicable | False positive> (YYYY-MM-DD)
 
 - **Finding:** <one sentence, including the original evidence `file:line` or resource; for a 🔒 finding, a sanitized summary only — see §8>
 - **Decision:** <what was decided>
 - **Rationale:** <why>
 - **Revisit when:** <observable trigger or date>
-- **Checklist change:** <the exact criterion rewrite, or the removal and the renumbering it implies; for an Accepted risk or False positive, also quote the original criterion so a met revisit condition restores it>
+- **Checklist change:** <the exact criterion rewrite, or the removal (existing check slugs stay unchanged); for an Accepted risk or False positive, also quote the original criterion so a met revisit condition restores it>
 - **Recorded by:** /goat-audit (GOAT-AUDIT-YYYY-MM-DD) | orchestrator final review (<branch>)
 ```
 
@@ -170,49 +170,49 @@ Each check belongs to exactly one category. Diff triggers activate when a change
 
 **Checklist amendment.** A decision is history, never a permanent suppression: recording it also amends the checklist through the ready-to-apply patch the run hands off (`checklist-amendments.md` in the run workspace; the auditor stays read-only). Repository-specific amendments are applied in the consuming repository's `goat-rulebook/` overlay through its normal change cycle; shared amendments are reworked upstream in `antoinezanardi/goat-it-agents`. Until the amendment lands, the next run still reports the finding as `FAIL` with `decision recorded, checklist not yet amended — <doc>:<line>` instead of `DECIDED`. The note quotes the original criterion, because the rewritten criterion passes by design: if the entry's "Revisit when" condition is observably met, restore the original criterion (or reopen the recorded finding) before evaluating, then add `decision revisit triggered — <doc>:<line>` to the finding and re-decide it.
 
-**Accepted risk** and **False positive** rewrite the criterion so it encodes the accepted deviation or the corrected rule and passes on the next run. **Not applicable** deletes the check, renumbers the category (§4.2, §11) and marks the note's ID `(removed)`.
+**Accepted risk** and **False positive** rewrite the criterion so it encodes the accepted deviation or the corrected rule and passes on the next run; the note quotes the original criterion so a met revisit condition restores it. **Not applicable** deletes the check (§4.2, §11) and marks the note's slug `(removed)`; remaining checks keep their slugs unchanged.
 
-**Target: reach checks are never suppressed.** A decision note can record an Accepted risk, its reviewer and an expiry, but it cannot turn a reach check into `DECIDED` or rewrite the criterion to accept the absence: the GAP remains until the capability lands. `Not applicable` and `False positive` follow the normal amendment path and require the maintainer's approval; a `Not applicable` note deletes the check and renumbers the category.
+**Target: reach checks are never suppressed.** A decision note can record an Accepted risk, its reviewer and an expiry, but it cannot turn a reach check into `DECIDED` or rewrite the criterion to accept the absence: the GAP remains until the capability lands. `Not applicable` and `False positive` follow the normal amendment path and require the maintainer's approval; a `Not applicable` note deletes the check and keeps its slug marked `(removed)`.
 
 **Existing documented decisions are binding too** (cite `file:line`, outcome `DECIDED`). Auditors read every mapped decision doc **in full**, not only its GOAT section; the audit pack layer below lists the mapped docs and the documented decisions/limitations to honor.
 
 ## 8. Library verification and 🔒 sensitivity
 
 - **Library verification.** A FAIL whose reasoning depends on a library's default, API or behavior is confirmed by `docs-fetcher` (one dispatch per library, parallel allowed) before it is reported; the finding cites the documentation URL. A check carrying `(verified: <library> <version>)` is re-verified when the installed version differs in major or minor. A refuted claim discards the finding and is logged in "Discarded false positives".
-- **🔒 sensitive finding.** Mark a finding 🔒 when it describes (a) an exploitable weakness with a concrete attack path today, (b) exposure of a secret, credential or personal data, or (c) a missing or misconfigured control whose public write-up would give an attacker a usable roadmap. Hardening/hygiene items without a concrete exploit path stay public. Any category can produce a 🔒 finding. The maintainer can override the mark per finding during triage. Never publish 🔒 details in a public issue, comment or commit.
+- **🔒 sensitive finding.** Mark a finding 🔒 when it describes (a) an exploitable weakness with a concrete attack path today, (b) exposure of a secret, credential or personal data, or (c) a missing or misconfigured control whose public write-up would give an attacker a usable roadmap. Hardening/hygiene items without a concrete exploit path stay public. Any category can produce a 🔒 finding. The maintainer can override the mark per finding during triage. Never publish 🔒 details in a public issue, comment, commit, published audit report or anything published to `goat-plans`. Reports containing any 🔒 finding or detail stay local/gitignored (withheld from `publish-docs`), or may be published only as a sanitized copy whose 🔒 findings are replaced by sanitized summaries citing the private advisory ID/link and containing no exploit path, secret, PII or vulnerable-path detail.
 
 ## 9. Finding formats
 
 **Full report** (inside the category section):
 
 ```markdown
-#### [SEC-01] Every business route is guarded — HIGH 🔒
+#### [SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD] Every business route is guarded by the audience API key — HIGH 🔒
 
 - **Evidence:** `src/path/to/file.ts:12` — <quoted fact>; `src/other/file.ts:12`
 - **Impact:** <concrete consequence for this product>
 - **Remediation:** <concrete steps>
-- **References:** [SEC-01] sources; <docs-fetcher URL when relevant>
+- **References:** [SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD] sources; <docs-fetcher URL when relevant>
 - **Verification:** CONFIRMED by verifier <batch id> | ADJUSTED high → medium: <reason>
 ```
 
 **Platinum gap** (inside the category section and the Platinum backlog, packs with reach checks):
 
 ```markdown
-#### [OPS-21] Numeric SLOs — GAP (medium)
+#### [OPS-NUMERIC-SLOS-OWNER-ERROR-BUDGET] Numeric SLOs — GAP (medium)
 
 - **Evidence:** `docs/operations.md` — numeric SLOs are out of scope
 - **Missing capability:** numeric SLIs/SLOs with an owner, an error budget and burn-rate alerts
-- **Target:** state the targets and owner, derive alert thresholds, then re-run OPS-21
+- **Target:** state the targets and owner, derive alert thresholds, then re-run OPS-NUMERIC-SLOS-OWNER-ERROR-BUDGET
 ```
 
-**Diff mode** (`final-reviewer`): `` `[SEC-01]` `file:line` — expected pattern (severity) ``. For `Diff: ✗` checks whose `Look` matches a changed file, or whose category is triggered and the check carries no `Look`: `` ⚠️ `[SUP-01]` `package.json` — verify in next /goat-audit (requires command) ``. A reach check that matches reports `` GAP `[OPS-17]` — <capability> `` and never blocks.
+**Diff mode** (`final-reviewer`): `` `[SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD]` `file:line` — expected pattern (severity) ``. For Core `Diff: ✗` checks whose `Look` globs match a changed file, whose category is triggered and the check carries no `Look`, or whose `Src` references a changed decision document of a triggered category: `` ⚠️ `[SUP-FULL-DEPENDENCY-AUDIT-HIGH-CLEAN]` `package.json` — verify in next /goat-audit (requires command) ``. A reach check that matches reports `` GAP `[OPS-ERROR-TRACKER-5XX-ALERTS-PRIVACY-ALLOWLIST]` — <capability> `` and never blocks.
 
 ## 10. Diff-mode procedure (final-reviewer)
 
 1. List changed paths (commit range, or `git status` + `git diff HEAD` when no commits exist).
 2. Match paths against the diff triggers **and the decision-doc column** (§6) → triggered categories; always state them in the report. Also detect changed import lines (`git diff -U0 <range> | grep -E '^[+-][^+-].*(import|from)'`) and trigger the architecture category when any exist and the pack's index says so.
 3. For each triggered category: read only the sections that contain in-scope checks (use the reference's `## Contents` and the `Look` globs), then read the mapped decision doc **in full** (iron rule (e)), applying its `## GOAT audit decisions` section and documented decisions.
-4. Evaluate the **Core** `Diff: ✓` checks **whose `Look` globs match a changed path**, plus the category-wide Core `Diff: ✓` checks that carry no `Look`, against the changed files and the code directly affected inside them. For Core `Diff: ✗` checks whose `Look` globs match a changed file, or whose category is triggered and the check carries no `Look`, emit a non-blocking ⚠️ "verify in next /goat-audit". Non-Core checks are not evaluated in diff mode. A Core `Target: reach` check reports GAP, never FAIL, and never blocks.
+4. Evaluate the **Core** `Diff: ✓` checks **whose `Look` globs match a changed path**, plus the category-wide Core `Diff: ✓` checks that carry no `Look`, against the changed files and the code directly affected inside them. **Decision-document trigger:** when a changed path is one of a triggered category's mapped decision documents, also evaluate that category's **Core** `Diff: ✓` checks whose `Src` references that changed decision document (e.g. `project: docs/security.md[ §n]`) against the repository files their `Look`/`Src` targets and directly affected code, even when their `Look` globs do not match a changed path; state in the report that this policy-triggered evaluation occurred. For Core `Diff: ✗` checks whose `Look` globs match a changed file, whose category is triggered and the check carries no `Look`, or whose `Src` references a changed decision document of a triggered category, emit a non-blocking ⚠️ "verify in next /goat-audit". Non-Core checks are not evaluated in diff mode. A Core `Target: reach` check reports GAP, never FAIL, and never blocks.
 5. Library-behavior claims → `docs-fetcher` (§8).
 6. TEST in diff mode applies only its strategy checks; the pack layer below states how they are identified. Per-file spec and step conventions stay with `audit/unit-tests.md` / `audit/acceptance-tests.md` and the final-reviewer review.
 7. Static analysis only; never run builds, tests or servers.
@@ -220,13 +220,13 @@ Each check belongs to exactly one category. Diff triggers activate when a change
 
 ## 11. Maintaining the checklists
 
-- Adding a check: take the number after the category's last check, all fields, a fetched source (never training data), `Look` globs that exist; mark it Core only under §4.4 and `Target: reach` only under §4.5.
+- Adding a check: allocate a new unique slug within the category, all fields, a fetched source (never training data), `Look` globs that exist; mark it Core only under §4.4 and `Target: reach` only under §4.5.
 - Marking Core: a check loses the mark when it no longer gates a change; every change to a mark updates the category index's `Core` column in the same change.
 - Marking Target: `reach` is reserved for a platinum capability whose absence is a GAP, never for a conformance rule; every change to the mark updates the index's `Reach` column and the total in §6.
 - Version-dependent checks: a `(verified: <library> <x.y[.z]>)` criterion is re-verified on a major or minor bump, and a changed default rewrites the criterion in the same change. Exact patch/minor values belong in `(verified: …)` metadata or the decision doc, never inside a durable pass criterion.
-- Removing or merging a check: delete its line entirely, renumber the category's remaining checks in file order, and update every reference to a shifted ID in the same change; a decision note attached to a shifted check is updated to its new ID.
-- Applying a decision note: an Accepted-risk or False-positive note rewrites the criterion so it encodes the deviation or the corrected rule and passes, and it quotes the original criterion so a met revisit condition restores that text instead of re-evaluating the rewritten one; a Not-applicable note deletes the check and renumbers the category (§4.2). The note keeps its ID, and a deleted check's note carries `(removed)` after it so the pack's maintenance checks do not treat it as active.
-- Rewriting a check: rewrite the criterion in place; the ID moves only through a removal-driven renumbering. When a decision note is attached to the old criterion, the next run reports `decision revisit triggered — <doc>:<line>` so the maintainer re-decides it.
+- Removing or merging a check: delete its line entirely; its slug is never reused or reassigned, remaining checks keep their slugs unchanged and references to them stay valid without ID updates. A decision note attached to a removed check keeps its retired slug marked `(removed)`.
+- Applying a decision note: an Accepted-risk or False-positive note rewrites the criterion so it encodes the deviation or the corrected rule and passes, and it quotes the original criterion so a met revisit condition restores that text instead of re-evaluating the rewritten one; a Not-applicable note deletes the check (§4.2) and leaves the remaining checks' slugs unchanged. The note keeps its slug, and a deleted check's note carries `(removed)` after it so the pack's maintenance checks do not treat it as active.
+- Rewriting a check: rewrite the criterion in place; its slug is unchanged and never reallocated. When a decision note is attached to the old criterion, the next run reports `decision revisit triggered — <doc>:<line>` so the maintainer re-decides it.
 - Every `/goat-audit` run reports stale `Look` hints and dead source links through the pack's maintenance checks when it defines them.
 - Checklist amendments are applied in the consuming repository's `goat-rulebook/` overlay when repository-specific, or upstream in `antoinezanardi/goat-it-agents/goat-rulebook/` when shared. Never edit `.opencode/goat-rulebook/**` directly.
-- Besides the criteria above, every pack is written and reviewed against the strict authoring standard for pack manifests, criteria scope, aims, boundaries, evidence feasibility, Core calibration and legacy hygiene; a pack is accepted only after the authoring checklist passes.
+- Besides the criteria above, every pack is written and reviewed against the strict authoring standard for pack manifests, criteria scope, aims, boundaries, evidence feasibility, Core calibration and canonical naming hygiene; a pack is accepted only after the authoring checklist passes.

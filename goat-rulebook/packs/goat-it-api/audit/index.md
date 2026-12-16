@@ -53,9 +53,9 @@ At spec time no path exists yet: `brainstormer` maps the feature's design areas 
 
 Changed import lines additionally trigger ARCH during diff and plan modes.
 
-## Documented decisions honored as DECIDED (goat-it-api)
+## Existing documented decisions honored as DECIDED (goat-it-api)
 
-Existing documented decisions are binding in addition to `## GOAT audit decisions` entries: auditors read each mapped decision doc in full and cite `file:line` with outcome `DECIDED`.
+Existing documented decisions recorded in the mapped decision documents outside their `## GOAT audit decisions` sections are binding audit decisions in addition to the GOAT decision-note entries: auditors read each mapped decision doc in full and cite `file:line` with outcome `DECIDED` for a known limitation documented outside a GOAT section. A `## GOAT audit decisions` entry never yields `DECIDED`: it records a past decision history and, until its checklist amendment lands, a matching finding is reported as `FAIL` with `decision recorded, checklist not yet amended — <doc>:<line>` (`audit/index.md` §7).
 
 - `docs/security.md` — known limitations (rate limiting; `pino-http` request-metadata limitation; body-bearing handler deadline; missing `SECURITY.md`) and deliberate choices.
 - `docs/operations.md` — out-of-scope items (numeric SLOs, automatic rollback, remote log shipping, Kubernetes probes) and reliability targets.
@@ -74,26 +74,25 @@ All mapped decision docs exist today. Creating a missing mapped doc uses the sha
 
 ## Diff-mode TEST strategy checks (goat-it-api)
 
-TEST in diff mode applies only its strategy checks: `[TEST-17]`, `[TEST-18]` and `[TEST-19]`. Per-file unit-test and acceptance-test conventions stay with `audit/unit-tests.md` / `audit/acceptance-tests.md` and the final-reviewer conventions.
+TEST in diff mode applies only its strategy checks: `[TEST-HTTP-ROUTE-ACCEPTANCE-SCENARIO]`, `[TEST-NEW-API-BEHAVIOUR-SUCCESS-FAILURE-SCENARIO]` and `[TEST-BUG-FIX-REGRESSION-TEST]`. Per-file unit-test and acceptance-test conventions stay with `audit/unit-tests.md` / `audit/acceptance-tests.md` and the final-reviewer conventions.
 
 ## Platinum aims — Target: reach (goat-it-api)
 
-The 13 reach checks define the platinum target. `GAP` outcomes never affect conformance grades or block diff mode; they remain visible in the Platinum backlog until the capability lands.
+The 12 reach checks define the platinum target. `GAP` outcomes never affect conformance grades or block diff mode; they remain visible in the Platinum backlog until the capability lands.
 
-- `[API-44]` The OpenAPI document is smoke-tested and diffed
-- `[DATA-37]` Schema changes ship with a versioned, reversible and exercised migration procedure
-- `[OPS-17]` Error tracking is wired with 5xx spike alerts
-- `[OPS-21]` Numeric SLOs have an owner and an error budget
-- `[OPS-28]` A failed post-deploy gate rolls back automatically
-- `[PERF-20]` Lists are bounded by pagination or a server ceiling
-- `[PRIV-08]` Log configuration enforces the policy
-- `[REL-07]` Every hop's timeout is an explicit bound
-- `[REL-34]` Request size is explicitly bounded
-- `[REL-35]` Capacity under load is measured
-- `[SEC-20]` Baseline security headers are sent on every response
-- `[SEC-26]` Every business route is rate limited
-- `[SEC-51]` Security policy file
+- `[API-DESCRIPTION-SMOKE-TESTED-DIFFED]` The API description is smoke-tested and diffed
+- `[DATA-VERSIONED-REVERSIBLE-TESTED-MIGRATIONS]` Schema changes follow a versioned, reversible and tested migration procedure
+- `[OPS-ERROR-TRACKER-5XX-ALERTS-PRIVACY-ALLOWLIST]` Error tracking raises 5xx spike alerts under the privacy allow-list
+- `[OPS-NUMERIC-SLOS-OWNER-ERROR-BUDGET]` Numeric SLOs have an owner and an error budget
+- `[OPS-FAILED-POST-DEPLOY-GATE-AUTO-ROLLBACK]` Failed post-deploy gates roll back automatically
+- `[PERF-LIST-ENDPOINTS-SERVER-SIDE-BOUND]` Every list endpoint enforces a server-side bound
+- `[PRIV-LOGGING-CONFIGURATION-ENFORCES-POLICY]` Logging configuration enforces the policy
+- `[REL-EVERY-NETWORK-HOP-EXPLICIT-TIMEOUT]` Every network hop has an explicit timeout bound
+- `[REL-LOAD-CAPACITY-MEASURED-BREAKING-POINT]` Load capacity is measured at the breaking point
+- `[SEC-BASELINE-SECURITY-HEADER-COVERAGE]` Baseline security headers are sent on every response
+- `[SEC-BUSINESS-ROUTE-RATE-LIMIT]` Every business route is rate limited
+- `[SEC-SECURITY-POLICY-VERSIONS-CHANNEL-RESPONSE-TIME]` Security policy names versions, channel and response time
 
 ## Coverage applicability (goat-it-api)
 
-All 18 categories apply to this repository; none is declared not applicable. The pack meets the strict authoring standard (`goat-rulebook/AUTHORING.md`): existing conformance IDs, counts, severities, Core and Reach marks are preserved, criteria are outcome-based and reference the mapped decision docs for repository decisions.
+All 18 categories apply to this repository; none is declared not applicable. The pack meets the strict authoring standard (`goat-rulebook/AUTHORING.md`): criteria are outcome-based and reference the mapped decision docs; checks carry unique stable slugs; counts, severities, Core and Reach marks are preserved.

@@ -25,8 +25,8 @@ Counts: PASS n · FAIL n · N/A n · GAP n · UNVERIFIED n · DECIDED n
 
 | ID | Outcome | Evidence or reason |
 |----|---------|--------------------|
-| [<CODE>-01] | PASS | `src/path/to/file.ts:12` |
-| [<CODE>-02] | N/A | <reason the check does not apply> |
+| [<CODE>-<SLUG>] | PASS | `src/path/to/file.ts:12` |
+| [<CODE>-<SLUG>] | N/A | <reason the check does not apply> |
 
 ## Findings
 
@@ -34,11 +34,11 @@ Counts: PASS n · FAIL n · N/A n · GAP n · UNVERIFIED n · DECIDED n
 
 ## Needs docs
 
-- [<CODE>-10] needs-docs: <library> — <claim to verify>
+- [<CODE>-<SLUG>] needs-docs: <library> — <claim to verify>
 
 ## Stale Look hints
 
-- [<CODE>-NN>] `<glob>` matches nothing
+- [<CODE>-<SLUG>] `<glob>` matches nothing
 ````
 
 Explorer prompt contract:
@@ -52,10 +52,10 @@ Explorer prompt contract:
 One fresh `explore` verifier per batch of ≤ 8 FAIL findings of one category returns the complete verification document inline; the conductor writes it to `verification/<CODE>-<n>.md`. One line per finding:
 
 ````markdown
-[<CODE>-01] CONFIRMED
-[<CODE>-04] REFUTED: <reason with evidence path:line>
-[<CODE>-26] ADJUSTED: high → medium, <written justification>
-[<CODE>-20] DECIDED: <doc path>:<line>
+[<CODE>-<SLUG>] CONFIRMED
+[<CODE>-<SLUG>] REFUTED: <reason with evidence path:line>
+[<CODE>-<SLUG>] ADJUSTED: high → medium, <written justification>
+[<CODE>-<SLUG>] DECIDED: <doc path>:<line>
 ````
 
 Verifier prompt contract:
@@ -67,7 +67,7 @@ Verifier prompt contract:
 
 ## Public issue body
 
-Written to `issues/<ID>.md` (or passed as structured fields) and created by `git_operator` `create-issue`, which selects and validates the target repository's issue template (`bug_report` for `fix`/defect findings; `feature_request` for improvements and GAPs; standard Goat It issue payload fallback when the repository has no templates). The body is self-contained (never depends on the local gitignored report) and sanitized: no 🔒 detail, no exploitable attack path, no secret or personal data.
+Written to `issues/<ID>.md` (or passed as structured fields) and created by `git-operator` `create-issue`, which selects and validates the target repository's issue template (`bug_report` for `fix`/defect findings; `feature_request` for improvements and GAPs; standard Goat It issue payload fallback when the repository has no templates). The body is self-contained (never depends on the local gitignored report) and sanitized: no 🔒 detail, no exploitable attack path, no secret or personal data.
 
 ````markdown
 ## Context
@@ -104,13 +104,13 @@ GOAT audit `<report-name>` on `<branch>` @ `<short-sha>` — **[<ID>] <check tit
 - <source URLs>
 ````
 
-**Type mapping** (title prefix → label): `fix` → `🐛 bug` (defect) · `feat` → `🚀 feature` (missing capability) · `perf` → `⚡️ perf` · `refactor` → `🔩 refactor` · `test` → `✅ test` · `docs` → `📖 docs` · `ci` → `🔁 ci` · `chore` → `🧹 chore`. Title: lowercase imperative `type(scope): subject`, no trailing period; the target template prefix is applied/validated by `git_operator`. Labels: template labels + type label + `🐐 goat-audit`.
+**Type mapping** (title prefix → label): `fix` → `🐛 bug` (defect) · `feat` → `🚀 feature` (missing capability) · `perf` → `⚡️ perf` · `refactor` → `🔩 refactor` · `test` → `✅ test` · `docs` → `📖 docs` · `ci` → `🔁 ci` · `chore` → `🧹 chore`. Title: lowercase imperative `type(scope): subject`, no trailing period; the target template prefix is applied/validated by `git-operator`. Labels: template labels + type label + `🐐 goat-audit`.
 
 **Structured fields mapping (templates):** Description/Problem ← finding statement; evidence/steps ← `file:line` and command/artifact facts; Expected ← check pass criterion; Actual ← observed failure; endpoint/area ← repository/template mapping when applicable; Proposed solution ← remediation requirement; GOAT metadata ← ID/category/severity/report/🔒 flag.
 
 ## Private advisory payload
 
-Written to `advisories/<ID>.json` for a 🔒 finding, then created privately through `git_operator` operation `create-draft-advisory` with `{ repository, inputPath }`. The advisory stays private and is never auto-published. Record the returned advisory ID and URL.
+Written to `advisories/<ID>.json` for a 🔒 finding, then created privately through `git-operator` operation `create-draft-advisory` with `{ repository, inputPath }`. The advisory stays private and is never auto-published. Record the returned advisory ID and URL.
 
 ```json
 {
@@ -142,13 +142,13 @@ Package rules:
 Appended to the mapped decision doc inside its trailing `## GOAT audit decisions` section (`audit/index.md` §7):
 
 ````markdown
-### [<CODE>-<NN>] <short title> — Accepted risk (YYYY-MM-DD)
+### [<CODE>-<SLUG>] <short title> — Accepted risk (YYYY-MM-DD)
 
 - **Finding:** <one sentence with the evidence `file:line` for a public finding; for a 🔒 finding, a sanitized summary only — the exploitable detail, the vulnerable path and the secret location stay in the gitignored report or the private advisory>.
 - **Decision:** <what was decided>.
 - **Rationale:** <why>.
 - **Revisit when:** <observable trigger or date>.
-- **Checklist change:** <the exact criterion rewrite, or the removal and the renumbering it implies; for Accepted risk or False positive also quote the original criterion>.
+- **Checklist change:** <the exact criterion rewrite, or the removal of the check and its retired slug; for Accepted risk or False positive also quote the original criterion>.
 - **Recorded by:** /goat-audit (GOAT-AUDIT-YYYY-MM-DD)
 ````
 
@@ -159,24 +159,24 @@ Kinds: **Accepted risk** · **Not applicable** · **False positive** (`audit/ind
 Written to `docs/audits/.work/<report>/checklist-amendments.md` — never applied by the auditor:
 
 ````markdown
-## [<CODE>-<NN>] <short title> — <Accepted risk | Not applicable | False positive>
+## [<CODE>-<SLUG>] <short title> — <Accepted risk | Not applicable | False positive>
 
 - **Decision doc:** `<doc path>:<line>`
 - **Scope:** repository overlay (`goat-rulebook/` in the consuming repository) | upstream (`antoinezanardi/goat-it-agents/goat-rulebook/`)
-- **Action:** rewrite criterion | remove check and renumber category
+- **Action:** rewrite criterion | remove check and retire slug
 - **BEFORE (original criterion):**
   > <verbatim original criterion>
 - **AFTER (new criterion or removal):**
-  > <verbatim new criterion, or "removed — renumber remaining <CODE> checks in file order and update all [ID] references">
-- **Structural checks:** IDs gap-free after change; Diff ✓ only with static evidence; sources resolve; Look globs exist; decision note attached keeps its ID (mark `(removed)` when deleted)
+  > <verbatim new criterion, or "removed — retire this slug (never renumber or reuse); update any retired decision-note marker to `(removed)`">
+- **Structural checks:** check IDs unique slug format; no duplicates/renumbered IDs; Diff ✓ only with static evidence; sources resolve; Look globs exist; decision note keeps slug (mark `(removed)` when deleted)
 ````
 
 ## Follow-up log row
 
-Appended to report §10 after every decision (this is what makes triage resumable):
+Appended to report §10 after every decision (this is what makes triage resumable; the four cells match the §10 columns Finding, Decision, Artifact / decision doc and Date; allowed decision values mirror Appendix B of `full-audit-report.md`):
 
 ````markdown
-| [<ID>] | issue | advisory | comment | accepted-risk | not-applicable | false-positive | skipped | #<n> · GHSA-xxxx-xxxx-xxxx · docs/path.md:<line> · null | YYYY-MM-DD |
+| `[<ID>]` | <issue/advisory/comment/accepted-risk/not-applicable/false-positive/skipped> | <#<n> / GHSA-xxxx-xxxx-xxxx / docs/path.md:<line> / null> | YYYY-MM-DD |
 ````
 
 Also update the Appendix B item's `decision` and `artifact` fields in the same edit (bulk pass allowed for large batches; §10 remains authoritative until reconciled).

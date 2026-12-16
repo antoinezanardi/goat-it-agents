@@ -471,11 +471,10 @@ Profile-driven facts:
 
 - `receiving-code-review` — mandatory for every feedback item.
 - `goat-audit` — when a point maps to a GOAT check, a decision note or a documented decision.
-- `unit-testing` / `acceptance-testing` — when feedback touches tests.
+- Configured unit/acceptance-testing skills (for example `unit-testing` / `acceptance-testing`) — when enabled in the profile and feedback touches tests.
 - `docs-fetcher` — library/tool behavior claims (one per dispatch, cite).
 - `explore` — read-only codebase inspection.
 - `report-agent-issue` — shared-definition problems (Friction log flow).
-- Never reference removed/stack skills (`create-faketory`, `create-mock`, `systematic-debugging`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `write-*`, `vite`, `vitest`) or legacy workflow naming.
 
 ## Process (mandatory, in order — Step 2–4 internal)
 
@@ -549,7 +548,7 @@ Profile-driven facts:
 ### Step 6 — Apply approved fixes via `implementer`(s)
 - Build the approved fix set from Step 5 decisions (`Fix` / `Fix the valid part` + approved GOAT decision notes). Waived/pushed-back entries are recorded, not implemented.
 - Each fix gets a complete inline implementer handoff: point ID + plain defect/change; exact files/paths/areas/lines; current vs desired behavior; concrete fix steps (What/Where/How/Check/Risks from the card) including architecture/GOAT/rulebook requirements; tests/scoped checks; files that must not be touched; no commit.
-- **Grouping & parallelism:** group fixes touching the same/shared file(s) into one implementer; fixes with mutually disjoint write sets and no dependency may run in parallel, capped at **4 concurrent implementers**; never parallelize dependent fixes or fixes sharing a file/config/registration; each parallel implementer gets file ownership, sibling fix list, scoped-only checks (no repo-wide typecheck/full qualityGate), ignore unrelated sibling errors; uncertain/shared/dependent → sequential.
+- **Grouping & parallelism:** group fixes touching the same/shared file(s) into one implementer; fixes with mutually disjoint write sets and no dependency may run in parallel, capped at **4 concurrent implementers**; never parallelize dependent fixes or fixes sharing a file/config/registration; each parallel implementer gets file ownership, sibling fix list, scoped-only checks defined by the repository profile/family/rulebook (no repo-wide wave-barrier/static/typecheck check or full `qualityGate`), ignore unrelated sibling errors; uncertain/shared/dependent → sequential.
 - Handle statuses with same-session resume: `BLOCKED`/`NEEDS_CONTEXT` → resolve with user and resume the same session with the answer; `DONE_WITH_CONCERNS` → flag, decide, resume same session. Never dispatch a new implementer for the same fix.
 - Decision notes: include exact doc path, `## GOAT audit decisions` section (last H2), full entry text, and new-doc + `AGENTS.md` "Useful docs (`docs/`)" registration when the doc does not exist.
 - Update todos after each fix completes. If no fixes were approved, report no changes will be made and skip to close-out/end without dispatching implementer or gatekeeper (unless the user explicitly asks to run gates).
@@ -562,8 +561,8 @@ Profile-driven facts:
 
 ### Step 8 — Close out every open issue (hard gate)
 - Build the complete session issue ledger: all feedback points, every `final-reviewer` finding (Critical/Important/Minor), implementer `DONE_WITH_CONCERNS`/follow-ups, newly surfaced pre-existing problems, GOAT/rulebook observations, doc drift, decision notes to write.
-- Verify each entry has an explicit recorded user decision: resolved (fix applied, implementer DONE) · waived (explicit risk accepted) · pushed back (evidence) · already addressed/outdated. Any open, ambiguous or new entry → present via the same compact list + Review Point Cards + one `question` per item (tailored options + `Elaborate`), get explicit fix-now or waive, apply approved fixes via Step 6, re-check.
-- Output the close-out summary (resolved / waived / pushed back / decision notes). Never dispatch gatekeeper while any issue is unresolved or undecided. If zero open issues and no changes were made/needed, close out without gatekeeper and report the review outcome (unless the user asks to run gates).
+- Verify each entry has an explicit recorded user decision: resolved (fix applied, implementer DONE) · waived (explicit risk accepted) · pushed back (evidence) · already addressed/outdated · filed as an artifact (issue, advisory or comment) with its link recorded (a handoff, not a fix or risk acceptance). Any open, ambiguous or new entry → present via the same compact list + Review Point Cards + one `question` per item (tailored options + `Elaborate`), get explicit decision, apply approved fixes via Step 6, re-check.
+- Output the close-out summary (resolved / waived / pushed back / filed as artifact / decision notes). Never dispatch gatekeeper while any issue is unresolved or undecided. If zero open issues and no changes were made/needed, close out without gatekeeper and report the review outcome (unless the user asks to run gates).
 
 ### Step 9 — Dispatch `gatekeeper` until PASS / no gate applicable
 - Dispatch `gatekeeper` with relevant changed-scope context. It runs the profile `qualityGate` in order, skips steps proven not relevant via `.opencode/goat-rulebook/gates.md`, auto-fixes within invariants and reports.

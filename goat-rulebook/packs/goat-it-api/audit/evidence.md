@@ -28,15 +28,15 @@ All outputs are written under `evidence/` with the command header, exit code and
 - `gh api repos/antoinezanardi/goat-it-api/actions/permissions` → `evidence/gh-actions-permissions.json`
 - `gh api repos/antoinezanardi/goat-it-api/actions/permissions/workflow` → `evidence/gh-actions-workflow-permissions.json`
 - `gh api repos/antoinezanardi/goat-it-api/environments` → `evidence/gh-environments.json`
-- `gh api "repos/antoinezanardi/goat-it-api/dependabot/alerts?state=open"` → `evidence/gh-dependabot-alerts.json`
-- `gh api "repos/antoinezanardi/goat-it-api/code-scanning/alerts?state=open"` → `evidence/gh-code-scanning-alerts.json`
-- `gh api "repos/antoinezanardi/goat-it-api/secret-scanning/alerts?state=open"` → `evidence/gh-secret-scanning-alerts.json`
-- `gh api "repos/antoinezanardi/goat-it-api/security-advisories?state=draft"` → `evidence/gh-draft-advisories.json`
+- `gh api "repos/antoinezanardi/goat-it-api/dependabot/alerts?state=open&per_page=100" --paginate --slurp --jq 'add // [] | map({number, state, dependency: {package: {ecosystem: .dependency.package.ecosystem, name: .dependency.package.name}, manifest_path: .dependency.manifest_path}, security_advisory: {ghsa_id: .security_advisory.ghsa_id, severity: .security_advisory.severity, cve_id: .security_advisory.cve_id, published_at: .security_advisory.published_at, updated_at: .security_advisory.updated_at}, html_url, created_at, updated_at, dismissed_at, fixed_at})'` → `evidence/gh-dependabot-alerts.json`
+- `gh api "repos/antoinezanardi/goat-it-api/code-scanning/alerts?state=open&per_page=100" --paginate --slurp --jq 'add // [] | map({number, state, rule: {id: .rule.id, name: .rule.name, severity: .rule.severity, security_severity_level: .rule.security_severity_level}, tool: {name: .tool.name, version: .tool.version}, most_recent_instance: {ref: .most_recent_instance.ref, category: .most_recent_instance.category, analysis_key: .most_recent_instance.analysis_key, state: .most_recent_instance.state}, html_url, created_at, updated_at, dismissed_at, fixed_at})'` → `evidence/gh-code-scanning-alerts.json`
+- `gh api "repos/antoinezanardi/goat-it-api/secret-scanning/alerts?state=open&hide_secret=true&per_page=100" --paginate --slurp --jq 'add // [] | map({number, state, secret_type, secret_type_display_name, provider, validity, publicly_leaked, multi_repo, created_at, updated_at, html_url, has_more_locations})'` → `evidence/gh-secret-scanning-alerts.json`
+- `gh api "repos/antoinezanardi/goat-it-api/security-advisories?state=draft&per_page=100" --paginate --slurp --jq 'add // [] | map({ghsa_id, state, severity, cve_id, created_at, updated_at, html_url})'` → `evidence/gh-draft-advisories.json`
 - `gh label list --json name,color,description --limit 200` → `evidence/gh-labels.json`
-- `gh issue list --state open --limit 300 --json number,title,labels,url,body` → `evidence/gh-open-issues.json`
+- `gh issue list --state open --limit 300 --json number,state,labels,url` → `evidence/gh-open-issues.json`
 - `gh run list --limit 30 --json name,conclusion,headBranch,event,createdAt` → `evidence/gh-runs.json`
 
-Read-only GitHub API inspection is evidence collection only; all GitHub writes go through `git_operator` operations (`audit/triage.md`).
+Read-only GitHub API inspection is evidence collection only; all GitHub writes go through `git-operator` operations (`audit/triage.md`).
 
 ## Tier 2 evidence commands (goat-it-api)
 
@@ -61,7 +61,8 @@ Tier 3 runs only when opted in by the maintainer; skipped probes make dependent 
 
 ## Safe command boundaries (goat-it-api)
 
-- Run only read-only inspection, the evidence commands above, and profile scripts where explicitly authorized for evidence; never run `--fix`, installs, dependency updates, git mutations or GitHub mutations; all GitHub writes go through `git_operator`.
+- Run only read-only inspection, the evidence commands above, and profile scripts where explicitly authorized for evidence; never run `--fix`, installs, dependency updates, git mutations or GitHub mutations; all GitHub writes go through `git-operator`.
 - Expected tool side effects are kept: `dist/`, coverage output and the tracked `tests/mutation/incremental/incremental.json`; never edit source, hand-edit generated artifacts or revert incremental state.
 - Never read or print `.env` secrets; only allowed example files as documented. Never include secrets, tokens or personal data in evidence, reports or artifacts.
+- API responses that may contain secret literals or untrusted free text must be collected with redaction parameters (for example `hide_secret=true` on secret-scanning alerts) and explicit `jq` allowlists; never persist raw secret fields, advisory descriptions, issue bodies or comment fields in evidence.
 - The pack `audit/index.md` decision-doc mapping, category bundles and design triggers are the repository-specific profile for this evidence collection.
