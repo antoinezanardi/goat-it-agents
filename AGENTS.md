@@ -10,6 +10,7 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - Each consuming repository's `AGENTS.md` is the source of truth for project-specific facts: architecture, stack, scripts, quality gates, MemPalace wing/rooms and environment conventions.
 - On conflict: project-specific facts win; shared workflow, safety and permission rules win unless the consuming repository explicitly overrides them in its profile `deviations`.
 - Consuming repositories declare their machine-readable profile in `goat-it-agents.json` at their root (see `schemas/repo-profile.schema.json`). The profile is declarative and strictly validated; `.opencode/goat-it-agents.lock.json` is generated and records upstream version, profile hash, managed files and timestamps.
+- The central repository itself carries a `goat-it-agents.json` self-profile (`repo.kind: meta`, `repo.baseBranch: main`) so placeholder-driven tools can resolve central metadata before adaptation; consuming repositories declare their own profile with kind `api`, `web` or `infra`.
 
 ## 2. Safety and secrets baseline
 
@@ -23,7 +24,8 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - **`git-operator`** is the full VCS/GitHub mutation operator and the only agent allowed to:
   - stage/unstage/commit/push code;
   - publish `docs/specs/`, `docs/plans/` and `docs/audits/` to branch `goat-plans`;
-  - perform GitHub mutations: `gh issue create` for agent-problem reports, every issue triage write (issue create/edit/close, labels, draft advisories), PR create/edit/comment.
+  - perform GitHub mutations: `gh issue create` for agent-problem reports, every issue triage write (issue create/edit/close, labels, draft advisories), PR create/edit/comment;
+  - execute a `sequence` operation: an ordered fail-fast list (1–10) of validated structured operations in one dispatch, each mutation still permission-prompted, stopping on the first non-`DONE` step and returning per-step results. Use it for dependent multi-step handoffs such as `commit → push → create-pr`.
 - **Low-risk branch operations** are also allowed to `orchestrator`, `build` and `plan`: `git checkout -b *`, `git switch -c *`, `git branch -m *`.
 - All other agents are read-only on git/GitHub and delegate mutations to `git-operator`.
 - **Protected branches:** never push directly to `main`, `develop` or `release/*`; never push tags or unrelated branches. Allowed pushes are the current feature branch and `goat-plans` (docs paths only). `gh pr merge`, releases, repo delete/archive and secret mutations are hard-denied to every agent.

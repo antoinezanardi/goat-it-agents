@@ -29,7 +29,7 @@ Place `goat-it-agents.json` at the repository root. It is validated against `sch
 | Field | Purpose |
 |---|---|
 | `schemaVersion` | Contract version (`1`). |
-| `repo.slug`, `repo.kind`, `repo.description`, `repo.baseBranch`, `repo.stack` | Repository identity and stack vocabulary used in adapted prompts. `kind` is `api`, `web` or `infra`; `baseBranch` is the branch feature branches start from and PRs target (`develop` for api/web, `main` for infra). |
+| `repo.slug`, `repo.kind`, `repo.description`, `repo.baseBranch`, `repo.stack` | Repository identity and stack vocabulary used in adapted prompts. `kind` is `api`, `web` or `infra` for consuming repositories (`meta` exists only for the central repository's `goat-it-agents.json` self-profile); `baseBranch` is the branch feature branches start from and PRs target (`develop` for api/web, `main` for infra and the central repo). |
 | `agents.enabled` | Explicit canonical agent allow-list. |
 | `skills.enabled` | Explicit canonical skill allow-list. Mandatory `agent → skills` dependencies are validated. |
 | `slashCommands.enabled` | Explicit canonical command allow-list. |

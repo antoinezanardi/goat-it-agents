@@ -1,0 +1,74 @@
+{
+  "$schema": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/repo-profile.schema.json",
+  "schemaVersion": 1,
+  "repo": {
+    "slug": "goat-it-agents",
+    "kind": "meta",
+    "description": "Canonical Goat It agents, skills, commands, Goat Rulebook and adaptation reference repository.",
+    "baseBranch": "main",
+    "stack": {
+      "language": "Markdown/YAML/JSON",
+      "framework": null,
+      "runtime": "OpenCode V2",
+      "packageManager": null
+    }
+  },
+  "agents": {
+    "enabled": [
+      "brainstormer",
+      "docs-fetcher",
+      "final-reviewer",
+      "gatekeeper",
+      "git-operator",
+      "goat-auditor",
+      "implementer",
+      "orchestrator",
+      "plan-writer",
+      "receiving-code-review"
+    ]
+  },
+  "skills": {
+    "enabled": [
+      "acceptance-testing",
+      "brainstorming",
+      "context7",
+      "goat-audit",
+      "receiving-code-review",
+      "report-agent-issue",
+      "unit-testing",
+      "writing-plans"
+    ]
+  },
+  "slashCommands": {
+    "enabled": [
+      "goat-audit",
+      "implement-eslint-rules",
+      "implement-oxlint-rules",
+      "lint-acceptance-tests",
+      "lint-unit-tests",
+      "report-agent-issue",
+      "translate-questions",
+      "write-release-changelog"
+    ]
+  },
+  "scripts": {
+    "validateRulebook": "python3 -m json.tool goat-rulebook/registry.json >/dev/null && python3 -m json.tool schemas/repo-profile.schema.json >/dev/null && python3 -m json.tool schemas/goat-rulebook-registry.schema.json >/dev/null && python3 -m json.tool schemas/goat-rulebook-pack.schema.json >/dev/null && python3 -m json.tool schemas/goat-rulebook-overlay.schema.json >/dev/null && python3 -m json.tool goat-rulebook/packs/goat-it-api/manifest.json >/dev/null"
+  },
+  "qualityGate": [
+    "validateRulebook"
+  ],
+  "memory": {
+    "enabled": true,
+    "wing": "wing_project_goat_it_agents",
+    "rooms": [
+      "architecture",
+      "workflow",
+      "decisions",
+      "docs",
+      "packs"
+    ]
+  },
+  "issueReporting": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,96 @@
+name: 🐛 Bug report
+description: Report a problem with a Goat It agent, skill, command, permission, schema or rulebook.
+title: "🐛 [Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please search existing issues before opening a new one and never include secrets, credentials or `.env` content.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear and concise description of the problem.
+      placeholder: Describe what went wrong.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Goat It Agents is affected?
+      multiple: true
+      options:
+        - Agents
+        - Skills
+        - Commands
+        - Goat Rulebook
+        - Permissions
+        - Schemas and adaptation
+        - Workflows
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce or evidence
+      description: List the steps, command, error, session context or `file:line` evidence that shows the problem.
+      placeholder: |
+        1. Run `/command` or dispatch `agent`
+        2. Observe the error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead?
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Which upstream commit or release are you using?
+      placeholder: e.g. v1.0.0 or a commit SHA
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: OpenCode version and OS
+      description: Which OpenCode/agent runtime version and operating system are you running?
+      placeholder: e.g. OpenCode V2 on macOS 15
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs or evidence
+      description: Paste relevant redacted logs or evidence. Remove secrets, tokens and personal data.
+      render: shell
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
