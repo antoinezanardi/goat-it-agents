@@ -66,7 +66,7 @@ Skeleton of `docs/audits/GOAT-AUDIT-YYYY-MM-DD[-N].md`. Replace every `<…>` pl
 - **Still a gap:** `[ID]` <missing capability>
 - **Closed gap:** `[ID]` <capability that now passes>
 
-<On the first run: "First GOAT audit." On a partial run, state that the delta covers the audited categories only. Omit gap statuses when the pack has no reach checks.>
+<On the first run: "First GOAT audit." On a partial run, state that the delta covers the audited categories only. A previous finding absent from the current findings index is Resolved only when its check's current outcome is PASS or N/A; when the check's current outcome is ⚠️ UNVERIFIED, report it under Still open annotated unverified, never as Resolved. Omit gap statuses when the pack has no reach checks.>
 
 ## 4. Findings by category
 
@@ -112,11 +112,11 @@ Skeleton of `docs/audits/GOAT-AUDIT-YYYY-MM-DD[-N].md`. Replace every `<…>` pl
 
 ## 10. GitHub follow-up log
 
-This table is authoritative for triage resumability; Appendix B mirrors it.
+This table is authoritative for triage resumability; Appendix B mirrors it. The `Subject` column matches the subject part of Appendix B's `fingerprint` (normalized primary evidence path without line numbers, or a resource key).
 
-| Finding | Decision | Artifact / decision doc | Date |
-|---------|----------|------------------------|------|
-| `[<ID>]` | issue / advisory / comment / accepted-risk / not-applicable / false-positive / skipped | `#612` · `GHSA-xxxx-xxxx-xxxx` · `docs/security.md:80` · `null` | YYYY-MM-DD |
+| Finding | Subject | Decision | Artifact / decision doc | Date |
+|---------|---------|----------|------------------------|------|
+| `[<ID>]` | `src/path/to/file.ts` | issue / advisory / comment / accepted-risk / not-applicable / false-positive / skipped | `#612` · `GHSA-xxxx-xxxx-xxxx` · `docs/security.md:80` · `null` | YYYY-MM-DD |
 
 ## Appendix A — Check status matrix
 
@@ -159,7 +159,7 @@ This table is authoritative for triage resumability; Appendix B mirrors it.
 - `decision` — `issue` | `advisory` | `comment` | `accepted-risk` | `not-applicable` | `false-positive` | `skipped` | `pending`. A high or critical GOAT finding ends in a fix (with its documented fix path), a recorded artifact handoff (`issue`/`advisory`/`comment` with an artifact link), or a recorded push-back decision note (`accepted-risk`/`not-applicable`/`false-positive`); `pending` or `skipped` without a recorded artifact is limited to medium, low and info findings. A `gap` uses `issue` (feature or performance) or `skipped`; it never uses a decision note.
 - `artifact` — `#612` | `GHSA-xxxx-xxxx-xxxx` | `docs/security.md:80` | `null`.
 - `duplicate_of` — `null`, or the ID of the finding that reports the same evidence path and root cause in another category. Resolve the group before creating any artifact: one artifact is created for a duplicate group and the same artifact is recorded on every member.
-- Delta computation against the previous report compares fingerprints: **Resolved** (was FAIL, now PASS/N/A), **Still open**, **New**, **Regressed** (Resolved in an earlier report or PASS previously, now FAIL), **Newly decided** (now DECIDED), **Still a gap** (was GAP, still GAP), **Closed gap** (was GAP, now PASS). When comparing against an older report produced before slug check IDs, reconcile its findings by check title once before comparing fingerprints.
+- Delta computation against the previous report compares fingerprints: **Resolved** (was FAIL, now PASS/N/A), **Still open**, **New**, **Regressed** (Resolved in an earlier report or PASS previously, now FAIL), **Newly decided** (now DECIDED), **Still a gap** (was GAP, still GAP), **Closed gap** (was GAP, now PASS). A previous finding's fingerprint absent from the current findings index is **Resolved** only when the check's current outcome is `PASS` or `N/A`; when the current check outcome is `⚠️ UNVERIFIED`, report it under **Still open** annotated unverified — never as Resolved. When comparing against an older report produced before slug check IDs, reconcile its findings by check title once before comparing fingerprints.
 ````
 
 ## Notes

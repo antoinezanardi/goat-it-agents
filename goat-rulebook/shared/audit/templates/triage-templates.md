@@ -145,10 +145,11 @@ Appended to the mapped decision doc inside its trailing `## GOAT audit decisions
 ### [<CODE>-<SLUG>] <short title> — Accepted risk (YYYY-MM-DD)
 
 - **Finding:** <one sentence with the evidence `file:line` for a public finding; for a 🔒 finding, a sanitized summary only — the exploitable detail, the vulnerable path and the secret location stay in the gitignored report or the private advisory>.
+- **Subject:** <fingerprint subject — normalized primary evidence path without line numbers, or a resource key, matching Appendix B of `full-audit-report.md`>.
 - **Decision:** <what was decided>.
 - **Rationale:** <why>.
 - **Revisit when:** <observable trigger or date>.
-- **Checklist change:** <the exact criterion rewrite, or the removal of the check and its retired slug; for Accepted risk or False positive also quote the original criterion>.
+- **Checklist change:** <the exact criterion rewrite, or the removal of the check and its retired slug; for an Accepted risk, the new criterion encodes the deviation scoped to the recorded subject(s) via the decision-doc entry (`<doc>:<line>`) and keeps unaccepted subjects failing, and, like a False positive, quotes the original criterion>.
 - **Recorded by:** /goat-audit (GOAT-AUDIT-YYYY-MM-DD)
 ````
 
@@ -162,21 +163,22 @@ Written to `docs/audits/.work/<report>/checklist-amendments.md` — never applie
 ## [<CODE>-<SLUG>] <short title> — <Accepted risk | Not applicable | False positive>
 
 - **Decision doc:** `<doc path>:<line>`
+- **Subject:** <fingerprint subject — the finding's normalized primary evidence path or resource key>
 - **Scope:** repository overlay (`goat-rulebook/` in the consuming repository) | upstream (`antoinezanardi/goat-it-agents/goat-rulebook/`)
-- **Action:** rewrite criterion | remove check and retire slug
+- **Action:** rewrite criterion (Accepted risk: scoped to the recorded subject(s); False positive: corrected rule) | remove check and retire slug (Not applicable)
 - **BEFORE (original criterion):**
   > <verbatim original criterion>
 - **AFTER (new criterion or removal):**
-  > <verbatim new criterion, or "removed — retire this slug (never renumber or reuse); update any retired decision-note marker to `(removed)`">
+  > <verbatim new criterion — for an Accepted risk, encode the deviation scoped to the recorded subject(s) by referencing the decision-doc entry (for example "except the subject recorded as accepted risk at `<doc>:<line>`") so unaccepted subjects still FAIL; or, for Not applicable, "removed — retire this slug (never renumber or reuse); update any retired decision-note marker to `(removed)`">
 - **Structural checks:** check IDs unique slug format; no duplicates/renumbered IDs; Diff ✓ only with static evidence; sources resolve; Look globs exist; decision note keeps slug (mark `(removed)` when deleted)
 ````
 
 ## Follow-up log row
 
-Appended to report §10 after every decision (this is what makes triage resumable; the four cells match the §10 columns Finding, Decision, Artifact / decision doc and Date; allowed decision values mirror Appendix B of `full-audit-report.md`):
+Appended to report §10 after every decision (this is what makes triage resumable; the five cells match the §10 columns Finding, Subject, Decision, Artifact / decision doc and Date; the Subject cell is the Appendix B `fingerprint` subject of `full-audit-report.md`; allowed decision values mirror Appendix B):
 
 ````markdown
-| `[<ID>]` | <issue/advisory/comment/accepted-risk/not-applicable/false-positive/skipped> | <#<n> / GHSA-xxxx-xxxx-xxxx / docs/path.md:<line> / null> | YYYY-MM-DD |
+| `[<ID>]` | `src/path/to/file.ts` | <issue/advisory/comment/accepted-risk/not-applicable/false-positive/skipped> | <#<n> / GHSA-xxxx-xxxx-xxxx / docs/path.md:<line> / null> | YYYY-MM-DD |
 ````
 
 Also update the Appendix B item's `decision` and `artifact` fields in the same edit (bulk pass allowed for large batches; §10 remains authoritative until reconciled).

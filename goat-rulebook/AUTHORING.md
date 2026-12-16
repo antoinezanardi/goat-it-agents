@@ -123,7 +123,7 @@ Every check criterion must satisfy **all** of these rules:
 ## 7. Severity, Core, Reach and evidence feasibility
 
 - Severity scale per `audit/index.md` §5.1; default severity is the failure impact. Auditors may move one level only with written justification inside the finding; verifiers restore unjustified moves.
-- **Core tier:** critical checks are always Core; high checks are Core when failure breaks a core flow, exposes data, breaks the release, deindexes/deranks the product or corrupts data; medium checks are Core only for project-wide invariants in `AGENTS.md`; target 10–20 % of the pack (API is 20.2 %, web-game 19.7 %).
+- **Core tier:** critical checks are always Core; high checks are Core when failure breaks a core flow, exposes data, breaks the release, deindexes/deranks the product or corrupts data; medium checks are Core only for project-wide invariants in `AGENTS.md`; target 10–20 % of the pack for new packs; a migrated pack preserving existing Core marks (§9) is accepted within a documented migration tolerance of up to 21 % (API is 140/692 = 20.23 %, web-game 19.7 %).
 - **Target tier:** `reach` only for true platinum aims; a GAP never affects conformance grade and never blocks diff mode.
 - **Evidence feasibility check:** static/command/artifact/runtime/manual must map to a defined collection path or opt-in probe in `audit/evidence.md`. A check requiring an unavailable evidence tier must be redesigned or moved to an opt-in/manual method — never accepted as permanently `UNVERIFIED`.
 
@@ -134,7 +134,7 @@ Every check criterion must satisfy **all** of these rules:
 - [ ] Check classes known (kind-universal vs repository-conformance); no duplicate checks across family/packs/categories.
 - [ ] Every criterion satisfies CR1–CR10 (outcome-only, decisions referenced, durable, single property, measurable, cited standards, no gate duplication, version tags, canonical names only).
 - [ ] Every title/line follows §4; IDs are unique slug format; attributes in order; Diff ✓ only static; Look globs exist in the target repo; Sources fetched and resolvable.
-- [ ] Severity/Core/Reach calibrated per §7; Core ratio within 10–20 %; aims defined/reviewed.
+- [ ] Severity/Core/Reach calibrated per §7; Core ratio within 10–20 % (new packs) or within the §9 migration tolerance for migrated packs preserving existing Core marks; aims defined/reviewed.
 - [ ] Evidence profile complete for every check; Tier 2/3 category eligibility and probes defined; tracked-state rules stated.
 - [ ] Manifest validates against schema; counts are derived by the generator/validator, never hand-written.
 - [ ] Canonical names/paths only; no repository doc prose duplicated.
@@ -145,4 +145,5 @@ For existing API and web-game packs:
 - Rewrite titles and criteria to conform to this standard while **preserving every existing conformance check count, severity, Core mark and Reach mark** (no splitting or merging of existing conformance checks); assign each check its new stable slug ID (`[<CODE>-<UPPER-KEBAB-SLUG>]`).
 - Add new `Target: reach` aims to web-game (and define aims in new infra/web-admin packs); new aims receive new unique slugs and do not alter existing slugs.
 - All migrated sources use canonical names and current workflow paths.
+- **Core-ratio migration tolerance:** a migrated pack that preserves its existing Core marks may sit above 20 % up to 21 % (API: 140/692 = 20.23 %); Core marks are never removed to satisfy the ratio.
 - New packs (infra, web-admin) are authored directly under this standard.

@@ -61,9 +61,9 @@ The professional bar: every read path is bounded and served by the intended inde
 
 ## 4. Pagination and bounds
 
-- **[PERF-LIMIT-PARSING-DEFAULT-MINIMUM] Limit parsing applies the documented default and minimum** — List limit parsing coerces a non-negative integer and applies the documented default and minimum limits.
+- **[PERF-LIMIT-PARSING-DEFAULT-MINIMUM] Limit parsing applies the documented default and minimum** — List limit parsing coerces a non-negative integer and applies the documented default and minimum limits, including the documented default when the limit is omitted.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/shared/application/dto/zod/validators/limit/**` · Src: [2], project: docs/performance.md
-- **[PERF-UNLIMITED-LIST-REQUESTS-NO-RESTRICTION] Unlimited list requests apply no limit restriction** — An omitted or documented unlimited limit value applies no database limit restriction and never produces a zero-result query.
+- **[PERF-UNLIMITED-LIST-REQUESTS-NO-RESTRICTION] Unlimited list requests apply no limit restriction** — A limit value the documented contract defines as unlimited applies no database limit restriction and never produces a zero-result query.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/shared/domain/rules/limit/**`, `src/contexts/question/infrastructure/persistence/mongoose/repository/**` · Src: [10], project: docs/performance.md
 - **[PERF-LIST-PAGINATION-DOCUMENTED-CONTRACT] List pagination matches the documented contract** — Every list endpoint uses only the pagination parameters and mechanisms documented in its request contract; no undocumented or inconsistent pagination parameter is accepted on any find contract.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/shared/domain/types/find/**`, `src/shared/application/mappers/find-all-query-dto/**`, `src/contexts/question/application/dto/**`, `src/contexts/question-theme/application/dto/**` · Src: [2], project: docs/performance.md
@@ -95,7 +95,7 @@ The professional bar: every read path is bounded and served by the intended inde
 
 - **[PERF-HEALTH-ENDPOINT-NO-STORE-CACHE] Health endpoint sends no-store** — The health endpoint sets `Cache-Control: no-store` through the shared cache constant, so probes never observe a stale response.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/health/controllers/**`, `src/infrastructure/api/health/constants/**` · Src: [3], [12], project: docs/performance.md
-- **[PERF-VARYING-RESPONSES-EXPLICIT-CACHE-POLICY] Varying API responses declare an explicit cache policy** — Every API response that varies by request headers or identity declares an explicit shared-cache policy through `private`, `no-store` or the required `Vary` fields, and the health endpoint remains `no-store`.
+- **[PERF-VARYING-RESPONSES-EXPLICIT-CACHE-POLICY] Varying API responses declare an explicit cache policy** — Every API response that varies by request headers or identity declares an explicit cache policy: authenticated responses use `private` or `no-store` (`Vary` alone never satisfies this check), other varying responses declare the documented `Vary` fields with an explicit policy, and the health endpoint remains `no-store`.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/contexts/question/infrastructure/http/controllers/**`, `src/contexts/question-theme/infrastructure/http/controllers/**`, `src/infrastructure/api/server/**` · Src: [3], [13], project: docs/performance.md
 - **[PERF-CACHING-DOCUMENTED-BEFORE-INTRODUCTION] Caching is documented before it is introduced** — Response caching is documented with its variance keys before it is introduced, and the health endpoint remains `no-store`.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/contexts/question/infrastructure/http/controllers/**`, `src/infrastructure/api/server/**` · Src: [3], project: docs/performance.md

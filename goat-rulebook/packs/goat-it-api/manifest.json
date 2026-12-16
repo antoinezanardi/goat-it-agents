@@ -92,7 +92,8 @@
           "configs/typescript/**",
           "src/infrastructure/api/server/**",
           "src/infrastructure/api/config/**",
-          "src/main.ts"
+          "src/main.ts",
+          ".github/**"
         ]
       },
       {
@@ -152,7 +153,13 @@
         "diffTriggers": [
           "src/shared/infrastructure/http/middlewares/localization/**",
           "src/shared/domain/value-objects/locale/**",
-          "src/shared/application/dto/zod/validators/translation-completeness/**"
+          "src/shared/application/dto/zod/validators/translation-completeness/**",
+          "src/app/app.module.ts",
+          "src/shared/infrastructure/http/decorators/localization/**",
+          "src/shared/application/mappers/localization/**",
+          "src/shared/infrastructure/persistence/mongoose/helpers/**",
+          "src/contexts/question/infrastructure/persistence/mongoose/repository/**",
+          "src/contexts/question/application/mappers/**"
         ]
       },
       {
@@ -167,7 +174,20 @@
           "src/app/controllers/**",
           "src/infrastructure/api/server/swagger/**",
           "packages/schemas/**",
-          "configs/bruno/**"
+          "configs/bruno/**",
+          "src/app/app.module.ts",
+          "src/app/filters/global-exception/**",
+          "src/contexts/**/contracts/dto/**",
+          "src/contexts/**/domain/errors/**",
+          "src/contexts/**/domain/rules/**",
+          "src/contexts/**/domain/types/**",
+          "src/infrastructure/api/auth/**",
+          "src/infrastructure/api/health/controllers/**",
+          "src/shared/domain/rules/**",
+          "src/shared/domain/types/**",
+          "src/shared/domain/value-objects/**",
+          "src/shared/infrastructure/http/errors/**",
+          "src/shared/infrastructure/http/pipes/**"
         ]
       },
       {

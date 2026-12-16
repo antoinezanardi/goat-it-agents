@@ -8,7 +8,7 @@ This file defines how confirmed GOAT-audit findings become GitHub issues, privat
 - Ensure the `🐐 goat-audit` label exists: if missing, dispatch `git-operator` `{ "operation": "create-label", "repository": "<owner/repo>", "name": "🐐 goat-audit", "color": "D4A72C", "description": "Created from a GOAT audit finding" }`. Never create labels directly with `gh`.
 - Triage order: **critical → high → medium → low**; within a severity, follow the category order of `audit/index.md`. `info` findings are never triaged.
 - After all conformance findings, triage every `GAP` using its check's default severity as priority; a GAP becomes a public feature/performance issue and is never closed by a decision note. Packs without reach checks have no GAP findings.
-- Resume behavior: the report §10 follow-up log is authoritative. In `triage` mode skip findings whose §10 follow-up row records a decision other than `pending` or `skipped`; read Appendix B `decision` only when the §10 row is missing (so a finding deferred with "Skip (decide later)" is offered again on the next resume).
+- Resume behavior: the report §10 follow-up log is authoritative. In `triage` mode skip findings whose §10 follow-up row records a decision other than `pending` or `skipped`; read Appendix B `decision` only when the §10 row is missing (see §6 for a legacy subject-less §10 row; so a finding deferred with "Skip (decide later)" is offered again on the next resume).
 - Progress display: every triage question header carries the running progress (`n/N · k left`); every artifact creation/decision prints a one-line progress report in chat (finding ID, artifact link or number, `n/N handled, k left`).
 
 ## 2. Per-finding preparation and duplicate search
@@ -75,16 +75,16 @@ When an existing issue must be updated or closed (duplicate resolved, superseded
 
 ## 5. Push back / Deny follow-up and decision notes
 
-1. On **Push back (Accepted risk)** or **Deny (False positive / Not applicable)** ask **one** follow-up question (with `Elaborate` option) for: decision kind when not already chosen, rationale, the `Revisit when` trigger (observable condition/date) and the checklist change (criterion rewrite or removal; existing check slugs stay unchanged).
+1. On **Push back (Accepted risk)** or **Deny (False positive / Not applicable)** ask **one** follow-up question (with `Elaborate` option) for: decision kind when not already chosen, rationale, the `Revisit when` trigger (observable condition/date) and the checklist change (criterion rewrite or removal; existing check slugs stay unchanged). When the kind is **Accepted risk**, also record the finding's fingerprint subject (normalized primary evidence path or resource key) and require the checklist change to be scoped to that subject so unaccepted subjects stay FAIL.
 2. Append the decision note to the mapped decision doc (`audit/index.md` §7) inside its trailing `## GOAT audit decisions` section. When the mapped doc does not exist, create it with its H1 title, one scope paragraph and the section, and register it in `AGENTS.md` "Useful docs (`docs/`)" — only when both files are on the agent's edit allowlist; otherwise stop and report the permission gap.
 3. Write the ready-to-apply checklist amendment proposal to `docs/audits/.work/<report>/checklist-amendments.md` (never apply it; `audit/templates/triage-templates.md` has the format). Repository-specific amendments belong in the consuming repository's `goat-rulebook/` overlay; amendments to shared rules are reworked upstream in `antoinezanardi/goat-it-agents/goat-rulebook/`.
 4. Never write 🔒 detail into a tracked decision note; use a sanitized summary and cite the local report/private advisory.
 
 ## 6. Follow-up log, Appendix B and resumability
 
-- After **every** decision append a row to the report's §10 GitHub follow-up log immediately (`audit/templates/triage-templates.md`); it is the authoritative triage log for resumability.
+- After **every** decision append a row to the report's §10 GitHub follow-up log immediately (`audit/templates/triage-templates.md`); it is the authoritative triage log for resumability. Record the finding ID and its subject/fingerprint subject (normalized primary evidence path or resource key matching Appendix B `fingerprint`) in the row.
 - Update the Appendix B item's `decision` and `artifact` fields in the same edit for batches of ≤ 5 findings; for larger runs reconcile Appendix B in one bulk pass at the end of triage and state in §10 that §10 is authoritative until then.
-- `triage` mode reads §10 first and uses the §10 follow-up row; Appendix B is read only when the §10 row is missing.
+- `triage` mode reads §10 first and matches the finding by check ID + subject/fingerprint from its §10 follow-up row; Appendix B is read only when the matching §10 row is missing. When a legacy §10 row carries no subject, match by check ID only when unambiguous; otherwise consult Appendix B.
 - Allowed working-tree diffs during the audit remain: report/run workspace under `docs/audits/**` (gitignored), appends to mapped decision docs and `AGENTS.md` (new doc registration), and expected generated artifacts from evidence commands. Any other difference is reported as a violation.
 
 ## 7. Finish handoff

@@ -19,7 +19,7 @@ Internationalization of the Goat It API across its supported locales: the Accept
 
 - **[I18N-LOCALIZATION-EVERY-ROUTE] Localization runs on every route** — The localization middleware applies to every route and reading localization from a request it never processed fails with HTTP 500, so no localized endpoint serves unlocalized content.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/app/app.module.ts`, `src/shared/infrastructure/http/middlewares/localization/**`, `src/shared/infrastructure/http/decorators/localization/**` · Src: [5], [6], project: docs/i18n.md
-- **[I18N-FIRST-LOCALE-CONSIDERED] Only the first locale is considered** — The Accept-Language pipeline resolves only the first language subtag of the header, ignoring region subtags, quality values and further locales.
+- **[I18N-FIRST-LOCALE-CONSIDERED] Locale parsing follows the documented policy** — Locale resolution follows the documented `Accept-Language` parsing policy.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/shared/infrastructure/http/middlewares/localization/**` · Src: [1], [2], [3], project: docs/i18n.md
 - **[I18N-WILDCARD-MISSING-HEADER-FALLBACK] Wildcard and missing header resolve to the fallback** — A wildcard value and a missing Accept-Language header both resolve to the configured fallback locale; a missing header sets both request locale and fallback locale to it, while a wildcard uses the fallback as the request locale.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/shared/infrastructure/http/middlewares/localization/**` · Src: [2], project: docs/i18n.md

@@ -84,8 +84,8 @@ The professional bar: the shipped image contains only compiled output and produc
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `configs/node/.node-version`, `package.json`, `Dockerfile`, `.github/actions/install-project/action.yml` · Src: [1], [5], [21]
 - **[PLAT-PACKAGE-MANAGER-VERSION-ALIGNMENT] Package manager version matches across image, CI and manifest** — The package manager version installed in the container image and in CI equals the version declared in the package manifest.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `package.json`, `Dockerfile`, `.github/actions/install-project/action.yml` · Src: [21]
-- **[PLAT-RUNTIME-BASE-IMAGE-SUPPORTED-MONTHLY] Runtime base image stays supported and refreshed monthly** — The runtime base image remains within vendor support: the runtime major and its base distribution release are supported, and the image is rebuilt from a freshly pulled base at least monthly.
-  Evidence: `command` · Diff: ✗ · Severity: high · Look: `Dockerfile` · Src: [1], [15]
+- **[PLAT-RUNTIME-BASE-IMAGE-SUPPORTED-MONTHLY] Runtime base image stays supported and refreshed monthly** — The runtime base image remains within vendor support: the runtime major and its base distribution release are supported, and the pinned base tag and digest are refreshed to a current supported base release on the documented refresh cadence; a rebuild that keeps the same pinned digest does not satisfy this requirement. Manual verification: the maintainer confirms the pinned runtime base tag/digest sits on a vendor-supported line and was refreshed to a current supported base within the documented refresh cadence, citing the digest-update commits/automation PRs and the vendor support schedule recorded in the audit workspace.
+  Evidence: `manual` · Diff: ✗ · Severity: high · Look: `Dockerfile` · Src: [1], [15], project: docs/operations.md
 
 ## 6. Build pipeline
 

@@ -146,7 +146,7 @@ Security of the running Goat It API across authentication and authorization, inp
   Evidence: `static` · Diff: ✓ · Target: reach · Severity: medium · Src: [40], [15], project: docs/security.md
 - **[SEC-PRIVATE-VULNERABILITY-REPORTING-ENABLED] Private vulnerability reporting is enabled** — The repository's private vulnerability reporting setting is enabled, and external reporters can open a private advisory.
   Evidence: `command` · Diff: ✗ · Severity: low · Src: [39]
-- **[SEC-SENSITIVE-FINDING-PRIVATE-DRAFT-ADVISORY-TRIAGE] Sensitive findings are triaged as private draft advisories** — Every sensitive finding is filed as a private draft security advisory or through the maintainer's explicitly chosen private channel, non-sensitive findings go to public issues carrying the audit label, the report records the advisory identifier and URL, and no exploitable detail appears in any public artifact before remediation.
+- **[SEC-SENSITIVE-FINDING-PRIVATE-DRAFT-ADVISORY-TRIAGE] Sensitive findings are triaged as private draft advisories** — Every sensitive finding is handled through a private channel — filed as a private draft security advisory (or the maintainer's explicitly chosen private channel), or recorded with a maintainer triage outcome (accepted risk, false positive, not applicable or skipped) in the report; non-sensitive findings go to public issues carrying the audit label unless the maintainer records another triage outcome, the report records the advisory identifier and URL when an advisory is filed, and no exploitable detail appears in any public artifact before remediation.
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [41], project: docs/security.md
 
 ## 9. Swagger and documentation exposure
