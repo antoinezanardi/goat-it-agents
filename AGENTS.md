@@ -38,6 +38,11 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - Every claim must be backed by `file:line`, command output or a fetched source; otherwise mark it `⚠️ UNVERIFIED`.
 - Never rely on training data for library, framework, API or version-specific behavior. Dispatch `docs-fetcher` when needed (Context7/webfetch) and cite fetched sources; one library per dispatch. If a fact cannot be verified, mark it `⚠️ UNVERIFIED`.
 - Never guess requirements or upstream facts; ask the user with the `question` tool, one question at a time.
+- **`question` tool contract (every agent that calls `question`):**
+  - Ask one question at a time. Put the context needed to answer in the question and use short, plain-language, consequence-oriented option labels (2–3 options plus your recommendation when possible).
+  - **Every user-facing `question` call MUST include an option labelled `Elaborate`** (for example, description: "Explain this question in more detail before I decide").
+  - When the user selects `Elaborate`: never treat it as an answer or approval, never advance to another question and never change or drop the original options. Reformulate the **same** question in simpler terms with more context — why the decision matters, what each option means and its consequences, a concrete scenario or example, the supporting evidence (`file:line`, command output or fetched source) and the pros/cons — then re-ask the same question with the same options plus `Elaborate`. The user may select `Elaborate` repeatedly.
+  - Apply this contract in every ask-first flow: brainstorming, final-review triage, receiving-code-review triage, GOAT-audit triage, Friction-log issue validation and report-agent-issue.
 
 ## 5. Workflow and handoffs
 

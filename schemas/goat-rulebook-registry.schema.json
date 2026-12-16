@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/goat-rulebook-registry.schema.json",
+  "title": "Goat Rulebook pack registry",
+  "description": "Strict registry mapping Goat Rulebook families and consuming repositories to their generic family layer and their Goat Audit pack. Adaptation resolves a consuming repository's profile repo.slug and repo.kind through this registry. Packs hold audit checklists and metadata only; non-audit rulebook files come from shared/ + families/<family>/ + the consuming repository's overlay.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "families", "repos"],
+  "properties": {
+    "$schema": {
+      "title": "JSON Schema reference",
+      "description": "URI of the strict registry schema.",
+      "type": "string",
+      "format": "uri"
+    },
+    "schemaVersion": {
+      "title": "Registry schema version",
+      "description": "Version of the registry contract. Must be 1 while this schema is current; bump together with the schema.",
+      "const": 1
+    },
+    "families": {
+      "title": "Family layers",
+      "description": "Repository-kind families keyed by family identifier. A family layer contributes additive fragments shared by every repository pack of that kind.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "description"],
+        "properties": {
+          "path": {
+            "title": "Family source directory",
+            "description": "Path of the family layer relative to goat-rulebook/ in the central repository.",
+            "type": "string",
+            "pattern": "^families/[a-z][a-z0-9-]*$"
+          },
+          "description": {
+            "title": "Family description",
+            "description": "Human description of which repositories belong to this family. The family layer holds generic stack defaults for non-audit files and optional shared audit reference layers.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "repos": {
+      "title": "Repository entries",
+      "description": "Consuming repositories keyed by Goat It repository slug. Each entry selects one family layer and one repository pack.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "family", "pack", "description"],
+        "properties": {
+          "kind": {
+            "title": "Repository kind",
+            "description": "Repository kind matching profile repo.kind. Must be one of api, web or infra.",
+            "type": "string",
+            "enum": ["api", "web", "infra"]
+          },
+          "family": {
+            "title": "Family identifier",
+            "description": "Key of the family layer in families. Usually matches repo.kind but is validated as an explicit reference.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "pack": {
+            "title": "Audit pack directory",
+            "description": "Path of the repository's Goat Audit pack relative to goat-rulebook/ in the central repository.",
+            "type": "string",
+            "pattern": "^packs/[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "description": {
+            "title": "Repository description",
+            "description": "Human description of the consuming repository.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

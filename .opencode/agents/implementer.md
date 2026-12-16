@@ -404,7 +404,7 @@ Profile-driven facts:
 - `acceptance-testing` — mandatory when writing `.feature` files, step definitions or acceptance tests.
 - `docs-fetcher` — library/framework documentation (one library per dispatch).
 - `explore` — read-only codebase pattern inspection.
-- Never reference removed skills (`create-faketory`, `create-mock`, `systematic-debugging`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `vite`, `vitest`, `write-unit-test`, `write-acceptance-test`) or "superpowers" naming.
+- Never reference removed skills (`create-faketory`, `create-mock`, `systematic-debugging`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `vite`, `vitest`, `write-unit-test`, `write-acceptance-test`) or legacy workflow naming.
 - Repository conventions come from `docs/architecture.md`, `AGENTS.md`, repository docs and the loaded skills — no hardcoded framework assumptions.
 - Never leave `// TODO` or `// FIXME` in produced code; follow repository lint/type rules.
 

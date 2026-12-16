@@ -416,7 +416,7 @@ Profile-driven facts:
 - Quality gate order: `{{qualityGate}}` with commands from `scripts`.
 - MemPalace wing: `{{memory.wing}}`; rooms: `{{memory.rooms}}`.
 - Enabled skills in this repository: `{{skills.enabled}}`.
-- Goat Rulebook: `.opencode/goat-rulebook/` (`index.md`, `gates.md`, `review.md`, `unit-tests.md`, `acceptance-tests.md`, `audit/`).
+- Goat Rulebook: `.opencode/goat-rulebook/` (`index.md`, `gates.md`, `review.md`, `triage.md`, `audit/` containing `index.md`, `evidence.md`, `triage.md`, `unit-tests.md`, `acceptance-tests.md`, `references/`, `templates/`).
 
 ## General rules (applies to every agent)
 
@@ -431,11 +431,11 @@ Profile-driven facts:
 
 ## Skills
 
-- `unit-testing` — load when fixing unit tests; follow the stack reference and `.opencode/goat-rulebook/unit-tests.md`.
-- `acceptance-testing` — load when fixing acceptance tests; follow `.opencode/goat-rulebook/acceptance-tests.md`.
+- `unit-testing` — load when fixing unit tests; follow the stack reference and `.opencode/goat-rulebook/audit/unit-tests.md`.
+- `acceptance-testing` — load when fixing acceptance tests; follow `.opencode/goat-rulebook/audit/acceptance-tests.md`.
 - `docs-fetcher` — tool/library behavior verification (one library/tool per dispatch).
 - `explore` — read-only codebase inspection when fixing a gate failure.
-- Never reference removed/stack skills (`systematic-debugging`, `create-faketory`, `create-mock`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `write-*`, `vite`, `vitest`) or "superpowers".
+- Never reference removed/stack skills (`systematic-debugging`, `create-faketory`, `create-mock`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `write-*`, `vite`, `vitest`) or legacy workflow naming.
 
 ## Gate execution
 

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/goat-rulebook-overlay.schema.json",
+  "title": "Goat Rulebook consumer overlay manifest",
+  "description": "Strict manifest placed at goat-rulebook/overlay.json in a consuming repository. It declares repository-specific append or replace operations applied after the central shared, family and audit-pack layers are composed into the managed .opencode/goat-rulebook/ files. It owns repository-specific non-audit rulebook content (such as gate relevance rules and unit/acceptance-test checklists) and repository-specific audit checklist amendments. Deletion is not supported; shared-rule changes belong upstream in antoinezanardi/goat-it-agents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "operations"],
+  "properties": {
+    "$schema": {
+      "title": "JSON Schema reference",
+      "description": "URI of the strict overlay schema.",
+      "type": "string",
+      "format": "uri"
+    },
+    "schemaVersion": {
+      "title": "Overlay schema version",
+      "description": "Version of the overlay contract. Must be 1 while this schema is current; bump together with the schema.",
+      "const": 1
+    },
+    "operations": {
+      "title": "Overlay operations",
+      "description": "Ordered operations applied after central layer composition. Allowed targets are the fixed resolved rulebook files. Source paths are relative to the goat-rulebook/ consumer overlay directory, must use safe relative segments and must not escape it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "target", "source"],
+        "properties": {
+          "op": {
+            "title": "Operation kind",
+            "description": "append appends the source markdown fragment to the composed target file; replace replaces the composed target file content entirely with the source file. Replacement is the mechanism for repository-specific checklist amendments.",
+            "type": "string",
+            "enum": ["append", "replace"]
+          },
+          "target": {
+            "title": "Resolved target file",
+            "description": "Fixed resolved output path relative to .opencode/goat-rulebook/. Only fixed rulebook files, audit references and audit templates are valid targets.",
+            "type": "string",
+            "pattern": "^(index\\.md|review\\.md|gates\\.md|triage\\.md|audit/(index|evidence|triage|unit-tests|acceptance-tests)\\.md|audit/templates/[a-z0-9]+(-[a-z0-9]+)*\\.md|audit/references/[a-z0-9]+(-[a-z0-9]+)*\\.md)$"
+          },
+          "source": {
+            "title": "Overlay source file",
+            "description": "Markdown file inside the consuming repository's committed goat-rulebook/ overlay directory, relative to that directory. Must not be overlay.json and must not contain '..' path segments.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+          },
+          "description": {
+            "title": "Operation description",
+            "description": "Optional human explanation of why this repository-specific overlay operation exists.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -42,7 +42,7 @@ Profile-driven facts:
 ## Skills
 
 - **Mandatory every response:** `context7` skill (`.opencode/skills/context7/SKILL.md`) — full process: version resolution, library ID matching, query categories, fallback and structured output template.
-- Never reference removed/stack skills or "superpowers".
+- Never reference removed/stack skills or legacy workflow naming.
 
 ## Input / Output
 

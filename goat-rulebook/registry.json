@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/goat-rulebook-registry.schema.json",
+  "schemaVersion": 1,
+  "families": {
+    "api": {
+      "path": "families/api",
+      "description": "Backend HTTP API repositories (primary kind api); currently goat-it-api."
+    },
+    "web": {
+      "path": "families/web",
+      "description": "Front-end web application repositories (primary kind web); shared by goat-it-web-admin and goat-it-web-game."
+    },
+    "infra": {
+      "path": "families/infra",
+      "description": "Infrastructure-as-code repositories (primary kind infra); currently goat-it-infra."
+    }
+  },
+  "repos": {
+    "goat-it-api": {
+      "kind": "api",
+      "family": "api",
+      "pack": "packs/goat-it-api",
+      "description": "Goat It HTTP API."
+    },
+    "goat-it-web-admin": {
+      "kind": "web",
+      "family": "web",
+      "pack": "packs/goat-it-web-admin",
+      "description": "Goat It web administration front-end."
+    },
+    "goat-it-web-game": {
+      "kind": "web",
+      "family": "web",
+      "pack": "packs/goat-it-web-game",
+      "description": "Goat It web game."
+    },
+    "goat-it-infra": {
+      "kind": "infra",
+      "family": "infra",
+      "pack": "packs/goat-it-infra",
+      "description": "Goat It infrastructure repository."
+    }
+  }
+}

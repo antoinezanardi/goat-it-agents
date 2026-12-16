@@ -408,7 +408,7 @@ Profile-driven facts:
 - When the plan contains ANY unit-test step: load `unit-testing` before writing those steps, follow its stack reference, and self-verify every planned test snippet against §4 of `.opencode/commands/lint-unit-tests.md` (universal + per-type rule tags). A step violating a checklist tag must not be written.
 - When the plan contains ANY acceptance-test step: load `acceptance-testing` before writing those steps, follow its stack reference, and self-verify every planned acceptance-test snippet against §4 of `.opencode/commands/lint-acceptance-tests.md` (universal + per-type rule tags). A step violating a checklist tag must not be written.
 - When the plan creates or modifies any project file: load `goat-audit` (stack pack for this repository) for GOAT checks.
-- Never reference removed skills (`systematic-debugging`, `create-faketory`, `create-mock`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `vite`, `vitest`, `write-unit-test`, `write-acceptance-test`) or any "superpowers" naming.
+- Never reference removed skills (`systematic-debugging`, `create-faketory`, `create-mock`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `vite`, `vitest`, `write-unit-test`, `write-acceptance-test`) or legacy workflow naming.
 
 ## Parallelization rules (mandatory)
 
