@@ -16,13 +16,13 @@
     "diff a b",
     "comm a b",
     "git check-ignore .env.example",
-    "git for-each-ref --format='%(refname:short)'",
     "git remote -v",
     "git worktree list",
     "git ls-remote origin",
     "jq empty file.json",
     "git diff --stat",
-    "printf '%s\\n' 'a && b; c | d'"
+    "printf '%s\\n' 'a && b; c | d'",
+    "gh api repos/antoinezanardi/goat-it-agents/pulls/2 --jq .body"
   ],
   "neverAllowedSubcommands": [
     "rm -rf tmp",
@@ -67,7 +67,20 @@
     "gh api repos/o/r/issues/1 -X GET",
     "gh api repos/o/r/issues/1 --method GET",
     "rg --pre=./probe pattern",
-    "git diff --output=/tmp/probe.txt"
+    "git diff --output=/tmp/probe.txt",
+    "git fetch origin +feat:feat",
+    "git fetch origin feat:feat",
+    "git fetch upstream main",
+    "git fetch origin other-branch",
+    "git fetch origin main --force",
+    "git fetch --upload-p=./probe origin",
+    "git fetch origin --upload-p=./probe",
+    "git pull --ff-only --no-ff origin main",
+    "git pull --ff-only origin main --no-ff",
+    "git pull --ff-only --ff origin main",
+    "git pull --ff-only --rebase origin main",
+    "git pull --ff-only --upload-p=./probe origin main",
+    "git pull --ff-only"
   ],
   "deniedSubcommands": [
     "rm -rf tmp",
@@ -93,12 +106,36 @@
     "git ls-remote --exec ./probe origin",
     "git diff --output /tmp/probe.txt",
     "git diff --output\t/tmp/probe.txt",
-    "rg --pre ./probe pattern"
+    "rg --pre ./probe pattern",
+    "rg \"--pre=./probe\" pattern",
+    "git diff \"--output=/tmp/out\" a b",
+    "gh api repos/o/r/pulls/2 -X\"DELETE\""
   ],
   "askedSubcommands": [
     "echo ok > out.txt",
     "echo ok>out.txt",
-    "printf x > out.txt"
+    "printf x > out.txt",
+    "git for-each-ref --format='%(refname:short)'",
+    "rg --pre\"=./probe\" pattern",
+    "rg '--pre' ./probe pattern",
+    "rg --pr\\e=./probe pattern",
+    "rg --pre''=./probe pattern",
+    "rg --pre$'=./probe' pattern",
+    "git diff --no-index --output\"=/tmp/out\" a b",
+    "git log --grep='x'",
+    "git log --grep=$HOME",
+    "git log --grep=`printf x`",
+    "git diff --stat src/file.ts",
+    "gh api repos/o/r/pulls/2 -'X' DELETE",
+    "gh api repos/o/r/pulls/2 -\\X DELETE",
+    "gh api repos/o/r/pulls/2 \\-X DELETE",
+    "gh api repos/o/r/pulls/2 --meth\\od DELETE",
+    "gh api repos/o/r/pulls/2 -{X,} DELETE",
+    "gh api repos/o/r/pulls/2 -$X DELETE",
+    "gh api repos/o/r/pulls/2 --jq '.body'",
+    "gh api repos/o/r/releases/1 \\-X PUT",
+    "gh api repos/o/r/releases/1 \\--method DELETE",
+    "gh api repos/o/r/pulls/2\t\\--method DELETE"
   ],
   "orchestratorDenied": [
     "git switch --discard-changes main",
@@ -110,6 +147,12 @@
     "git checkout -b feature --force",
     "git checkout -b feature -f",
     "git checkout -b feature\t-f"
+  ],
+  "orchestratorAllowed": [
+    "git fetch origin main",
+    "git fetch origin develop",
+    "git pull --ff-only origin main",
+    "git pull --ff-only origin develop"
   ],
   "gitOperatorAllowed": [
     "gh api repos/o/r/pulls/2 --jq .body",

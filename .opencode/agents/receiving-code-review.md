@@ -235,6 +235,110 @@ permissions:
   - action: shell
     resource: ".opencode/scripts/fetch-pr-review-threads.sh *"
     effect: allow
+  # Shell rules match raw command text (quotes/escapes preserved; `\` is normalized to `/`), so quotes/escapes
+  # can hide option spellings from deny rules; these ask guards sit after allows and before denies (denies still win).
+  - action: shell
+    resource: "rg *\"*"
+    effect: ask
+  - action: shell
+    resource: "rg *'*"
+    effect: ask
+  - action: shell
+    resource: "rg *$*"
+    effect: ask
+  - action: shell
+    resource: "rg *`*"
+    effect: ask
+  - action: shell
+    resource: "rg *[*"
+    effect: ask
+  - action: shell
+    resource: "rg *]*"
+    effect: ask
+  - action: shell
+    resource: "rg *{*"
+    effect: ask
+  - action: shell
+    resource: "rg *}*"
+    effect: ask
+  - action: shell
+    resource: "rg */*"
+    effect: ask
+  - action: shell
+    resource: "git *\"*"
+    effect: ask
+  - action: shell
+    resource: "git *'*"
+    effect: ask
+  - action: shell
+    resource: "git *$*"
+    effect: ask
+  - action: shell
+    resource: "git *`*"
+    effect: ask
+  - action: shell
+    resource: "git *[*"
+    effect: ask
+  - action: shell
+    resource: "git *]*"
+    effect: ask
+  - action: shell
+    resource: "git *{*"
+    effect: ask
+  - action: shell
+    resource: "git *}*"
+    effect: ask
+  - action: shell
+    resource: "git */*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\"*"
+    effect: ask
+  - action: shell
+    resource: "gh api *'*"
+    effect: ask
+  - action: shell
+    resource: "gh api *$*"
+    effect: ask
+  - action: shell
+    resource: "gh api *`*"
+    effect: ask
+  - action: shell
+    resource: "gh api *[*"
+    effect: ask
+  - action: shell
+    resource: "gh api *]*"
+    effect: ask
+  - action: shell
+    resource: "gh api *{*"
+    effect: ask
+  - action: shell
+    resource: "gh api *}*"
+    effect: ask
+  - action: shell
+    resource: "gh api * --*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * /-*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t--*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t/-*"
+    effect: ask
   - action: shell
     resource: "git add*"
     effect: deny

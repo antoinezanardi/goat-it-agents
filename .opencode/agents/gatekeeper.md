@@ -208,9 +208,110 @@ permissions:
     effect: allow
   # Adaptation injects allow rules derived from the profile scripts / qualityGate here
   # (gate commands and their scoped/fix variants), plus repository-specific (family/consumer-overlay) denies from gates.md.
+  # Shell rules match raw command text (quotes/escapes preserved; `\` is normalized to `/`), so quotes/escapes
+  # can hide option spellings from deny rules; these ask guards sit after allows and before denies (denies still win).
   - action: shell
-    resource: "python3 scripts/validate-permissions.py"
-    effect: allow
+    resource: "rg *\"*"
+    effect: ask
+  - action: shell
+    resource: "rg *'*"
+    effect: ask
+  - action: shell
+    resource: "rg *$*"
+    effect: ask
+  - action: shell
+    resource: "rg *`*"
+    effect: ask
+  - action: shell
+    resource: "rg *[*"
+    effect: ask
+  - action: shell
+    resource: "rg *]*"
+    effect: ask
+  - action: shell
+    resource: "rg *{*"
+    effect: ask
+  - action: shell
+    resource: "rg *}*"
+    effect: ask
+  - action: shell
+    resource: "rg */*"
+    effect: ask
+  - action: shell
+    resource: "git *\"*"
+    effect: ask
+  - action: shell
+    resource: "git *'*"
+    effect: ask
+  - action: shell
+    resource: "git *$*"
+    effect: ask
+  - action: shell
+    resource: "git *`*"
+    effect: ask
+  - action: shell
+    resource: "git *[*"
+    effect: ask
+  - action: shell
+    resource: "git *]*"
+    effect: ask
+  - action: shell
+    resource: "git *{*"
+    effect: ask
+  - action: shell
+    resource: "git *}*"
+    effect: ask
+  - action: shell
+    resource: "git */*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\"*"
+    effect: ask
+  - action: shell
+    resource: "gh api *'*"
+    effect: ask
+  - action: shell
+    resource: "gh api *$*"
+    effect: ask
+  - action: shell
+    resource: "gh api *`*"
+    effect: ask
+  - action: shell
+    resource: "gh api *[*"
+    effect: ask
+  - action: shell
+    resource: "gh api *]*"
+    effect: ask
+  - action: shell
+    resource: "gh api *{*"
+    effect: ask
+  - action: shell
+    resource: "gh api *}*"
+    effect: ask
+  - action: shell
+    resource: "gh api * --*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * /-*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t--*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t/-*"
+    effect: ask
   - action: shell
     resource: "git add*"
     effect: deny

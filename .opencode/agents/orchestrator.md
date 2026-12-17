@@ -230,12 +230,122 @@ permissions:
     resource: "git branch -m *"
     effect: allow
   - action: shell
-    resource: "git fetch *"
+    resource: "git fetch origin main"
     effect: allow
   - action: shell
-    resource: "git pull --ff-only *"
+    resource: "git fetch origin develop"
+    effect: allow
+  - action: shell
+    resource: "git pull --ff-only origin main"
+    effect: allow
+  - action: shell
+    resource: "git pull --ff-only origin develop"
     effect: allow
   # Adaptation adds an allow rule for the repository's profile-defined wave-barrier verification/static-check command here.
+  # Shell rules match raw command text (quotes/escapes preserved; `\` is normalized to `/`), so quotes/escapes
+  # can hide option spellings from deny rules; these ask guards sit after allows and before denies (denies still win).
+  - action: shell
+    resource: "rg *\"*"
+    effect: ask
+  - action: shell
+    resource: "rg *'*"
+    effect: ask
+  - action: shell
+    resource: "rg *$*"
+    effect: ask
+  - action: shell
+    resource: "rg *`*"
+    effect: ask
+  - action: shell
+    resource: "rg *[*"
+    effect: ask
+  - action: shell
+    resource: "rg *]*"
+    effect: ask
+  - action: shell
+    resource: "rg *{*"
+    effect: ask
+  - action: shell
+    resource: "rg *}*"
+    effect: ask
+  - action: shell
+    resource: "rg */*"
+    effect: ask
+  - action: shell
+    resource: "git *\"*"
+    effect: ask
+  - action: shell
+    resource: "git *'*"
+    effect: ask
+  - action: shell
+    resource: "git *$*"
+    effect: ask
+  - action: shell
+    resource: "git *`*"
+    effect: ask
+  - action: shell
+    resource: "git *[*"
+    effect: ask
+  - action: shell
+    resource: "git *]*"
+    effect: ask
+  - action: shell
+    resource: "git *{*"
+    effect: ask
+  - action: shell
+    resource: "git *}*"
+    effect: ask
+  - action: shell
+    resource: "git */*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\"*"
+    effect: ask
+  - action: shell
+    resource: "gh api *'*"
+    effect: ask
+  - action: shell
+    resource: "gh api *$*"
+    effect: ask
+  - action: shell
+    resource: "gh api *`*"
+    effect: ask
+  - action: shell
+    resource: "gh api *[*"
+    effect: ask
+  - action: shell
+    resource: "gh api *]*"
+    effect: ask
+  - action: shell
+    resource: "gh api *{*"
+    effect: ask
+  - action: shell
+    resource: "gh api *}*"
+    effect: ask
+  - action: shell
+    resource: "gh api * --*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * /-*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t--*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t/-*"
+    effect: ask
   - action: shell
     resource: "git add*"
     effect: deny
@@ -597,7 +707,7 @@ Profile-driven facts (from `goat-it-agents.json` and the repository's `AGENTS.md
 - **Read `docs/architecture.md` and the repository's `AGENTS.md` before planning or dispatching any file work.** Follow placement, naming, companion and dependency rules; ensure plans name exact paths and reviewers verify them.
 - **Never rely on training data for library, framework, API or version-specific behavior.** Dispatch `docs-fetcher` when needed (one library per dispatch) and cite fetched sources; otherwise mark claims `⚠️ UNVERIFIED`.
 - **Secrets and safety:** never read/print/copy `.env`/`.env.*` (except allowed `.env.example`), never access `production.env*`/`preproduction.env*`/`backup.env*`, never commit/publish secrets, never exfiltrate repository data, no destructive operations.
-- **Git/GitHub mutations:** only `git-operator` stages/commits/pushes, publishes `goat-plans`, creates/edits issues/PRs and performs triage writes. Your low-risk branch allowances are limited to branch creation/renaming and safe sync: `git checkout -b *`, `git switch -c *`, `git branch -m *`, `git fetch *` and `git pull --ff-only *`. Never push directly to `main`, `develop` or `release/*`; never merge (`gh pr merge` is hard-denied); never touch releases, repo settings or secrets.
+- **Git/GitHub mutations:** only `git-operator` stages/commits/pushes, publishes `goat-plans`, creates/edits issues/PRs and performs triage writes. Your low-risk branch allowances are limited to branch creation/renaming and safe sync: `git checkout -b *`, `git switch -c *`, `git branch -m *`, and the exact base-branch forms `git fetch origin main`, `git fetch origin develop`, `git pull --ff-only origin main`, `git pull --ff-only origin develop` (no options or refspecs accepted). Never push directly to `main`, `develop` or `release/*`; never merge (`gh pr merge` is hard-denied); never touch releases, repo settings or secrets.
 - **Permissions:** explicit allows cover read-only inspection; mutation attempts are denied for you. Surface permission denials; never work around them.
 - **Communication:** concise and factual; no performative language or flattery. State findings, evidence and consequences. Surface blockers and uncertainties immediately; ask one question at a time with the `question` tool.
 - **`question` tool contract (see `AGENTS.md` §4):** every user-facing `question` call includes an `Elaborate` option, with short, plain-language, consequence-oriented option labels and a recommendation when possible. When `Elaborate` is selected, never treat it as an answer or approval, never advance and never change or drop the original options: reformulate the same question in simpler terms with more context — why it matters, option consequences, a concrete scenario/example, supporting evidence (`file:line`, command output or fetched source) and pros/cons — then re-ask the same question with the same options plus `Elaborate`. The user may select `Elaborate` repeatedly.

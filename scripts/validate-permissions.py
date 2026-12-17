@@ -3,10 +3,11 @@
 
 Stdlib only. Parses the YAML-like `permissions:` list from each agent frontmatter, evaluates
 shell rules with OpenCode V2 resource matching by full-string wildcard matching on whole command
-strings (last matching rule wins, default `ask`; compound-command splitting and quoted-operator
-parsing are not emulated), and checks the canonical read-only preset on every shell-capable
-agent, allowed/never-allowed command fixtures, git-operator gh api fixtures and forbidden
-overbroad deny globs.
+strings (last matching rule wins, default `ask`; backslash-to-slash normalization is emulated on
+both pattern and value like OpenCode's `wildcard.match`; compound-command splitting and
+quoted-operator parsing are not emulated), and checks the canonical read-only preset on every
+shell-capable agent, allowed/never-allowed/asked/denied command fixtures, git-operator gh api
+fixtures, orchestrator allowed/denied fixtures and forbidden overbroad deny globs.
 """
 
 from __future__ import annotations
@@ -147,10 +148,16 @@ def parse_frontmatter_rules(path: Path) -> list[Rule]:
     return rules
 
 
+def normalize_wildcard_text(text: str) -> str:
+    """Emulate OpenCode wildcard normalization: every backslash becomes a forward slash."""
+    return text.replace("\\", "/")
+
+
 @lru_cache(maxsize=None)
 def compile_pattern(pattern: str) -> re.Pattern[str]:
+    normalized = normalize_wildcard_text(pattern)
     parts: list[str] = []
-    for character in pattern:
+    for character in normalized:
         if character == "*":
             parts.append(".*")
         elif character == "?":
@@ -161,10 +168,12 @@ def compile_pattern(pattern: str) -> re.Pattern[str]:
 
 
 def resource_matches(pattern: str, value: str) -> bool:
-    if compile_pattern(pattern).fullmatch(value):
+    normalized_pattern = normalize_wildcard_text(pattern)
+    normalized_value = normalize_wildcard_text(value)
+    if compile_pattern(normalized_pattern).fullmatch(normalized_value):
         return True
-    if pattern.endswith(" *"):
-        return compile_pattern(pattern[:-2]).fullmatch(value) is not None
+    if normalized_pattern.endswith(" *"):
+        return compile_pattern(normalized_pattern[:-2]).fullmatch(normalized_value) is not None
     return False
 
 
@@ -193,6 +202,7 @@ def validate() -> tuple[list[str], int, int]:
     denied_subcommands = fixture_list(fixtures, "deniedSubcommands")
     asked_subcommands = fixture_list(fixtures, "askedSubcommands")
     orchestrator_denied = fixture_list(fixtures, "orchestratorDenied")
+    orchestrator_allowed = fixture_list(fixtures, "orchestratorAllowed")
     git_operator_allowed = fixture_list(fixtures, "gitOperatorAllowed")
     git_operator_denied = fixture_list(fixtures, "gitOperatorDenied")
     git_operator_ask = fixture_list(fixtures, "gitOperatorAsk")
@@ -294,6 +304,12 @@ def validate() -> tuple[list[str], int, int]:
     if orchestrator_rules is None:
         errors.append("orchestrator: agent definition not found")
     else:
+        for command in orchestrator_allowed:
+            effect = effective_shell_effect(orchestrator_rules, command)
+            if effect != "allow":
+                errors.append(
+                    f"orchestrator: allowed subcommand resolved to {effect!r} instead of 'allow': {command!r}"
+                )
         for command in orchestrator_denied:
             effect = effective_shell_effect(orchestrator_rules, command)
             if effect != "deny":

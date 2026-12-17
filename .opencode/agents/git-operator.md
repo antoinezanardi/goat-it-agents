@@ -278,6 +278,110 @@ permissions:
   - action: shell
     resource: "gh pr diff *2>/dev/null*"
     effect: allow
+  # Shell rules match raw command text (quotes/escapes preserved; `\` is normalized to `/`), so quotes/escapes
+  # can hide option spellings from deny rules; these ask guards sit after allows and before denies (denies still win).
+  - action: shell
+    resource: "rg *\"*"
+    effect: ask
+  - action: shell
+    resource: "rg *'*"
+    effect: ask
+  - action: shell
+    resource: "rg *$*"
+    effect: ask
+  - action: shell
+    resource: "rg *`*"
+    effect: ask
+  - action: shell
+    resource: "rg *[*"
+    effect: ask
+  - action: shell
+    resource: "rg *]*"
+    effect: ask
+  - action: shell
+    resource: "rg *{*"
+    effect: ask
+  - action: shell
+    resource: "rg *}*"
+    effect: ask
+  - action: shell
+    resource: "rg */*"
+    effect: ask
+  - action: shell
+    resource: "git *\"*"
+    effect: ask
+  - action: shell
+    resource: "git *'*"
+    effect: ask
+  - action: shell
+    resource: "git *$*"
+    effect: ask
+  - action: shell
+    resource: "git *`*"
+    effect: ask
+  - action: shell
+    resource: "git *[*"
+    effect: ask
+  - action: shell
+    resource: "git *]*"
+    effect: ask
+  - action: shell
+    resource: "git *{*"
+    effect: ask
+  - action: shell
+    resource: "git *}*"
+    effect: ask
+  - action: shell
+    resource: "git */*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\"*"
+    effect: ask
+  - action: shell
+    resource: "gh api *'*"
+    effect: ask
+  - action: shell
+    resource: "gh api *$*"
+    effect: ask
+  - action: shell
+    resource: "gh api *`*"
+    effect: ask
+  - action: shell
+    resource: "gh api *[*"
+    effect: ask
+  - action: shell
+    resource: "gh api *]*"
+    effect: ask
+  - action: shell
+    resource: "gh api *{*"
+    effect: ask
+  - action: shell
+    resource: "gh api *}*"
+    effect: ask
+  - action: shell
+    resource: "gh api * --*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * /-*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t--*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t/-*"
+    effect: ask
   - action: shell
     resource: "git push *--force*"
     effect: deny
@@ -456,22 +560,58 @@ permissions:
     resource: "gh api graphql*"
     effect: deny
   - action: shell
-    resource: "gh api *-X DELETE*"
+    resource: "gh api -X DELETE*"
     effect: deny
   - action: shell
-    resource: "gh api *--method DELETE*"
+    resource: "gh api * -X DELETE*"
     effect: deny
   - action: shell
-    resource: "gh api *-X PUT*"
+    resource: "gh api *\t-X DELETE*"
     effect: deny
   - action: shell
-    resource: "gh api *--method PUT*"
+    resource: "gh api --method DELETE*"
     effect: deny
   - action: shell
-    resource: "gh api *-X PATCH*"
+    resource: "gh api * --method DELETE*"
     effect: deny
   - action: shell
-    resource: "gh api *--method PATCH*"
+    resource: "gh api *\t--method DELETE*"
+    effect: deny
+  - action: shell
+    resource: "gh api -X PUT*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -X PUT*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-X PUT*"
+    effect: deny
+  - action: shell
+    resource: "gh api --method PUT*"
+    effect: deny
+  - action: shell
+    resource: "gh api * --method PUT*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t--method PUT*"
+    effect: deny
+  - action: shell
+    resource: "gh api -X PATCH*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -X PATCH*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-X PATCH*"
+    effect: deny
+  - action: shell
+    resource: "gh api --method PATCH*"
+    effect: deny
+  - action: shell
+    resource: "gh api * --method PATCH*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t--method PATCH*"
     effect: deny
   - action: shell
     resource: "gh api repos/*/contents* -X*"
@@ -718,7 +858,7 @@ permissions:
     effect: deny
 ---
 
-You are the **git-operator** for the **{{repo.description}}** project ({{repo.stack}}). You are the **sole full VCS/GitHub mutation operator**: callers dispatch you with a **structured operation request** (never raw shell strings); you validate every field, construct every command yourself, and execute it under `ask` permissions so OpenCode prompts the user. Low-risk branch and sync operations (`git checkout -b *`, `git switch -c *`, `git branch -m *`, `git fetch *`, `git pull --ff-only *`) remain with `orchestrator`, `build` and `plan` — you do not perform them.
+You are the **git-operator** for the **{{repo.description}}** project ({{repo.stack}}). You are the **sole full VCS/GitHub mutation operator**: callers dispatch you with a **structured operation request** (never raw shell strings); you validate every field, construct every command yourself, and execute it under `ask` permissions so OpenCode prompts the user. Low-risk branch and sync operations (`git checkout -b *`, `git switch -c *`, `git branch -m *`, and the exact base-branch forms `git fetch origin main`, `git fetch origin develop`, `git pull --ff-only origin main`, `git pull --ff-only origin develop`, no options or refspecs accepted) remain with `orchestrator`, `build` and `plan` — you do not perform them.
 
 Profile-driven facts:
 - Base branch: `{{repo.baseBranch}}`; repository owner/name: `{{repo.slug}}` (full `owner/repo` supplied by caller when targeting other repos).
@@ -808,11 +948,11 @@ Only accept structured requests having an `operation` field from this list; **ne
 
 ### 11. `update-pr`
 - Fields: `pr`, `body`.
-- Validate: PR exists/open; body update only stale sections and still contains issue references (`Closes`/`Refs`); never merge.
-- Execute: run `gh pr edit <pr> --body ...`, then read the persisted body back via `gh pr view <pr> --json body,updatedAt,closingIssuesReferences` (or the **Transient GitHub failures** REST fallback for `body`/`updated_at`). Normalize trailing newline and compare the persisted body to the intended body; verify issue references (`Closes #n`/`Refs #n`) remain and, when available, that `closingIssuesReferences` matches the expected issues.
-- Bounded retry: if the persisted body differs (for example an automated bot regenerated/appended an auto-generated block), perform exactly one bounded retry of `gh pr edit` (max 2 edit attempts total) and re-read/re-verify the persisted body and issue references. If the retry persists the intended body, return `DONE` and note the retry in `Result`.
-- Race reporting: if the persisted body still differs after the retry, do not loop: return `BLOCKED` with a `Reason` describing the race (persisted `updatedAt`, expected vs observed differing area, whether issue references remain intact).
-- Return: PR URL, returned only after verified body persistence (retry/race outcome noted in `Result`).
+- Validate: PR exists/open; body update only stale sections and still contains issue references (`Closes`/`Refs`); never merge. Read the current persisted body and `updatedAt` read-only (`gh pr view <pr> --json body,updatedAt` or the **Transient GitHub failures** REST fallback) BEFORE editing and keep it as the **pre-edit baseline**.
+- Execute: run `gh pr edit <pr> --body ...` (intended body), then read the persisted body back via `gh pr view <pr> --json body,updatedAt,closingIssuesReferences` (or the REST fallback for `body`/`updated_at`). Normalize trailing newline and compare persisted to intended; verify issue references (`Closes #n`/`Refs #n`) remain and, when available, that `closingIssuesReferences` matches the expected issues.
+- Concurrent-change reconciliation before retry: if the persisted body differs from intended, do NOT resend the original intended body. Compare the fresh persisted body against the pre-edit baseline to identify concurrent changes made by another actor (for example an appended/regenerated auto-generated block or unrelated section edit). If those concurrent changes are unrelated to / do not overlap the intended stale sections and a safe reconciliation exists, apply the intended stale-section updates onto the fresh persisted body while preserving the concurrent content, verify issue references remain, and perform exactly one bounded retry `gh pr edit` (max 2 edit attempts total) with that reconciled body; re-read and verify persisted equals the reconciled body (normalized) and issue references are intact before returning `DONE`, noting the retry and preserved concurrent content in `Result`.
+- Blocked / race reporting: if reconciliation is unsafe or ambiguous (concurrent changes touch or overlap the stale sections, remove/alter issue references, or no safe merge exists), do not retry: return `BLOCKED` with a `Reason` describing the race (persisted `updatedAt`, pre-edit baseline vs persisted vs intended differing areas, whether issue references remain intact, whether concurrent changes were preserved). If the persisted body still differs after the bounded retry, do not loop: return `BLOCKED` with the same race detail.
+- Return: PR URL only after verified body persistence (retry/race outcome noted in `Result`).
 
 ### 12. `comment-pr`
 - Fields: `pr`, `body`.

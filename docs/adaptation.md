@@ -29,7 +29,7 @@ Place `goat-it-agents.json` at the repository root. It is validated against `sch
 | Field | Purpose |
 |---|---|
 | `schemaVersion` | Contract version (`1`). |
-| `repo.slug`, `repo.kind`, `repo.description`, `repo.baseBranch`, `repo.stack` | Repository identity and stack vocabulary used in adapted prompts. `kind` is `api`, `web` or `infra` for consuming repositories (`meta` exists only for the central repository's `goat-it-agents.json` self-profile); `baseBranch` is the branch feature branches start from and PRs target (`develop` for api/web, `main` for infra and the central repo). |
+| `repo.slug`, `repo.kind`, `repo.description`, `repo.baseBranch`, `repo.stack` | Repository identity and stack vocabulary used in adapted prompts. `kind` is `api`, `web` or `infra` for consuming repositories (`meta` exists only for the central repository's `goat-it-agents.json` self-profile); `baseBranch` is the branch feature branches start from and PRs target, and the schema restricts it to `develop` or `main` (`develop` for repositories with a development integration branch such as api/web, `main` for repositories that only have a main branch including infra and the central repo). |
 | `agents.enabled` | Explicit canonical agent allow-list. |
 | `skills.enabled` | Explicit canonical skill allow-list. Mandatory `agent → skills` dependencies are validated. |
 | `slashCommands.enabled` | Optional canonical command allow-list; omit `slashCommands` when the repository has no commands (a missing entry is treated as an empty allow-list). |
@@ -68,7 +68,7 @@ The adaptation prompt (run in the consuming repository) must:
 
 - **Managed base `opencode.json`**: shared defaults (`model`, `small_model`, `default_agent`, `experimental.todo`, `experimental.subagent_depth`), shared `permissions` baseline (external directory handling, `.env` read/edit denies with `.env.example` allow, production/preproduction/backup env denies, `.git` edit deny, reference cache read allow) and hard `policies` (shell secret denies, merge/release/repo/secret mutations, force-push, hook bypass, hard reset).
 - **Model policy M2**: canonical agents never pin a model; generated agents get `model:` only when `models.default` / `models.agents` override them.
-- **Git/GitHub mutations**: `git-operator` is the sole full mutation operator; `orchestrator`, `build` and `plan` may create/rename branches and fetch/fast-forward pull via `git checkout -b *`, `git switch -c *`, `git branch -m *`, `git fetch *`, `git pull --ff-only *`. See `AGENTS.md` §3.
+- **Git/GitHub mutations**: `git-operator` is the sole full mutation operator; `orchestrator`, `build` and `plan` may create/rename branches and fetch/fast-forward pull via `git checkout -b *`, `git switch -c *`, `git branch -m *`, and the exact base-branch forms `git fetch origin main`, `git fetch origin develop`, `git pull --ff-only origin main`, `git pull --ff-only origin develop` (no options or refspecs accepted). See `AGENTS.md` §3.
 
 ## 5. Docs publishing to `goat-plans`
 

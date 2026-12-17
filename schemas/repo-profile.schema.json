@@ -53,10 +53,9 @@
         },
         "baseBranch": {
           "title": "Base branch",
-          "description": "Branch from which feature branches are created and against which pull requests target. Use develop for repositories with a develop integration branch and main (or equivalent) for repositories that only have a main branch (for example infra). Never a feature branch.",
+          "description": "Branch from which feature branches are created and against which pull requests target. Only develop or main is allowed: develop for repositories with a development integration branch (for example api/web), main for repositories that only have a main branch (including infra and the central repository). Never a feature branch.",
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
-          "minLength": 1,
+          "enum": ["develop", "main"],
           "examples": ["develop", "main"]
         },
         "description": {
