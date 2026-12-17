@@ -143,6 +143,49 @@ permissions:
     resource: "awk *"
     effect: allow
   - action: shell
+    resource: "cd *"
+    effect: allow
+  - action: shell
+    resource: "echo *"
+    effect: allow
+  - action: shell
+    resource: "printf *"
+    effect: allow
+  # `echo`/`printf` are allowed for read-only chains, but permission globs match the raw command
+  # string and cannot distinguish a quoted `>` from shell output redirection (`echo x > file`).
+  # Ask the user to validate any echo/printf command containing `>` instead of silently allowing it
+  # (known shell-redirection limitation, see AGENTS.md §8).
+  - action: shell
+    resource: "echo*>*"
+    effect: ask
+  - action: shell
+    resource: "printf*>*"
+    effect: ask
+  - action: shell
+    resource: "command -v *"
+    effect: allow
+  - action: shell
+    resource: "diff *"
+    effect: allow
+  - action: shell
+    resource: "comm *"
+    effect: allow
+  - action: shell
+    resource: "git check-ignore *"
+    effect: allow
+  - action: shell
+    resource: "git for-each-ref *"
+    effect: allow
+  - action: shell
+    resource: "git remote -v"
+    effect: allow
+  - action: shell
+    resource: "git worktree list"
+    effect: allow
+  - action: shell
+    resource: "git ls-remote origin"
+    effect: allow
+  - action: shell
     resource: "gh pr view *"
     effect: allow
   - action: shell
@@ -185,6 +228,110 @@ permissions:
   - action: shell
     resource: ".opencode/skills/brainstorming/scripts/stop-server.sh*"
     effect: allow
+  # Shell rules match raw command text (quotes/escapes preserved; `\` is normalized to `/`), so quotes/escapes
+  # can hide option spellings from deny rules; these ask guards sit after allows and before denies (denies still win).
+  - action: shell
+    resource: "rg *\"*"
+    effect: ask
+  - action: shell
+    resource: "rg *'*"
+    effect: ask
+  - action: shell
+    resource: "rg *$*"
+    effect: ask
+  - action: shell
+    resource: "rg *`*"
+    effect: ask
+  - action: shell
+    resource: "rg *[*"
+    effect: ask
+  - action: shell
+    resource: "rg *]*"
+    effect: ask
+  - action: shell
+    resource: "rg *{*"
+    effect: ask
+  - action: shell
+    resource: "rg *}*"
+    effect: ask
+  - action: shell
+    resource: "rg */*"
+    effect: ask
+  - action: shell
+    resource: "git *\"*"
+    effect: ask
+  - action: shell
+    resource: "git *'*"
+    effect: ask
+  - action: shell
+    resource: "git *$*"
+    effect: ask
+  - action: shell
+    resource: "git *`*"
+    effect: ask
+  - action: shell
+    resource: "git *[*"
+    effect: ask
+  - action: shell
+    resource: "git *]*"
+    effect: ask
+  - action: shell
+    resource: "git *{*"
+    effect: ask
+  - action: shell
+    resource: "git *}*"
+    effect: ask
+  - action: shell
+    resource: "git */*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\"*"
+    effect: ask
+  - action: shell
+    resource: "gh api *'*"
+    effect: ask
+  - action: shell
+    resource: "gh api *$*"
+    effect: ask
+  - action: shell
+    resource: "gh api *`*"
+    effect: ask
+  - action: shell
+    resource: "gh api *[*"
+    effect: ask
+  - action: shell
+    resource: "gh api *]*"
+    effect: ask
+  - action: shell
+    resource: "gh api *{*"
+    effect: ask
+  - action: shell
+    resource: "gh api *}*"
+    effect: ask
+  - action: shell
+    resource: "gh api * --*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * /-*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t--*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t/-*"
+    effect: ask
   - action: shell
     resource: "git add*"
     effect: deny
@@ -213,6 +360,24 @@ permissions:
     resource: "git restore*"
     effect: deny
   - action: shell
+    resource: "git *--upload-pack=*"
+    effect: deny
+  - action: shell
+    resource: "git *--upload-pack *"
+    effect: deny
+  - action: shell
+    resource: "git *--upload-pack\t*"
+    effect: deny
+  - action: shell
+    resource: "git *--exec=*"
+    effect: deny
+  - action: shell
+    resource: "git *--exec *"
+    effect: deny
+  - action: shell
+    resource: "git *--exec\t*"
+    effect: deny
+  - action: shell
     resource: "git branch -D*"
     effect: deny
   - action: shell
@@ -220,6 +385,102 @@ permissions:
     effect: deny
   - action: shell
     resource: "git branch --delete*"
+    effect: deny
+  - action: shell
+    resource: "git branch -m*"
+    effect: deny
+  - action: shell
+    resource: "git checkout*"
+    effect: deny
+  - action: shell
+    resource: "rm *"
+    effect: deny
+  - action: shell
+    resource: "rmdir *"
+    effect: deny
+  - action: shell
+    resource: "mv *"
+    effect: deny
+  - action: shell
+    resource: "cp *"
+    effect: deny
+  - action: shell
+    resource: "tee *"
+    effect: deny
+  - action: shell
+    resource: "touch *"
+    effect: deny
+  - action: shell
+    resource: "truncate *"
+    effect: deny
+  - action: shell
+    resource: "chmod *"
+    effect: deny
+  - action: shell
+    resource: "chown *"
+    effect: deny
+  - action: shell
+    resource: "ln *"
+    effect: deny
+  - action: shell
+    resource: "install *"
+    effect: deny
+  - action: shell
+    resource: "patch *"
+    effect: deny
+  - action: shell
+    resource: "dd *"
+    effect: deny
+  - action: shell
+    resource: "rsync *"
+    effect: deny
+  - action: shell
+    resource: "mkdir *"
+    effect: deny
+  - action: shell
+    resource: "rg *--pre=*"
+    effect: deny
+  - action: shell
+    resource: "rg *--pre *"
+    effect: deny
+  - action: shell
+    resource: "rg *--pre\t*"
+    effect: deny
+  - action: shell
+    resource: "git *--output=*"
+    effect: deny
+  - action: shell
+    resource: "git *--output *"
+    effect: deny
+  - action: shell
+    resource: "git *--output\t*"
+    effect: deny
+  - action: shell
+    resource: "ssh *"
+    effect: deny
+  - action: shell
+    resource: "docker compose up*"
+    effect: deny
+  - action: shell
+    resource: "docker compose down*"
+    effect: deny
+  - action: shell
+    resource: "docker compose pull*"
+    effect: deny
+  - action: shell
+    resource: "docker compose restart*"
+    effect: deny
+  - action: shell
+    resource: "docker compose rm*"
+    effect: deny
+  - action: shell
+    resource: "docker system prune*"
+    effect: deny
+  - action: shell
+    resource: "docker volume prune*"
+    effect: deny
+  - action: shell
+    resource: "docker image prune*"
     effect: deny
   - action: shell
     resource: "sed *-i*"
@@ -282,16 +543,40 @@ permissions:
     resource: "gh label *"
     effect: deny
   - action: shell
-    resource: "gh api *-X *"
+    resource: "gh api -X*"
     effect: deny
   - action: shell
-    resource: "gh api *--method *"
+    resource: "gh api * -X*"
     effect: deny
   - action: shell
-    resource: "gh api *-f *"
+    resource: "gh api *\t-X*"
     effect: deny
   - action: shell
-    resource: "gh api *-F *"
+    resource: "gh api --method*"
+    effect: deny
+  - action: shell
+    resource: "gh api * --method*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t--method*"
+    effect: deny
+  - action: shell
+    resource: "gh api -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-f*"
+    effect: deny
+  - action: shell
+    resource: "gh api -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-F*"
     effect: deny
   - action: shell
     resource: "gh api *--field*"
@@ -301,6 +586,33 @@ permissions:
     effect: deny
   - action: shell
     resource: "gh api *--input*"
+    effect: deny
+  - action: shell
+    resource: "gh api -iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api -if*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -if*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-if*"
+    effect: deny
+  - action: shell
+    resource: "gh api -iF*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -iF*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-iF*"
     effect: deny
   - action: shell
     resource: "gh release create*"

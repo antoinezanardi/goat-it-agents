@@ -157,6 +157,40 @@ permissions:
     resource: "awk *"
     effect: allow
   - action: shell
+    resource: "cd *"
+    effect: allow
+  - action: shell
+    resource: "printf *"
+    effect: allow
+  # `echo`/`printf` are allowed for read-only chains, but permission globs match the raw command
+  # string and cannot distinguish a quoted `>` from shell output redirection (`echo x > file`).
+  # Ask the user to validate any echo/printf command containing `>` instead of silently allowing it
+  # (known shell-redirection limitation, see AGENTS.md §8).
+  - action: shell
+    resource: "echo*>*"
+    effect: ask
+  - action: shell
+    resource: "printf*>*"
+    effect: ask
+  - action: shell
+    resource: "command -v *"
+    effect: allow
+  - action: shell
+    resource: "diff *"
+    effect: allow
+  - action: shell
+    resource: "comm *"
+    effect: allow
+  - action: shell
+    resource: "git check-ignore *"
+    effect: allow
+  - action: shell
+    resource: "git for-each-ref *"
+    effect: allow
+  - action: shell
+    resource: "git ls-remote origin"
+    effect: allow
+  - action: shell
     resource: "gh pr view *"
     effect: allow
   - action: shell
@@ -195,7 +229,123 @@ permissions:
   - action: shell
     resource: "git branch -m *"
     effect: allow
+  - action: shell
+    resource: "git fetch origin main"
+    effect: allow
+  - action: shell
+    resource: "git fetch origin develop"
+    effect: allow
+  - action: shell
+    resource: "git pull --ff-only origin main"
+    effect: allow
+  - action: shell
+    resource: "git pull --ff-only origin develop"
+    effect: allow
   # Adaptation adds an allow rule for the repository's profile-defined wave-barrier verification/static-check command here.
+  # Shell rules match raw command text (quotes/escapes preserved; `\` is normalized to `/`), so quotes/escapes
+  # can hide option spellings from deny rules; these ask guards sit after allows and before denies (denies still win).
+  - action: shell
+    resource: "rg *\"*"
+    effect: ask
+  - action: shell
+    resource: "rg *'*"
+    effect: ask
+  - action: shell
+    resource: "rg *$*"
+    effect: ask
+  - action: shell
+    resource: "rg *`*"
+    effect: ask
+  - action: shell
+    resource: "rg *[*"
+    effect: ask
+  - action: shell
+    resource: "rg *]*"
+    effect: ask
+  - action: shell
+    resource: "rg *{*"
+    effect: ask
+  - action: shell
+    resource: "rg *}*"
+    effect: ask
+  - action: shell
+    resource: "rg */*"
+    effect: ask
+  - action: shell
+    resource: "git *\"*"
+    effect: ask
+  - action: shell
+    resource: "git *'*"
+    effect: ask
+  - action: shell
+    resource: "git *$*"
+    effect: ask
+  - action: shell
+    resource: "git *`*"
+    effect: ask
+  - action: shell
+    resource: "git *[*"
+    effect: ask
+  - action: shell
+    resource: "git *]*"
+    effect: ask
+  - action: shell
+    resource: "git *{*"
+    effect: ask
+  - action: shell
+    resource: "git *}*"
+    effect: ask
+  - action: shell
+    resource: "git */*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\"*"
+    effect: ask
+  - action: shell
+    resource: "gh api *'*"
+    effect: ask
+  - action: shell
+    resource: "gh api *$*"
+    effect: ask
+  - action: shell
+    resource: "gh api *`*"
+    effect: ask
+  - action: shell
+    resource: "gh api *[*"
+    effect: ask
+  - action: shell
+    resource: "gh api *]*"
+    effect: ask
+  - action: shell
+    resource: "gh api *{*"
+    effect: ask
+  - action: shell
+    resource: "gh api *}*"
+    effect: ask
+  - action: shell
+    resource: "gh api * --*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * -/*"
+    effect: ask
+  - action: shell
+    resource: "gh api * /-*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t--*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-*/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t-/*"
+    effect: ask
+  - action: shell
+    resource: "gh api *\t/-*"
+    effect: ask
   - action: shell
     resource: "git add*"
     effect: deny
@@ -224,6 +374,60 @@ permissions:
     resource: "git restore*"
     effect: deny
   - action: shell
+    resource: "git *--upload-pack=*"
+    effect: deny
+  - action: shell
+    resource: "git *--upload-pack *"
+    effect: deny
+  - action: shell
+    resource: "git *--upload-pack\t*"
+    effect: deny
+  - action: shell
+    resource: "git *--exec=*"
+    effect: deny
+  - action: shell
+    resource: "git *--exec *"
+    effect: deny
+  - action: shell
+    resource: "git *--exec\t*"
+    effect: deny
+  - action: shell
+    resource: "git switch*--discard-changes*"
+    effect: deny
+  - action: shell
+    resource: "git switch*--force*"
+    effect: deny
+  - action: shell
+    resource: "git switch -C*"
+    effect: deny
+  - action: shell
+    resource: "git switch * -C*"
+    effect: deny
+  - action: shell
+    resource: "git switch *\t-C*"
+    effect: deny
+  - action: shell
+    resource: "git switch -f*"
+    effect: deny
+  - action: shell
+    resource: "git switch * -f*"
+    effect: deny
+  - action: shell
+    resource: "git switch *\t-f*"
+    effect: deny
+  - action: shell
+    resource: "git checkout*--force*"
+    effect: deny
+  - action: shell
+    resource: "git checkout -f*"
+    effect: deny
+  - action: shell
+    resource: "git checkout * -f*"
+    effect: deny
+  - action: shell
+    resource: "git checkout *\t-f*"
+    effect: deny
+  - action: shell
     resource: "git branch -D*"
     effect: deny
   - action: shell
@@ -231,6 +435,96 @@ permissions:
     effect: deny
   - action: shell
     resource: "git branch --delete*"
+    effect: deny
+  - action: shell
+    resource: "rm *"
+    effect: deny
+  - action: shell
+    resource: "rmdir *"
+    effect: deny
+  - action: shell
+    resource: "mv *"
+    effect: deny
+  - action: shell
+    resource: "cp *"
+    effect: deny
+  - action: shell
+    resource: "tee *"
+    effect: deny
+  - action: shell
+    resource: "touch *"
+    effect: deny
+  - action: shell
+    resource: "truncate *"
+    effect: deny
+  - action: shell
+    resource: "chmod *"
+    effect: deny
+  - action: shell
+    resource: "chown *"
+    effect: deny
+  - action: shell
+    resource: "ln *"
+    effect: deny
+  - action: shell
+    resource: "install *"
+    effect: deny
+  - action: shell
+    resource: "patch *"
+    effect: deny
+  - action: shell
+    resource: "dd *"
+    effect: deny
+  - action: shell
+    resource: "rsync *"
+    effect: deny
+  - action: shell
+    resource: "mkdir *"
+    effect: deny
+  - action: shell
+    resource: "rg *--pre=*"
+    effect: deny
+  - action: shell
+    resource: "rg *--pre *"
+    effect: deny
+  - action: shell
+    resource: "rg *--pre\t*"
+    effect: deny
+  - action: shell
+    resource: "git *--output=*"
+    effect: deny
+  - action: shell
+    resource: "git *--output *"
+    effect: deny
+  - action: shell
+    resource: "git *--output\t*"
+    effect: deny
+  - action: shell
+    resource: "ssh *"
+    effect: deny
+  - action: shell
+    resource: "docker compose up*"
+    effect: deny
+  - action: shell
+    resource: "docker compose down*"
+    effect: deny
+  - action: shell
+    resource: "docker compose pull*"
+    effect: deny
+  - action: shell
+    resource: "docker compose restart*"
+    effect: deny
+  - action: shell
+    resource: "docker compose rm*"
+    effect: deny
+  - action: shell
+    resource: "docker system prune*"
+    effect: deny
+  - action: shell
+    resource: "docker volume prune*"
+    effect: deny
+  - action: shell
+    resource: "docker image prune*"
     effect: deny
   - action: shell
     resource: "sed *-i*"
@@ -293,16 +587,40 @@ permissions:
     resource: "gh label *"
     effect: deny
   - action: shell
-    resource: "gh api *-X *"
+    resource: "gh api -X*"
     effect: deny
   - action: shell
-    resource: "gh api *--method *"
+    resource: "gh api * -X*"
     effect: deny
   - action: shell
-    resource: "gh api *-f *"
+    resource: "gh api *\t-X*"
     effect: deny
   - action: shell
-    resource: "gh api *-F *"
+    resource: "gh api --method*"
+    effect: deny
+  - action: shell
+    resource: "gh api * --method*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t--method*"
+    effect: deny
+  - action: shell
+    resource: "gh api -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-f*"
+    effect: deny
+  - action: shell
+    resource: "gh api -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-F*"
     effect: deny
   - action: shell
     resource: "gh api *--field*"
@@ -312,6 +630,33 @@ permissions:
     effect: deny
   - action: shell
     resource: "gh api *--input*"
+    effect: deny
+  - action: shell
+    resource: "gh api -iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api -if*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -if*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-if*"
+    effect: deny
+  - action: shell
+    resource: "gh api -iF*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -iF*"
+    effect: deny
+  - action: shell
+    resource: "gh api *\t-iF*"
     effect: deny
   - action: shell
     resource: "gh release create*"
@@ -362,7 +707,7 @@ Profile-driven facts (from `goat-it-agents.json` and the repository's `AGENTS.md
 - **Read `docs/architecture.md` and the repository's `AGENTS.md` before planning or dispatching any file work.** Follow placement, naming, companion and dependency rules; ensure plans name exact paths and reviewers verify them.
 - **Never rely on training data for library, framework, API or version-specific behavior.** Dispatch `docs-fetcher` when needed (one library per dispatch) and cite fetched sources; otherwise mark claims `⚠️ UNVERIFIED`.
 - **Secrets and safety:** never read/print/copy `.env`/`.env.*` (except allowed `.env.example`), never access `production.env*`/`preproduction.env*`/`backup.env*`, never commit/publish secrets, never exfiltrate repository data, no destructive operations.
-- **Git/GitHub mutations:** only `git-operator` stages/commits/pushes, publishes `goat-plans`, creates/edits issues/PRs and performs triage writes. Your low-risk branch allowances are limited to `git checkout -b *`, `git switch -c *` and `git branch -m *`. Never push directly to `main`, `develop` or `release/*`; never merge (`gh pr merge` is hard-denied); never touch releases, repo settings or secrets.
+- **Git/GitHub mutations:** only `git-operator` stages/commits/pushes, publishes `goat-plans`, creates/edits issues/PRs and performs triage writes. Your low-risk branch allowances are limited to branch creation/renaming and safe sync: `git checkout -b *`, `git switch -c *`, `git branch -m *`, and the exact base-branch forms `git fetch origin main`, `git fetch origin develop`, `git pull --ff-only origin main`, `git pull --ff-only origin develop` (no options or refspecs accepted). Never push directly to `main`, `develop` or `release/*`; never merge (`gh pr merge` is hard-denied); never touch releases, repo settings or secrets.
 - **Permissions:** explicit allows cover read-only inspection; mutation attempts are denied for you. Surface permission denials; never work around them.
 - **Communication:** concise and factual; no performative language or flattery. State findings, evidence and consequences. Surface blockers and uncertainties immediately; ask one question at a time with the `question` tool.
 - **`question` tool contract (see `AGENTS.md` §4):** every user-facing `question` call includes an `Elaborate` option, with short, plain-language, consequence-oriented option labels and a recommendation when possible. When `Elaborate` is selected, never treat it as an answer or approval, never advance and never change or drop the original options: reformulate the same question in simpler terms with more context — why it matters, option consequences, a concrete scenario/example, supporting evidence (`file:line`, command output or fetched source) and pros/cons — then re-ask the same question with the same options plus `Elaborate`. The user may select `Elaborate` repeatedly.
@@ -384,7 +729,7 @@ Profile-driven facts (from `goat-it-agents.json` and the repository's `AGENTS.md
 3. **Create feature branch from `{{repo.baseBranch}}`.**
    - If the current branch is `{{repo.baseBranch}}`, choose the best branch name following the repository's branch-name rules (read its config/docs), then run `git checkout -b <branch-name> {{repo.baseBranch}}`.
    - Validate the branch name with the repository's validation script (from `scripts` when provided, e.g. `validateBranchName`, or the command documented in `AGENTS.md`). If validation fails, rename with `git branch -m <corrected-name>`.
-   - If not on `{{repo.baseBranch}}` → STOP and ask the user to switch to `{{repo.baseBranch}}` before creating the feature branch.
+   - If not on `{{repo.baseBranch}}`: choose the branch name as above, then refresh the remote base and create the feature branch directly from it: run `git fetch origin {{repo.baseBranch}}`, then `git switch -c <branch-name> origin/{{repo.baseBranch}}`. If fetching or switching fails because of local changes or conflicts, STOP and report to the user instead of destroying work; do not force checkout, stash or reset. No bare `git pull --ff-only`, no bare `git switch {{repo.baseBranch}}`.
 4. **Write plans from specs.**
    - Dispatch `plan-writer` with the spec path and key context inline (include the full relevant spec context; do not make it rediscover the spec). Ask it to produce the plan in `docs/plans/YYYY-MM-DD-<feature>.md`. Keep the returned `sessionID` until the plan is approved.
    - **NEEDS_PROBE:** if `plan-writer` returns a probe request (path, full file content, exact command, expected signal, cleanup), run the probe exactly as specified: confirm the exact path does not exist (if it exists, create/clean up nothing and resume the **same** plan-writer session requesting a different path); create the file, run the exact command (shell `ask` prompts the user), capture stdout/stderr and exit code, then run the cleanup even when the probe fails. Resume the **same** plan-writer session with the evidence; never dispatch a new plan-writer for a probe and never make it re-read the spec.
