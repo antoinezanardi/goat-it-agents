@@ -68,7 +68,7 @@ The adaptation prompt (run in the consuming repository) must:
 
 - **Managed base `opencode.json`**: shared defaults (`model`, `small_model`, `default_agent`, `experimental.todo`, `experimental.subagent_depth`), shared `permissions` baseline (external directory handling, `.env` read/edit denies with `.env.example` allow, production/preproduction/backup env denies, `.git` edit deny, reference cache read allow) and hard `policies` (shell secret denies, merge/release/repo/secret mutations, force-push, hook bypass, hard reset).
 - **Model policy M2**: canonical agents never pin a model; generated agents get `model:` only when `models.default` / `models.agents` override them.
-- **Git/GitHub mutations**: `git-operator` is the sole full mutation operator; `orchestrator`, `build` and `plan` may create/switch/rename branches and fetch/fast-forward pull via `git checkout -b *`, `git switch *`, `git branch -m *`, `git fetch *`, `git pull --ff-only *`. See `AGENTS.md` §3.
+- **Git/GitHub mutations**: `git-operator` is the sole full mutation operator; `orchestrator`, `build` and `plan` may create/rename branches and fetch/fast-forward pull via `git checkout -b *`, `git switch -c *`, `git branch -m *`, `git fetch *`, `git pull --ff-only *`. See `AGENTS.md` §3.
 
 ## 5. Docs publishing to `goat-plans`
 

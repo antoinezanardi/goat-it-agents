@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Validate OpenCode V2 shell permission presets, chain fixtures and deny patterns.
+"""Validate OpenCode V2 shell permission presets, allowed/never-allowed fixtures and deny patterns.
 
-Stdlib only. Parses the YAML-like `permissions:` list from each agent
-frontmatter, evaluates shell rules with OpenCode V2 resource matching
-(last matching rule wins, default `ask`) and checks the canonical read-only
-preset, allowed/mutating fixtures, git-operator gh api fixtures and
-forbidden overbroad deny globs.
+Stdlib only. Parses the YAML-like `permissions:` list from each agent frontmatter, evaluates
+shell rules with OpenCode V2 resource matching by full-string wildcard matching on whole command
+strings (last matching rule wins, default `ask`; compound-command splitting and quoted-operator
+parsing are not emulated), and checks the canonical read-only preset on every shell-capable
+agent, allowed/never-allowed command fixtures, git-operator gh api fixtures and forbidden
+overbroad deny globs.
 """
 
 from __future__ import annotations
@@ -72,7 +73,7 @@ CANONICAL_READONLY_ALLOWS = [
     "git for-each-ref *",
     "git remote -v",
     "git worktree list",
-    "git ls-remote *",
+    "git ls-remote origin",
 ]
 
 _DECODER = json.JSONDecoder()
@@ -189,6 +190,9 @@ def validate() -> tuple[list[str], int, int]:
         raise ValueError("fixtures: top-level value must be an object")
     allowed_subcommands = fixture_list(fixtures, "allowedSubcommands")
     never_allowed_subcommands = fixture_list(fixtures, "neverAllowedSubcommands")
+    denied_subcommands = fixture_list(fixtures, "deniedSubcommands")
+    asked_subcommands = fixture_list(fixtures, "askedSubcommands")
+    orchestrator_denied = fixture_list(fixtures, "orchestratorDenied")
     git_operator_allowed = fixture_list(fixtures, "gitOperatorAllowed")
     git_operator_denied = fixture_list(fixtures, "gitOperatorDenied")
     git_operator_ask = fixture_list(fixtures, "gitOperatorAsk")
@@ -216,6 +220,19 @@ def validate() -> tuple[list[str], int, int]:
             if resource not in allowed_resources:
                 errors.append(f"{agent_name}: missing canonical shell allow rule {resource!r}")
 
+        has_ask_catch_all = any(
+            rule.action == "shell" and rule.resource == "*" and rule.effect == "ask"
+            for rule in rules
+        )
+        if not has_ask_catch_all:
+            errors.append(
+                f"{agent_name}: missing shell `*` ask catch-all rule (OpenCode base policy allows unlisted shell commands without it)"
+            )
+        elif effective_shell_effect(rules, "__goat_it_unlisted_command__") != "ask":
+            errors.append(
+                f"{agent_name}: unlisted shell command does not resolve to 'ask'; check shell `*` ask catch-all ordering"
+            )
+
         for command in allowed_subcommands:
             effect = effective_shell_effect(rules, command)
             if effect != "allow":
@@ -226,6 +243,18 @@ def validate() -> tuple[list[str], int, int]:
             effect = effective_shell_effect(rules, command)
             if effect == "allow":
                 errors.append(f"{agent_name}: forbidden subcommand resolved to 'allow': {command!r}")
+        for command in denied_subcommands:
+            effect = effective_shell_effect(rules, command)
+            if effect != "deny":
+                errors.append(
+                    f"{agent_name}: denied subcommand resolved to {effect!r} instead of 'deny': {command!r}"
+                )
+        for command in asked_subcommands:
+            effect = effective_shell_effect(rules, command)
+            if effect != "ask":
+                errors.append(
+                    f"{agent_name}: asked subcommand resolved to {effect!r} instead of 'ask': {command!r}"
+                )
 
     for agent_name, rules in all_agents.items():
         for rule in rules:
@@ -259,6 +288,17 @@ def validate() -> tuple[list[str], int, int]:
             if effect != "ask":
                 errors.append(
                     f"git-operator: documented gh api mutation resolved to {effect!r} instead of 'ask': {command!r}"
+                )
+
+    orchestrator_rules = shell_agents.get("orchestrator")
+    if orchestrator_rules is None:
+        errors.append("orchestrator: agent definition not found")
+    else:
+        for command in orchestrator_denied:
+            effect = effective_shell_effect(orchestrator_rules, command)
+            if effect != "deny":
+                errors.append(
+                    f"orchestrator: denied subcommand resolved to {effect!r} instead of 'deny': {command!r}"
                 )
 
     config = json.loads(OPENCODE_CONFIG.read_text(encoding="utf-8"))

@@ -46,7 +46,7 @@ permissions:
     resource: "git grep *"
     effect: allow
   - action: shell
-    resource: "git ls-remote *"
+    resource: "git ls-remote origin"
     effect: allow
   - action: shell
     resource: "git tag --list *"
@@ -147,6 +147,16 @@ permissions:
   - action: shell
     resource: "printf *"
     effect: allow
+  # `echo`/`printf` are allowed for read-only chains, but permission globs match the raw command
+  # string and cannot distinguish a quoted `>` from shell output redirection (`echo x > file`).
+  # Ask the user to validate any echo/printf command containing `>` instead of silently allowing it
+  # (known shell-redirection limitation, see AGENTS.md §8).
+  - action: shell
+    resource: "echo*>*"
+    effect: ask
+  - action: shell
+    resource: "printf*>*"
+    effect: ask
   - action: shell
     resource: "command -v *"
     effect: allow
@@ -338,6 +348,24 @@ permissions:
     resource: "git branch --delete*"
     effect: deny
   - action: shell
+    resource: "git *--upload-pack=*"
+    effect: deny
+  - action: shell
+    resource: "git *--upload-pack *"
+    effect: deny
+  - action: shell
+    resource: "git *--upload-pack\t*"
+    effect: deny
+  - action: shell
+    resource: "git *--exec=*"
+    effect: deny
+  - action: shell
+    resource: "git *--exec *"
+    effect: deny
+  - action: shell
+    resource: "git *--exec\t*"
+    effect: deny
+  - action: shell
     resource: "rm *"
     effect: deny
   - action: shell
@@ -407,10 +435,22 @@ permissions:
     resource: "find *-fls*"
     effect: deny
   - action: shell
-    resource: "rg *--pre*"
+    resource: "rg *--pre=*"
     effect: deny
   - action: shell
-    resource: "git *--output*"
+    resource: "rg *--pre *"
+    effect: deny
+  - action: shell
+    resource: "rg *--pre\t*"
+    effect: deny
+  - action: shell
+    resource: "git *--output=*"
+    effect: deny
+  - action: shell
+    resource: "git *--output *"
+    effect: deny
+  - action: shell
+    resource: "git *--output\t*"
     effect: deny
   - action: shell
     resource: "gh api graphql*"
@@ -437,94 +477,181 @@ permissions:
     resource: "gh api repos/*/contents* -X*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/contents*\t-X*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/contents* --method*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents*\t--method*"
     effect: deny
   - action: shell
     resource: "gh api repos/*/contents* -f*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/contents*\t-f*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/contents* -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents*\t-F*"
     effect: deny
   - action: shell
     resource: "gh api repos/*/contents* --field*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/contents*\t--field*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/contents* --raw-field*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents*\t--raw-field*"
     effect: deny
   - action: shell
     resource: "gh api repos/*/contents* --input*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/contents*\t--input*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents* -iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents*\t-iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents* -if*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents*\t-if*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents* -iF*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents*\t-iF*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/issues/* -X*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/*\t-X*"
     effect: deny
   - action: shell
     resource: "gh api repos/*/issues/* --method*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/issues/*\t--method*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/issues/* -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/*\t-f*"
     effect: deny
   - action: shell
     resource: "gh api repos/*/issues/* -F*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/issues/*\t-F*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/issues/* --field*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/*\t--field*"
     effect: deny
   - action: shell
     resource: "gh api repos/*/issues/* --raw-field*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/issues/*\t--raw-field*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/issues/* --input*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* -X POST*"
+    resource: "gh api repos/*/issues/*\t--input*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* -XPOST*"
+    resource: "gh api repos/*/issues/* -iX*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* -X DELETE*"
+    resource: "gh api repos/*/issues/*\t-iX*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* -XDELETE*"
+    resource: "gh api repos/*/issues/* -if*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* -X PUT*"
+    resource: "gh api repos/*/issues/*\t-if*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* -XPUT*"
+    resource: "gh api repos/*/issues/* -iF*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* -X PATCH*"
+    resource: "gh api repos/*/issues/*\t-iF*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* -XPATCH*"
+    resource: "gh api repos/*/pulls/* -X*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* --method?POST*"
+    resource: "gh api repos/*/pulls/*\t-X*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* --method?DELETE*"
+    resource: "gh api repos/*/pulls/* --method*"
     effect: deny
   - action: shell
-    resource: "gh api repos/*/pulls/* --method?PUT*"
-    effect: deny
-  - action: shell
-    resource: "gh api repos/*/pulls/* --method?PATCH*"
+    resource: "gh api repos/*/pulls/*\t--method*"
     effect: deny
   - action: shell
     resource: "gh api repos/*/pulls/* -f*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/pulls/*\t-f*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/pulls/* -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/*\t-F*"
     effect: deny
   - action: shell
     resource: "gh api repos/*/pulls/* --field*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/pulls/*\t--field*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/pulls/* --raw-field*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/pulls/*\t--raw-field*"
+    effect: deny
+  - action: shell
     resource: "gh api repos/*/pulls/* --input*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/*\t--input*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/*\t-iX*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -if*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/*\t-if*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -iF*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/*\t-iF*"
     effect: deny
   - action: shell
     resource: "gh pr merge*"
@@ -591,7 +718,7 @@ permissions:
     effect: deny
 ---
 
-You are the **git-operator** for the **{{repo.description}}** project ({{repo.stack}}). You are the **sole full VCS/GitHub mutation operator**: callers dispatch you with a **structured operation request** (never raw shell strings); you validate every field, construct every command yourself, and execute it under `ask` permissions so OpenCode prompts the user. Low-risk branch and sync operations (`git checkout -b *`, `git switch -c *`, `git switch *`, `git branch -m *`, `git fetch *`, `git pull --ff-only *`) remain with `orchestrator`, `build` and `plan` — you do not perform them.
+You are the **git-operator** for the **{{repo.description}}** project ({{repo.stack}}). You are the **sole full VCS/GitHub mutation operator**: callers dispatch you with a **structured operation request** (never raw shell strings); you validate every field, construct every command yourself, and execute it under `ask` permissions so OpenCode prompts the user. Low-risk branch and sync operations (`git checkout -b *`, `git switch -c *`, `git branch -m *`, `git fetch *`, `git pull --ff-only *`) remain with `orchestrator`, `build` and `plan` — you do not perform them.
 
 Profile-driven facts:
 - Base branch: `{{repo.baseBranch}}`; repository owner/name: `{{repo.slug}}` (full `owner/repo` supplied by caller when targeting other repos).
