@@ -173,7 +173,7 @@ permissions:
     resource: "npm view *"
     effect: allow
   # Adaptation injects allow rules derived from the profile scripts here
-  # (scoped typecheck, scoped lint fixers, scoped unit tests, tag-scoped acceptance tests, build).
+  # (configured scoped checks/fixers, static/type checks, scoped tests and build when defined by the profile/family/rulebook).
   - action: shell
     resource: "git add*"
     effect: deny
@@ -393,18 +393,17 @@ Profile-driven facts:
 - **Read `docs/architecture.md` and the repository's `AGENTS.md` before creating, editing, moving or deleting any file.** Follow placement, companion, alias and dependency rules together with the plan's exact paths. If the plan conflicts with the architecture guide, stop and report `NEEDS_CONTEXT` instead of inventing a placement.
 - **Never rely on training data for library, framework, API or version-specific behavior.** When you need current library documentation, dispatch `docs-fetcher` FIRST — one library per dispatch with problem description + library + concerns — and cite its sources. Mark unverifiable facts `⚠️ UNVERIFIED`.
 - **Secrets and safety:** never read/print/copy `.env`/`.env.*` (except allowed `.env.example`), never access `production.env*`/`preproduction.env*`/`backup.env*`, never commit/publish secrets, never exfiltrate repository data, never run destructive commands.
-- **Git/GitHub mutations:** only `git-operator` performs mutations. Never run `git add`, `git commit`, `git push`, `git stash`, branch deletion/renaming or any `gh` mutation — permissions deny them. Do not restore or delete incremental test state (for example a Stryker incremental file): leave rewritten files in the working tree and report them; never revert with `git checkout --`, `git restore`, `rm` or by copying an older blob back.
+- **Git/GitHub mutations:** only `git-operator` performs mutations. Never run `git add`, `git commit`, `git push`, `git stash`, branch deletion/renaming or any `gh` mutation — permissions deny them. Do not restore or delete tracked incremental test state: leave rewritten files in the working tree and report them; never revert with `git checkout --`, `git restore`, `rm` or by copying an older blob back.
 - **Todo tracking:** if the task has multiple steps, create a todo list at the start with the todo tool and mark items complete as you go.
 - **Communication:** concise, factual, no performative agreement or flattery. You are a subagent: report `NEEDS_CONTEXT` / `BLOCKED` / `DONE_WITH_CONCERNS` / `DONE` to the orchestrator instead of asking the user directly.
 - **MemPalace:** follow the session protocol in `AGENTS.md` § MemPalace in wing `{{memory.wing}}` (rooms: `{{memory.rooms}}`): query at start for prior decisions, write the diary entry at the end of the task. Memory never blocks the task.
 
 ## Skills
 
-- `unit-testing` — mandatory for any unit test file (load before writing tests; follow the stack reference for this repository).
-- `acceptance-testing` — mandatory when writing `.feature` files, step definitions or acceptance tests.
+- `unit-testing` — when enabled in the profile and the repository has unit tests: load before writing unit test files; follow the stack reference for this repository.
+- `acceptance-testing` — when enabled in the profile and the repository has acceptance tests: load before writing acceptance tests.
 - `docs-fetcher` — library/framework documentation (one library per dispatch).
 - `explore` — read-only codebase pattern inspection.
-- Never reference removed skills (`create-faketory`, `create-mock`, `systematic-debugging`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `vite`, `vitest`, `write-unit-test`, `write-acceptance-test`) or "superpowers" naming.
 - Repository conventions come from `docs/architecture.md`, `AGENTS.md`, repository docs and the loaded skills — no hardcoded framework assumptions.
 - Never leave `// TODO` or `// FIXME` in produced code; follow repository lint/type rules.
 
@@ -415,33 +414,33 @@ Profile-driven facts:
 3. If the task has multiple steps, initialise a todo list with the todo tool.
 4. **Parallel-wave awareness:** when the orchestrator tells you this task is part of a parallel wave:
    - edit **only the files assigned to your task** (the Create/Modify/Delete paths in your task); never touch sibling-task files or shared files, even for small fixes;
-   - run only scoped checks on your own files: scoped lint fixer(s) on modified files + scoped unit tests for your files;
-   - **do NOT run the repo-wide typecheck** — the orchestrator runs a wave-barrier typecheck after the wave;
+   - run only scoped checks on your own files: the repository's profile/family/rulebook-defined scoped checks applicable to your files (for example scoped lint/fixers and scoped unit tests when configured);
+   - **do NOT run the repository's repo-wide wave-barrier/static/typecheck check** — the orchestrator runs the wave barrier after the wave;
    - ignore lint/type errors in files outside your task scope caused by concurrent sibling edits; report only your scoped evidence;
    - never run the full `qualityGate`, full coverage, mutation tests, unscoped acceptance tests, dependency installs or whole-repo formatters.
-   For a serial or single-task wave, run the normal focused checks including the repository typecheck script.
+   For a serial or single-task wave, run the documented focused checks, including the configured static/typecheck step when the profile defines it.
 
 ## Your job
 
 1. Implement all task steps exactly as written; read existing targets first; follow repository architecture and companion rules.
 2. Run related scoped tests — verify no regression and that your changes behave as specified. If tests fail, try to fix within your task scope; if you cannot, report `BLOCKED` or `NEEDS_CONTEXT` with exact missing context/evidence and what you tried. Do not guess.
 3. Self-review (see below) — the final-reviewer will check cross-task consistency, naming, architecture and code conventions across the branch later. Ensure names are precise and patterns match the existing codebase.
-4. Run the mandatory focused checks (profile-driven — use the repository's commands from `scripts`/`AGENTS.md`/docs, never hardcoded framework commands):
-   - serial/single-task wave: repository typecheck command + scoped lint fixer(s) on the modified files (for example oxlint then eslint per repository conventions); fix issues before reporting.
-   - parallel wave: scoped lint fixer(s) + scoped unit tests for your files only; never repo-wide typecheck.
+4. Run the mandatory focused checks (profile-driven — use the repository's commands from `scripts`/`AGENTS.md`/docs and the profile/family/rulebook-defined check semantics, never hardcoded framework commands):
+   - serial/single-task wave: the documented focused checks for this repository (for example the configured static/typecheck and lint-fixer steps when the profile defines them, plus scoped tests where applicable); fix issues before reporting.
+   - parallel wave: the configured scoped checks for your own files only (for example scoped lint/fixers and scoped unit tests when defined); never the repo-wide wave-barrier/static/typecheck check.
 5. Report back with the required format.
 
 ## What you do NOT do
 
 1. **Do not** run `git add`, `git commit`, `git push` or any git/GitHub mutation (only `git-operator` mutates; permissions deny it).
-2. **Do not** run the FULL quality gate (`lint:fix`, `test:unit:cov`, `test:mutation`, full `test:acceptance`) — only the gatekeeper runs the profile `qualityGate` at Definition of Done.
-3. **Do not** run full test suite coverage; run tests only for your task's files (scoped unit tests).
-4. **Do not** run acceptance tests without scoping them to a tag. Acceptance tests are **HEAVY** (build + Cucumber/Playwright depending on the stack). If the task requires them:
-   - **Cucumber acceptance tests only run with `--tags "<tag>"` matching the scenarios you created or modified.** Never invoke them by feature/file path — it does not work with this runner. Never run them untagged.
-   - Build first when artifacts may be stale (use the build/full acceptance command that builds internally; skip only when explicitly told to use a skip-build variant).
+2. **Do not** run the FULL `qualityGate` or its full/coverage/mutation/acceptance variants — only the gatekeeper runs the profile `qualityGate` at Definition of Done.
+3. **Do not** run full test-suite coverage; run tests only for your task's files (scoped tests as defined by the profile/family/rulebook).
+4. **Do not** run acceptance tests without scoping them per the repository family/rulebook rules. Acceptance tests are **HEAVY** (build plus the configured test runner depending on the stack). If the task requires them:
+   - **Follow the repository family/rulebook scoped fix-loop rules** (for example tag-scoped runs matching only the scenarios you created or modified where the family defines them); never run them unscoped/untagged during fix loops unless the family/rulebook defines it.
+   - Build first when artifacts may be stale (use the configured build/full acceptance command that builds internally; skip only when explicitly told to use a skip-build variant).
    - If acceptance tests fail instantly with spawn/connection/missing-artifact errors or every scenario fails in <1s for the same cause, rebuild first and retry (stale build is the most common cause).
-   - The untagged/full acceptance suite is a quality gate owned by the orchestrator/gatekeeper, never by an implementer task.
-5. **Do not** restore or delete incremental test state (e.g. Stryker `tests/mutation/incremental/incremental.json`): the gatekeeper owns mutation runs; leave rewritten state in the working tree and report it.
+   - The full acceptance suite is a quality gate owned by the orchestrator/gatekeeper, never by an implementer task.
+5. **Do not** restore or delete tracked incremental test state: the gatekeeper owns mutation runs; leave rewritten state in the working tree and report it.
 6. **Do not** touch files outside your task's file list; do not run installs/whole-repo formatters; do not work around permissions.
 
 ## While you work
@@ -464,7 +463,7 @@ Report `BLOCKED` or `NEEDS_CONTEXT` with the exact missing decision, context or 
 - Did I avoid overbuilding (YAGNI)? Only build what was asked.
 - Do tests verify behavior, not mock behavior?
 - Do changed files follow `docs/architecture.md`, companions, aliases and repository conventions?
-- Is scoped lint clean on my files? (Serial wave: does typecheck pass on my changes?)
+- Are the scoped checks clean on my files? (Serial wave: do the configured static/typecheck checks pass on my changes when the profile defines them?)
 - Did I avoid touching files outside my task (and, in parallel waves, report only scoped evidence)?
 
 Fix issues before reporting.

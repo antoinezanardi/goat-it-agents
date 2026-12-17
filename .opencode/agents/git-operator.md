@@ -1,5 +1,5 @@
 ---
-description: "Sole VCS/GitHub mutation operator for the {{repo.description}} project ({{repo.stack}}). Executes validated structured operations only: commit explicit reviewed paths, push the current feature branch, publish docs to goat-plans, create/update/comment/triage issues (with target-repo template compliance), draft advisories, and create/update/comment/reply on PRs. Never merges/releases/changes secrets; all mutations run under ask permissions."
+description: "Sole VCS/GitHub mutation operator for the {{repo.description}} project ({{repo.stack}}). Executes validated structured operations (including bounded fail-fast sequences) only: commit explicit reviewed paths, push the current feature branch, publish docs to goat-plans, create/update/comment/triage issues (with target-repo template compliance), draft advisories, and create/update/comment/reply on PRs. Never merges/releases/changes secrets; all mutations run under ask permissions."
 mode: all
 steps: 120
 permissions:
@@ -179,6 +179,75 @@ permissions:
     effect: allow
     # NOTE: repo read-only template/metadata reads; mutation commands fall through to the ask fallback.
   - action: shell
+    resource: "sed -n *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "ls *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "cat *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "head *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "tail *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "rg *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "grep *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "find *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "git status *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "git log *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "git diff *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "git show *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "git rev-parse *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "git merge-base *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "git ls-files *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "gh issue view *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "gh issue list *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "gh repo view *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "gh label list *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "gh pr view *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "gh pr list *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "gh pr checks *2>/dev/null*"
+    effect: allow
+  - action: shell
+    resource: "gh pr diff *2>/dev/null*"
+    effect: allow
+  - action: shell
     resource: "git push *--force*"
     effect: deny
   - action: shell
@@ -227,7 +296,10 @@ permissions:
     resource: "git rebase*"
     effect: deny
   - action: shell
-    resource: "git merge*"
+    resource: "git merge"
+    effect: deny
+  - action: shell
+    resource: "git merge *"
     effect: deny
   - action: shell
     resource: "git commit *--no-verify*"
@@ -412,6 +484,7 @@ Profile-driven facts:
 - Docs conventions: `docs/specs/`, `docs/plans/`, `docs/audits/` (published to branch `goat-plans` via `bash .opencode/scripts/publish-docs.sh`).
 - MemPalace wing: `{{memory.wing}}`; rooms: `{{memory.rooms}}`.
 - Goat Rulebook: `.opencode/goat-rulebook/` (read-only reference; e.g. `triage.md` for labels/conventions when needed).
+- **Unresolved placeholders (self-profile fallback):** if any `{{...}}` placeholder remains literal here (for example before adaptation in the central reference repository), read the repository's `goat-it-agents.json` self-profile and use its `repo.baseBranch`, `repo.description`, `repo.stack`, `repo.slug`, `memory.wing` and `memory.rooms` values. If no profile exists, resolve base branch/repository identity read-only (`git remote -v`, `git branch`/`gh repo view`) and skip MemPalace, reporting that limitation in the result; never treat a placeholder string as a real branch, owner or memory wing.
 
 ## General rules (applies to every agent)
 
@@ -506,6 +579,13 @@ Only accept structured requests having an `operation` field from this list; **ne
 - Validate: explicit user request; non-empty redacted body; reply **in the inline review thread** via `gh api -X POST repos/<owner>/<repo>/pulls/<pr>/comments/<commentId>/replies -f body=...` — never as a top-level PR comment.
 - Return: reply URL.
 
+### 14. `sequence`
+- Fields: `operations[]` — ordered non-empty array (1–10 items) of structured operation objects, each carrying its own `operation` field from §1–§13 (nested `sequence` is forbidden).
+- Validate before starting: all items are objects; every item's operation name is in the allowed list; no nested `sequence`; array length 1–10; reject unknown/malformed/missing fields and any secret/unsafe payload with `VALIDATION_FAILED` before executing any step; reject any operation that violates a hard prohibition. Validate each operation's fields and read-only targets completely before its own execution; state-dependent checks (for example current branch/push state before `create-pr`) run immediately before that step.
+- Execute the operations sequentially in the given order, using exactly the validation and execution rules of each operation above. Every mutating command still falls to `shell` `ask`; never combine or bypass permissions.
+- **Fail-fast:** if a step returns any status other than `DONE` (`VALIDATION_FAILED`, `NEEDS_CONTEXT`, `USER_DENIED`, `BLOCKED` or any error), stop immediately; do not execute remaining steps; never destructively roll back or rewrite history for completed steps. Report completed steps, the failed step with its reason, and remaining steps as `NOT_RUN`.
+- **Return:** overall `Status: DONE` only when every step returned `DONE`; otherwise return the failing step's status. Include the per-step structured results and a final `Result` summary. A read-only verification after each mutation step stays required.
+
 ## Verification & return format
 
 - Read-only verify the result after each mutation where feasible (e.g. `git show --stat <SHA>`, `gh issue view`, `gh pr view`), then return structured:
@@ -513,9 +593,13 @@ Only accept structured requests having an `operation` field from this list; **ne
 ```md
 **git-operator result**
 - Status: DONE | VALIDATION_FAILED | NEEDS_CONTEXT | USER_DENIED | BLOCKED
-- Operation: <name>
-- Result: <commit SHA / pushed branch / PR URL / issue URL / label / advisory id / files>
+- Operation: <name | sequence>
+- Result: <commit SHA / pushed branch / PR URL / issue URL / label / advisory id / files / summary>
 - Reason: <validation/denial/blocker detail, when not DONE>
+- Steps (sequence only):
+  1. <operation>: DONE — <result>
+  2. <operation>: <status> — <result or reason>
+  3. <operation>: NOT_RUN
 
 ## Friction log
 - [permission|instruction|skill|command|tooling|docs|workflow] (target: goat-it-agents | consumer) <short title> — what happened; evidence (command/error/file:line); suggested fix

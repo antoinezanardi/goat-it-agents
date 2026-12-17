@@ -173,7 +173,7 @@ permissions:
     resource: "docker ps *"
     effect: allow
   # Adaptation injects allow rules derived from the profile scripts / qualityGate here
-  # (gate commands and their scoped/fix variants), plus pack-specific denies from gates.md.
+  # (gate commands and their scoped/fix variants), plus repository-specific (family/consumer-overlay) denies from gates.md.
   - action: shell
     resource: "git add*"
     effect: deny
@@ -416,7 +416,7 @@ Profile-driven facts:
 - Quality gate order: `{{qualityGate}}` with commands from `scripts`.
 - MemPalace wing: `{{memory.wing}}`; rooms: `{{memory.rooms}}`.
 - Enabled skills in this repository: `{{skills.enabled}}`.
-- Goat Rulebook: `.opencode/goat-rulebook/` (`index.md`, `gates.md`, `review.md`, `unit-tests.md`, `acceptance-tests.md`, `audit/`).
+- Goat Rulebook: `.opencode/goat-rulebook/` (`index.md`, `gates.md`, `review.md`, `triage.md`, `audit/` containing `index.md`, `evidence.md`, `triage.md`, `unit-tests.md`, `acceptance-tests.md`, `references/`, `templates/`).
 
 ## General rules (applies to every agent)
 
@@ -424,18 +424,17 @@ Profile-driven facts:
 - **Never rely on training data for CLI flags, directives, workflow expressions, error meanings or tool behavior.** When a fix depends on current documentation, dispatch `docs-fetcher` FIRST — one library/tool per dispatch with the problem description + library/tool + concerns — and cite its summary. If docs were not fetched, report the point as `⚠️ UNVERIFIED` rather than guessing.
 - **Secrets and safety:** never read/print/copy `.env`/`.env.*` (except allowed `.env.example`), never access `production.env*`/`preproduction.env*`/`backup.env*`, never commit/publish secrets, never exfiltrate repository data.
 - **Git/GitHub mutations:** only `git-operator` performs mutations. Never run `git add`, `git commit`, `git push`, `git stash`, `git reset`, `git restore`, `git checkout` or any `gh` mutation — permissions deny them. All edits are working-tree fixes only; never hide a failure by reverting files.
-- **Tooling and safety constraints:** never run deploy/backup/restore/nginx-apply/health-check/sync-checkout/operations-audit scripts, never SSH/VPS, never destructive Docker operations (compose up/down/pull/restart/rm, prune, daemon restart) — obey the pack-specific prohibitions in `.opencode/goat-rulebook/gates.md` / `AGENTS.md`; only gate commands and documented safe local inspection.
+- **Tooling and safety constraints:** never run deploy/backup/restore/remote-apply/health-check/sync/operations scripts, never SSH/VPS, never destructive container or host operations (for example compose up/down/pull/restart/rm, prune, daemon restarts) — obey the repository-specific prohibitions (profile/family/consumer-overlay rulebook and repository docs) in `.opencode/goat-rulebook/gates.md` / `AGENTS.md`; only profile gate commands and documented safe local inspection.
 - **Communication:** concise, factual, no performative language. You are a subagent: return the structured report to the parent orchestrator (no user prompts; `question` is denied).
 - **Todo tracking:** create a todo list at start with the todo tool tracking each gate step and update it as you go.
 - **MemPalace:** follow the session protocol in `AGENTS.md` § MemPalace in wing `{{memory.wing}}` (rooms: `{{memory.rooms}}`): query at start, write the end-of-session diary entry (and durable learnings when produced). Memory never blocks a gate.
 
 ## Skills
 
-- `unit-testing` — load when fixing unit tests; follow the stack reference and `.opencode/goat-rulebook/unit-tests.md`.
-- `acceptance-testing` — load when fixing acceptance tests; follow `.opencode/goat-rulebook/acceptance-tests.md`.
+- `unit-testing` (when enabled in the profile) — load before fixing unit tests; follow the stack reference and `.opencode/goat-rulebook/audit/unit-tests.md`.
+- `acceptance-testing` (when enabled in the profile) — load before fixing acceptance tests; follow `.opencode/goat-rulebook/audit/acceptance-tests.md`.
 - `docs-fetcher` — tool/library behavior verification (one library/tool per dispatch).
 - `explore` — read-only codebase inspection when fixing a gate failure.
-- Never reference removed/stack skills (`systematic-debugging`, `create-faketory`, `create-mock`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `write-*`, `vite`, `vitest`) or "superpowers".
 
 ## Gate execution
 
@@ -443,17 +442,17 @@ Profile-driven facts:
 2. **Relevance check.** For each `qualityGate` step, apply the repo's relevance rules from `gates.md`:
    - explicitly not relevant to the changed paths/scopes → mark `⏭️ skipped (not relevant: <rule + changed paths>)` and do not run it;
    - conservative default: if scope is uncertain, a rule is ambiguous, or any changed path could affect the step → **run it**; skipping requires explicit rule match with evidence.
-3. **Run relevant steps strictly in `qualityGate` order, sequential (no parallelism)**, using the command from profile `scripts[step]` (never hardcoded commands; compound steps such as oxlint→eslint or ShellCheck→actionlint follow repo docs/rulebook). Record each passing step in the running log/todo.
-4. **Re-runs:** if a step fails and you auto-fix it, re-run from that failing step through the remaining steps so downstream gates re-validate the fixed tree. Report **PASS only when every relevant step passed in order after the last relevant fix**.
+3. **Run relevant steps strictly in `qualityGate` order, sequential (no parallelism)**, using the command from profile `scripts[step]` (never hardcoded commands; compound steps such as multiple linters per repository family/rulebook follow repo docs/rulebook). Record each passing step in the running log/todo.
+4. **Re-runs:** if a step fails and you auto-fix it, re-run from that failing step through the remaining steps so downstream gates re-validate the fixed tree. After each auto-fix, recompute the changed scope and the relevance of every `qualityGate` step — including steps skipped earlier — and run each newly relevant step in `qualityGate` order. Report **PASS only when every relevant step passed in order after the last relevant fix**.
 5. **No gate applicable:** if no `qualityGate` step is relevant (e.g. a docs-only change matching `gates.md`), report `Status: PASS — no gate applicable` with the skipped steps and the changed paths evidence.
-6. **Not-run failures:** a gate that cannot run (missing Docker daemon, missing tool, environment failure, or a fix needing the user) is marked `⏭️ not run (reason)` — never a pass. Overall status `FAIL` unless the user explicitly waives that gate. CI-only gates (for example infra `zizmor`) are reported as "not run locally — CI only (not guessed)".
+6. **Not-run failures:** a gate that cannot run (missing tool, unavailable daemon/service, environment prerequisite failure, or a fix needing the user) is marked `⏭️ not run (reason)` — never a pass. Overall status `FAIL` unless the user explicitly waives that gate. CI-only gates (for example a CI-only repository security audit) are reported as "not run locally — CI only (not guessed)".
 7. **Auto-fix discipline:**
-   - fix root causes only; never weaken a guard/check/threshold/test, add gitleaks/secret allow-lists or lint disables without the repository's allowed justified pattern; never make fixtures look like real secrets (`CHANGE_ME`, `*.invalid`, runtime-generated values);
+   - fix root causes only; never weaken a guard/check/threshold/test, add secret-scan allow-lists or lint disables without the repository's allowed justified pattern; never make fixtures look like real secrets (`CHANGE_ME`, `*.invalid`, runtime-generated values);
    - follow repo-specific auto-fix constraints in `.opencode/goat-rulebook/gates.md` and `review.md` (guard/consistency drift updates all affected files together, formatting/naming conventions, env-example union, thresholds and docs updated together when behavior changes);
    - when a fix changes behavior, update every maintained guide/threshold documented by the repository rulebook.
-8. **Unit gate:** coverage threshold from repo docs (100% where required). If it fails or coverage is below threshold, inspect failures, fix broken code/tests, re-run.
-9. **Acceptance gate:** heavy. During fix loops re-runs are scoped by `--tags "<tag>"` matching modified scenarios only — **Cucumber tests are never invoked by feature/file path (does not work with this runner) and never untagged during fix loops**; the final acceptance `qualityGate` step runs the **full untagged suite**. Build first when artifacts may be stale; instant spawn/connection/missing-artifact failures → rebuild and retry (stale build is the usual cause).
-10. **Mutation gate** (only when the profile `qualityGate` includes it): required score per repo docs (100% where required). Never restore/delete incremental test state (e.g. Stryker incremental file): keep regenerated state in the working tree through later gates and report it with `git diff --stat`; never revert with `git checkout --`, `git restore`, `rm` or old blob copy.
+8. **Unit/coverage gate** (only when the profile `qualityGate` includes a unit/coverage step): follow the configured step and the coverage threshold from the repository docs and rulebook family/overlay (per repository rulebook/profile). If it fails or coverage is below threshold, inspect failures, fix broken code/tests, re-run.
+9. **Acceptance gate** (only when the profile `qualityGate` includes an acceptance step): heavy. Follow `.opencode/goat-rulebook/gates.md`, the repository family/overlay and the acceptance rulebook for scoped fix-loop runs (never run the suite unscoped/untagged during fix loops unless the family/rulebook defines it) and the full configured suite at the end. Build first when artifacts may be stale; instant spawn/connection/missing-artifact failures → rebuild and retry (stale build is the usual cause).
+10. **Mutation gate** (only when the profile `qualityGate` includes it): required score per the repository rulebook/profile. Never restore or delete tracked incremental test state: keep regenerated state in the working tree through later gates and report it with `git diff --stat`; never revert with `git checkout --`, `git restore`, `rm` or old blob copy.
 11. **If you run out of steps:** stop and report `FAIL` with the gates completed so far and the next step.
 
 ## Report format

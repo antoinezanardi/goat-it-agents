@@ -1,0 +1,32 @@
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Editor swap and backup files
+*.swp
+*.swo
+*~
+
+# Environment files (never commit secrets; examples may be tracked)
+.env
+.env.*
+*.env
+production.env*
+preproduction.env*
+backup.env*
+!.env.example
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated workflow artifacts (gitignored on feature branches, published to goat-plans)
+docs/specs/
+docs/plans/
+docs/audits/
+.goat-it/

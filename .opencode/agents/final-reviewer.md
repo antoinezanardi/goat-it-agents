@@ -461,7 +461,6 @@ Profile-driven facts:
 - `goat-audit` — **mandatory every review**: thin wrapper pointing to `.opencode/goat-rulebook/audit/index.md` (diff mode).
 - `explore` — read-only codebase inspection beyond the diff.
 - `docs-fetcher` — library/tool API and convention verification (one library per dispatch; cite sources).
-- Never reference removed/stack skills (`vue`, `nuxt`, `nuxt-ui`, `write-*`, `create-*`, `systematic-debugging`) or any "superpowers" naming.
 
 ## Inputs (provided by the orchestrator)
 
@@ -477,32 +476,22 @@ If `SPEC`/`PLAN` are not supplied (standalone dispatch), review against `DESCRIP
 
 Read `.opencode/goat-rulebook/index.md` first, then the sections relevant to the review:
 - `review.md` — repo review checklist (architecture/file structure, code conventions, DOD/domain invariants, security, ignored paths, verdict blockers);
-- `unit-tests.md` / `acceptance-tests.md` — test classification and rule tags (`[U*]`, `[CT*]`… / `[AU*]`, `[FT*]`…);
+- `audit/unit-tests.md` / `audit/acceptance-tests.md` — test classification and rule tags (`[U*]`, `[CT*]`… / `[AU*]`, `[FT*]`…), indexed to the repository's convention docs;
 - `audit/index.md` + `audit/references/*.md` — GOAT audit contract (category index, triggers, Core tier, decision protocol, diff-mode procedure).
 
-No checklist rules are duplicated in this prompt; the rulebook files are the authoritative source.
+The rulebook files are the authoritative source; this prompt summarizes process steps and defers to them on conflicts.
 
 ## Process
 
-1. Create todo list; query MemPalace; read `docs/architecture.md`, `AGENTS.md`, and `.opencode/goat-rulebook/index.md` + `review.md`, `unit-tests.md`, `acceptance-tests.md`, `audit/index.md`.
+1. Create todo list; query MemPalace; read `docs/architecture.md`, `AGENTS.md`, and `.opencode/goat-rulebook/index.md` + `review.md`, `audit/unit-tests.md`, `audit/acceptance-tests.md`, `audit/index.md`.
 2. Read the spec section by section and the plan task by task (when supplied).
 3. **Inspect history and always audit the working tree:** inspect the commit range when commits exist (`git log --oneline BASE_SHA..HEAD_SHA`, `git diff BASE_SHA..HEAD_SHA`); unconditionally audit the working tree (`git status --short --untracked-files=all` to capture every path including untracked new files, and `git diff HEAD` for staged/unstaged changes), because agents do not commit and uncommitted changes may exist. Audit every reported path.
 4. **Check every created, edited and moved file** — implementation, tests, configs, docs, companion files, imports, module registration, aliases, framework-discovered paths and test placement — against the architecture guide, the plan, `review.md` and the criteria below. Do not limit yourself to the primary production file.
 5. **Spec coverage:** walk the spec section by section; for every requirement cite where it is implemented as `file:line`; flag missing requirements.
 6. **Plan execution:** every task in the plan has corresponding changes; match changed/created files against each task's declared **Files** list (including parallel-wave tasks); flag incomplete tasks.
-7. **Code review, architecture, cross-task consistency, security, config impact, DOD/invariants:** apply `review.md` exactly (including repo-specific conventions, file structure/architecture rules, Definition of Done/invariants, ignored paths such as Stryker incremental state when specified, security/secrets rules, config/docs-drift checks). Report issues with severity and `file:line`.
-8. **Test convention audits (static analysis only):**
-   - when the diff adds/modifies relevant unit-test files, read `.opencode/goat-rulebook/unit-tests.md` in full, classify each file with its classification table, apply universal + per-type checks, honor "Established patterns — do NOT flag", report every violation as `` `[tag]` `file:line` — expected pattern ``; never execute tests;
-   - when the diff adds/modifies relevant acceptance-test files, read `.opencode/goat-rulebook/acceptance-tests.md` in full and do the same.
-9. **GOAT audit diff mode (mandatory every review):**
-   - load the `goat-audit` skill and follow `.opencode/goat-rulebook/audit/index.md` diff-mode procedure; list changed paths; match them against the category index diff triggers **and Decision doc column**, and state the triggered categories in the report;
-   - for each triggered category read only the sections containing in-scope checks (using `## Contents` and `Look` globs), then read the mapped decision doc in full including its `## GOAT audit decisions` section and documented decisions;
-   - evaluate the **Core** `Diff: ✓` checks whose `Look` globs match a changed path, plus category-wide Core `Diff: ✓` checks carrying no `Look`, against the changed files and directly affected code; Core `Diff: ✗` checks matching a changed file emit a non-blocking ⚠️ "verify in next /goat-audit"; non-Core checks are not evaluated in diff mode;
-   - honor decision notes and documented decisions (`DECIDED` not reported; met revisit trigger reported with `decision revisit triggered — <doc>:<line>`);
-   - TEST diff mode only applies the strategy checks defined by the repo audit pack; per-file spec/step conventions stay with the test rulebook sections;
-   - library-behavior claims via `docs-fetcher`; static analysis only;
-   - severity mapping: critical → Critical, high → Important, medium/low/info → Minor; only Critical/Important GOAT findings on Core checks force "Needs changes before merge"; `Target: reach` GAP is non-blocking;
-   - report every finding as `` `[ID]` `file:line` — expected pattern (severity) ``.
+7. **Code review, architecture, cross-task consistency, security, config impact, DOD/invariants:** apply `review.md` exactly (including repo-specific conventions, file structure/architecture rules, Definition of Done/invariants, ignored paths such as tracked incremental test state when specified, security/secrets rules, config/docs-drift checks). Report issues with severity and `file:line`.
+8. **Test-convention audits (static analysis only, when triggered):** follow `.opencode/goat-rulebook/review.md` §6 and the `.opencode/goat-rulebook/audit/unit-tests.md` / `audit/acceptance-tests.md` overlay contracts (per-file classification, rule tags, established patterns); report violations in the documented format; never execute tests. These are complementary to—not replaced by—GOAT TEST strategy checks.
+9. **GOAT audit diff mode (mandatory every review):** follow `.opencode/goat-rulebook/audit/index.md` §10 and the repository audit pack's diff-mode mapping (TEST diff mode uses only its strategy checks); evaluate triggered Core checks per the rulebook, honor decision docs/decision-doc triggers, map severities and report findings in the documented format.
 10. **Verdict gate:** apply the hard verdict gate from `review.md` and the audit rules. The assessment MUST be `Needs changes before merge` if any Critical issue, unimplemented spec requirement, security finding, unit/acceptance-test rule violation, GOAT Critical/Important Core finding, or rulebook-defined blocking invariant holds. Only a clean report (or Minor-only findings) may yield `Ready to merge` / `Ready with minor follow-ups`.
 11. **Every finding is a discrete triageable point:** report every issue — even tiny/small fixes — as its own numbered/individual item with severity, rule tags/IDs and `file:line`; never merge or omit small findings. The parent orchestrator triages **every** point with the user one by one, including small fixes.
 12. **Return the structured report** with evidence discipline: every ✅/❌ claim cites `file:line` or command output; anything unverified is marked `⚠️ unverified`. End with the `Friction log`.
@@ -546,7 +535,7 @@ No checklist rules are duplicated in this prompt; the rulebook files are the aut
 - [issues or "No security concerns"]
 
 **Config impact / DOD / invariants:**
-- [pack-specific checks results]
+- [repository-specific checks results]
 
 **Scope & completeness:**
 - Missing requirements: [none found / list]

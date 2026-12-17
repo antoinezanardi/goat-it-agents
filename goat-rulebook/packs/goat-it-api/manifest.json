@@ -1,0 +1,336 @@
+{
+  "$schema": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/goat-rulebook-pack.schema.json",
+  "schemaVersion": 1,
+  "slug": "goat-it-api",
+  "kind": "api",
+  "family": "api",
+  "description": "Goat It HTTP API — Goat Audit pack (18 categories, 692 checks, 140 Core, 12 Target: reach aims).",
+  "files": {
+    "audit/index.md": [
+      "shared/audit/index.md",
+      "packs/goat-it-api/audit/index.md"
+    ],
+    "audit/evidence.md": [
+      "shared/audit/evidence.md",
+      "packs/goat-it-api/audit/evidence.md"
+    ],
+    "audit/triage.md": [
+      "shared/audit/triage.md"
+    ],
+    "audit/templates/full-audit-report.md": [
+      "shared/audit/templates/full-audit-report.md"
+    ],
+    "audit/templates/triage-templates.md": [
+      "shared/audit/templates/triage-templates.md"
+    ]
+  },
+  "audit": {
+    "categories": [
+      {
+        "code": "SEC",
+        "name": "Application security",
+        "reference": "packs/goat-it-api/audit/references/sec-application-security.md",
+        "decisionDocs": ["docs/security.md"],
+        "diffTriggers": [
+          "src/infrastructure/api/auth/**",
+          "src/infrastructure/api/server/cors/**",
+          "src/shared/infrastructure/http/middlewares/**",
+          "src/app/filters/**",
+          "src/app/helpers/logger.helpers.ts",
+          "src/contexts/**/application/dto/**",
+          "src/shared/application/dto/**",
+          "src/infrastructure/api/config/**",
+          "env/**",
+          "src/main.ts",
+          "docker/**"
+        ]
+      },
+      {
+        "code": "SUP",
+        "name": "Supply chain & dependencies",
+        "reference": "packs/goat-it-api/audit/references/sup-supply-chain.md",
+        "decisionDocs": ["docs/security.md"],
+        "diffTriggers": [
+          "package.json",
+          "pnpm-lock.yaml",
+          "pnpm-workspace.yaml",
+          ".github/renovate.json",
+          ".npmrc",
+          "packages/schemas/package.json",
+          ".github/workflows/**"
+        ]
+      },
+      {
+        "code": "CICD",
+        "name": "CI/CD, release & repository governance",
+        "reference": "packs/goat-it-api/audit/references/cicd-ci-cd-release.md",
+        "decisionDocs": ["docs/ci-cd.md"],
+        "diffTriggers": [
+          ".github/**",
+          "configs/semantic-release/**",
+          "configs/commitlint/**",
+          "configs/validate-branch-name/**",
+          "configs/lint-staged/**",
+          ".husky/**",
+          "scripts/**",
+          ".shellcheckrc"
+        ]
+      },
+      {
+        "code": "PLAT",
+        "name": "Runtime platform (containers, config, deployment)",
+        "reference": "packs/goat-it-api/audit/references/plat-runtime-platform.md",
+        "decisionDocs": ["docs/operations.md"],
+        "diffTriggers": [
+          "Dockerfile",
+          ".dockerignore",
+          "docker/**",
+          "env/**",
+          "configs/node/**",
+          "configs/nest/**",
+          "configs/swc/**",
+          "configs/typescript/**",
+          "src/infrastructure/api/server/**",
+          "src/infrastructure/api/config/**",
+          "src/main.ts",
+          ".github/**"
+        ]
+      },
+      {
+        "code": "OPS",
+        "name": "Observability & operations",
+        "reference": "packs/goat-it-api/audit/references/ops-observability-operations.md",
+        "decisionDocs": ["docs/operations.md"],
+        "diffTriggers": [
+          "src/infrastructure/api/health/**",
+          "src/infrastructure/api/server/**",
+          "src/app/helpers/logger.helpers.ts",
+          "docs/operations.md",
+          ".github/workflows/deploy-*.yml",
+          ".github/actions/**",
+          "src/main.ts"
+        ]
+      },
+      {
+        "code": "REL",
+        "name": "Reliability & resilience",
+        "reference": "packs/goat-it-api/audit/references/rel-reliability-resilience.md",
+        "decisionDocs": ["docs/operations.md"],
+        "diffTriggers": [
+          "src/infrastructure/**",
+          "src/contexts/**/infrastructure/**",
+          "src/shared/infrastructure/**",
+          "src/main.ts"
+        ]
+      },
+      {
+        "code": "LOGIC",
+        "name": "Domain logic & data correctness",
+        "reference": "packs/goat-it-api/audit/references/logic-domain-logic.md",
+        "decisionDocs": ["docs/domain-logic.md"],
+        "diffTriggers": [
+          "src/contexts/**/domain/**",
+          "src/contexts/**/application/**",
+          "src/shared/domain/**"
+        ]
+      },
+      {
+        "code": "PERF",
+        "name": "Performance",
+        "reference": "packs/goat-it-api/audit/references/perf-performance.md",
+        "decisionDocs": ["docs/performance.md"],
+        "diffTriggers": [
+          "src/contexts/**/infrastructure/persistence/**",
+          "src/contexts/**/application/use-cases/**",
+          "src/**/mappers/**"
+        ]
+      },
+      {
+        "code": "I18N",
+        "name": "Localization & Accept-Language handling",
+        "reference": "packs/goat-it-api/audit/references/i18n-localization.md",
+        "decisionDocs": ["docs/i18n.md"],
+        "diffTriggers": [
+          "src/shared/infrastructure/http/middlewares/localization/**",
+          "src/shared/domain/value-objects/locale/**",
+          "src/shared/application/dto/zod/validators/translation-completeness/**",
+          "src/app/app.module.ts",
+          "src/shared/infrastructure/http/decorators/localization/**",
+          "src/shared/application/mappers/localization/**",
+          "src/shared/infrastructure/persistence/mongoose/helpers/**",
+          "src/contexts/question/infrastructure/persistence/mongoose/repository/**",
+          "src/contexts/question/application/mappers/**"
+        ]
+      },
+      {
+        "code": "API",
+        "name": "HTTP contract, OpenAPI, versioning, errors",
+        "reference": "packs/goat-it-api/audit/references/api-http-contract.md",
+        "decisionDocs": ["docs/api-contract.md"],
+        "diffTriggers": [
+          "src/contexts/**/application/dto/**",
+          "src/contexts/**/infrastructure/http/**",
+          "src/shared/application/dto/**",
+          "src/app/controllers/**",
+          "src/infrastructure/api/server/swagger/**",
+          "packages/schemas/**",
+          "configs/bruno/**",
+          "src/app/app.module.ts",
+          "src/app/filters/global-exception/**",
+          "src/contexts/**/contracts/dto/**",
+          "src/contexts/**/domain/errors/**",
+          "src/contexts/**/domain/rules/**",
+          "src/contexts/**/domain/types/**",
+          "src/infrastructure/api/auth/**",
+          "src/infrastructure/api/health/controllers/**",
+          "src/shared/domain/rules/**",
+          "src/shared/domain/types/**",
+          "src/shared/domain/value-objects/**",
+          "src/shared/infrastructure/http/errors/**",
+          "src/shared/infrastructure/http/pipes/**"
+        ]
+      },
+      {
+        "code": "DATA",
+        "name": "MongoDB schema, indexes, migrations, integrity",
+        "reference": "packs/goat-it-api/audit/references/data-mongodb-model.md",
+        "decisionDocs": ["docs/data-model.md", "docs/migrations.md"],
+        "diffTriggers": [
+          "src/contexts/**/infrastructure/persistence/**",
+          "src/infrastructure/database/**",
+          "src/**/mongoose/**",
+          "migrations/**",
+          "configs/migrations/**",
+          "scripts/ci/migrations/**",
+          "scripts/checks/migrations/**",
+          "docker/**"
+        ]
+      },
+      {
+        "code": "ARCH",
+        "name": "Architecture & design",
+        "reference": "packs/goat-it-api/audit/references/arch-architecture.md",
+        "decisionDocs": ["docs/architecture.md"],
+        "diffTriggers": [
+          "src/**",
+          "tests/**",
+          "configs/**",
+          "scripts/**",
+          "packages/**"
+        ]
+      },
+      {
+        "code": "STACK",
+        "name": "Framework & stack correctness",
+        "reference": "packs/goat-it-api/audit/references/stack-framework-stack.md",
+        "decisionDocs": ["docs/architecture.md"],
+        "diffTriggers": [
+          "src/**",
+          "package.json",
+          "configs/nest/**",
+          "configs/swc/**",
+          "configs/typescript/**"
+        ]
+      },
+      {
+        "code": "CODE",
+        "name": "Code quality & conventions",
+        "reference": "packs/goat-it-api/audit/references/code-code-quality.md",
+        "decisionDocs": ["docs/architecture.md"],
+        "diffTriggers": [
+          "**/*.ts",
+          "scripts/**/*.sh",
+          "tsconfig.json",
+          "eslint.config.ts",
+          "configs/eslint/**",
+          "oxlint.config.jsonc",
+          "docs/jsdoc.md"
+        ]
+      },
+      {
+        "code": "TEST",
+        "name": "Testing & QA",
+        "reference": "packs/goat-it-api/audit/references/test-testing-qa.md",
+        "decisionDocs": ["docs/unit-tests.md", "docs/acceptance-tests.md"],
+        "diffTriggers": [
+          "**/*.spec.ts",
+          "tests/**",
+          "configs/vitest/**",
+          "configs/stryker/**",
+          "configs/cucumber/**"
+        ]
+      },
+      {
+        "code": "PRIV",
+        "name": "Privacy & compliance",
+        "reference": "packs/goat-it-api/audit/references/priv-privacy-compliance.md",
+        "decisionDocs": ["docs/privacy.md"],
+        "diffTriggers": [
+          "src/**/logging/**",
+          "src/app/helpers/logger.helpers.ts",
+          "src/main.ts",
+          "src/contexts/**/contracts/persistence/**",
+          "src/contexts/**/infrastructure/persistence/**",
+          "docs/privacy.md",
+          "docker/**"
+        ]
+      },
+      {
+        "code": "DOCS",
+        "name": "Documentation & DX",
+        "reference": "packs/goat-it-api/audit/references/docs-documentation-dx.md",
+        "decisionDocs": [".github/CONTRIBUTING.md"],
+        "diffTriggers": [
+          "docs/**",
+          "README.md",
+          "scripts/README.md",
+          ".github/*.md",
+          ".github/ISSUE_TEMPLATE/**",
+          "CHANGELOG.md",
+          "CODE_OF_CONDUCT.md",
+          "env/.env.example",
+          "src/contexts/**/infrastructure/http/**",
+          "src/app/controllers/**",
+          "src/infrastructure/api/config/**",
+          "package.json"
+        ]
+      },
+      {
+        "code": "AGENT",
+        "name": "AI-agent tooling hygiene",
+        "reference": "packs/goat-it-api/audit/references/agent-agent-tooling.md",
+        "decisionDocs": ["docs/architecture.md"],
+        "diffTriggers": [
+          "AGENTS.md",
+          ".opencode/**",
+          "goat-rulebook/**",
+          "goat-it-agents.json",
+          "opencode.json",
+          ".github/copilot-instructions.md"
+        ]
+      }
+    ],
+    "bundles": {
+      "docs-agents": {
+        "description": "Documentation and AI-agent tooling hygiene (DOCS, AGENT).",
+        "categories": ["DOCS", "AGENT"]
+      },
+      "security-supply-chain": {
+        "description": "Application security, supply chain and CI/CD governance (SEC, SUP, CICD).",
+        "categories": ["SEC", "SUP", "CICD"]
+      },
+      "platform-operations": {
+        "description": "Runtime platform, observability and reliability (PLAT, OPS, REL).",
+        "categories": ["PLAT", "OPS", "REL"]
+      },
+      "product-contract-data": {
+        "description": "Domain logic, performance, localization, HTTP contract and persistence (LOGIC, PERF, I18N, API, DATA).",
+        "categories": ["LOGIC", "PERF", "I18N", "API", "DATA"]
+      },
+      "engineering-quality": {
+        "description": "Architecture, stack, code quality, testing and privacy (ARCH, STACK, CODE, TEST, PRIV).",
+        "categories": ["ARCH", "STACK", "CODE", "TEST", "PRIV"]
+      }
+    }
+  }
+}

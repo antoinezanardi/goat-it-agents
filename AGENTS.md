@@ -2,7 +2,7 @@
 
 This repository (`antoinezanardi/goat-it-agents`) is the canonical, public reference for Goat It agents, skills, commands, permission baselines and adaptation rules. Every agent in every consuming Goat It repository follows these rules; the rules may be duplicated into generated agents so they are always present in context.
 
-All definitions in this repository are **OpenCode V2 only**. Never use V1 fields (`permission`, `bash`, `task`, `tools`, `disable`, `maxSteps`, `temperature`, `top_p`, `prompt`, `subtask`). Use `permissions` arrays of `{ action, resource, effect }`, `shell`, `subagent`, and `subagent: true|false` for commands.
+All definitions in this repository use **OpenCode V2 only**: `permissions` arrays of `{ action, resource, effect }`, `shell`, `subagent`, and `subagent: true|false` for commands.
 
 ## 1. Authority and precedence
 
@@ -10,6 +10,7 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - Each consuming repository's `AGENTS.md` is the source of truth for project-specific facts: architecture, stack, scripts, quality gates, MemPalace wing/rooms and environment conventions.
 - On conflict: project-specific facts win; shared workflow, safety and permission rules win unless the consuming repository explicitly overrides them in its profile `deviations`.
 - Consuming repositories declare their machine-readable profile in `goat-it-agents.json` at their root (see `schemas/repo-profile.schema.json`). The profile is declarative and strictly validated; `.opencode/goat-it-agents.lock.json` is generated and records upstream version, profile hash, managed files and timestamps.
+- The central repository itself carries a `goat-it-agents.json` self-profile (`repo.kind: meta`, `repo.baseBranch: main`) so placeholder-driven tools can resolve central metadata before adaptation; consuming repositories declare their own profile with kind `api`, `web` or `infra`.
 
 ## 2. Safety and secrets baseline
 
@@ -23,7 +24,8 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - **`git-operator`** is the full VCS/GitHub mutation operator and the only agent allowed to:
   - stage/unstage/commit/push code;
   - publish `docs/specs/`, `docs/plans/` and `docs/audits/` to branch `goat-plans`;
-  - perform GitHub mutations: `gh issue create` for agent-problem reports, every issue triage write (issue create/edit/close, labels, draft advisories), PR create/edit/comment.
+  - perform GitHub mutations: `gh issue create` for agent-problem reports, every issue triage write (issue create/edit/close, labels, draft advisories), PR create/edit/comment;
+  - execute a `sequence` operation: an ordered fail-fast list (1–10) of validated structured operations in one dispatch, each mutation still permission-prompted, stopping on the first non-`DONE` step and returning per-step results. Use it for dependent multi-step handoffs such as `commit → push → create-pr`.
 - **Low-risk branch operations** are also allowed to `orchestrator`, `build` and `plan`: `git checkout -b *`, `git switch -c *`, `git branch -m *`.
 - All other agents are read-only on git/GitHub and delegate mutations to `git-operator`.
 - **Protected branches:** never push directly to `main`, `develop` or `release/*`; never push tags or unrelated branches. Allowed pushes are the current feature branch and `goat-plans` (docs paths only). `gh pr merge`, releases, repo delete/archive and secret mutations are hard-denied to every agent.
@@ -38,6 +40,11 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - Every claim must be backed by `file:line`, command output or a fetched source; otherwise mark it `⚠️ UNVERIFIED`.
 - Never rely on training data for library, framework, API or version-specific behavior. Dispatch `docs-fetcher` when needed (Context7/webfetch) and cite fetched sources; one library per dispatch. If a fact cannot be verified, mark it `⚠️ UNVERIFIED`.
 - Never guess requirements or upstream facts; ask the user with the `question` tool, one question at a time.
+- **`question` tool contract (every agent that calls `question`):**
+  - Ask one question at a time. Put the context needed to answer in the question and use short, plain-language, consequence-oriented option labels (2–3 options plus your recommendation when possible).
+  - **Every user-facing `question` call MUST include an option labelled `Elaborate`** (for example, description: "Explain this question in more detail before I decide").
+  - When the user selects `Elaborate`: never treat it as an answer or approval, never advance to another question and never change or drop the original options. Reformulate the **same** question in simpler terms with more context — why the decision matters, what each option means and its consequences, a concrete scenario or example, the supporting evidence (`file:line`, command output or fetched source) and the pros/cons — then re-ask the same question with the same options plus `Elaborate`. The user may select `Elaborate` repeatedly.
+  - Apply this contract in every ask-first flow: brainstorming, final-review triage, receiving-code-review triage, GOAT-audit triage, Friction-log issue validation and report-agent-issue.
 
 ## 5. Workflow and handoffs
 
@@ -45,7 +52,7 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - No implementation before an approved spec; no commits by agents except through `git-operator`.
 - **Todo tracking:** every agent whose work spans a series of tasks or multiple steps creates a todo list at the start with the todo tool (`experimental.todo`) and marks items complete as it goes.
 - Pass full task context inline to subagents. Resume the **same** subagent session on `BLOCKED` / `NEEDS_CONTEXT` / follow-ups.
-- **Parallel implementation waves:** `plan-writer` assigns tasks to explicit waves (DAG dependencies, disjoint write file sets, shared/cross-cutting files serialized, max **4** concurrent implementers per wave, conservative fallback when uncertain). `orchestrator` dispatches only same-wave tasks concurrently, gives each implementer its file ownership boundaries + scoped-check-only instructions, waits for every task, and runs a **wave-barrier typecheck** after each parallel wave (mapping errors back to owning implementer sessions). Parallel implementers never run repo-wide typecheck or full gates; gatekeeper owns the full `qualityGate` at Definition of Done.
+- **Parallel implementation waves:** `plan-writer` assigns tasks to explicit waves (DAG dependencies, disjoint write file sets, shared/cross-cutting files serialized, max **4** concurrent implementers per wave, conservative fallback when uncertain). `orchestrator` dispatches only same-wave tasks concurrently, gives each implementer its file ownership boundaries + scoped-check-only instructions, waits for every task, and runs a **wave-barrier verification** after each parallel wave (the profile's configured typecheck/static-check step when present, following repository docs; mapping errors back to owning implementer sessions). Parallel implementers never run the repo-wide barrier/static check or full gates; gatekeeper owns the full `qualityGate` at Definition of Done.
 - Shared status codes: `DONE`, `DONE_WITH_CONCERNS`, `BLOCKED`, `NEEDS_CONTEXT`, `NEEDS_PROBE`, `PASS`, `FAIL`.
 - Fixed doc conventions: architecture is always `docs/architecture.md`; specs are `docs/specs/`, plans are `docs/plans/`, audits are `docs/audits/`.
 
@@ -90,8 +97,8 @@ All definitions in this repository are **OpenCode V2 only**. Never use V1 fields
 - Consuming repositories add the V2 `references` entry pointing to `antoinezanardi/goat-it-agents`.
 - An adaptation prompt reads the refreshed reference plus the repo profile and generates/updates tailored `.opencode/agents`, `.opencode/skills` and `.opencode/commands`; results are committed and reviewed like code.
 - One canonical ID per skill/command concept; invariant workflow in `SKILL.md`, stack specifics in `references/`/assets copied only when relevant (Model 1). `goat-audit` uses shared core + repo packs with family inheritance and a central `registry.json`.
-- Canonical skills: `brainstorming`, `context7`, `receiving-code-review`, `writing-plans`, `writing-skills` (central only), `report-agent-issue`, `goat-audit`, `unit-testing`, `acceptance-testing`. Removed: `systematic-debugging`, `create-faketory`, `create-mock`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `vite`, `vitest`.
-- Canonical commands: `goat-audit`, `lint-unit-tests`, `lint-acceptance-tests`, `implement-oxlint-rules`, `implement-eslint-rules` (repos with ESLint rules), `translate-questions` (API only), `write-release-changelog` (web-game only), `report-agent-issue`. Removed: `brainstorming`, `complete-i18n`, `write-unit-test`, `write-acceptance-test`.
+- Canonical skills: `brainstorming`, `context7`, `receiving-code-review`, `writing-plans`, `writing-skills` (central only), `report-agent-issue`, `goat-audit`, `unit-testing`, `acceptance-testing`.
+- Canonical commands: `goat-audit`, `lint-unit-tests`, `lint-acceptance-tests`, `implement-oxlint-rules`, `implement-eslint-rules` (repos with ESLint rules), `translate-questions` (API only), `write-release-changelog` (web-game only), `report-agent-issue`.
 - Mandatory dependency validation: e.g. `brainstormer` requires `brainstorming`, `docs-fetcher` requires `context7`, `plan-writer` requires `writing-plans`, `goat-auditor` requires `goat-audit`, `receiving-code-review` requires `receiving-code-review`.
 - Model policy: canonical agents omit `model` and inherit session/parent model; profile `models` overrides (`default`, per-agent) are the only place model IDs are written into generated agents.
 

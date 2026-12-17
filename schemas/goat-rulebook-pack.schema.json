@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/goat-rulebook-pack.schema.json",
+  "title": "Goat Rulebook audit pack manifest",
+  "description": "Strict manifest placed at goat-rulebook/packs/<slug>/manifest.json in the central repository. A pack is the repository's Goat Audit pack: it declares the repository identity, ordered audit-file layers (shared, family, pack) and audit metadata used to compose the audit category index and validate checklists. Non-audit rulebook files are composed from shared/ + families/<family>/ + the consuming repository's overlay, never from packs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "slug", "kind", "family", "description", "files", "audit"],
+  "properties": {
+    "$schema": {
+      "title": "JSON Schema reference",
+      "description": "URI of the strict pack manifest schema.",
+      "type": "string",
+      "format": "uri"
+    },
+    "schemaVersion": {
+      "title": "Pack manifest schema version",
+      "description": "Version of the pack manifest contract. Must be 1 while this schema is current; bump together with the schema.",
+      "const": 1
+    },
+    "slug": {
+      "title": "Repository slug",
+      "description": "Goat It repository slug matching the registry key and the consuming repository profile repo.slug.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "kind": {
+      "title": "Repository kind",
+      "description": "Repository kind matching the registry entry and the consuming repository profile repo.kind.",
+      "type": "string",
+      "enum": ["api", "web", "infra"]
+    },
+    "family": {
+      "title": "Family identifier",
+      "description": "Family identifier matching the registry entry for this repository.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "description": {
+      "title": "Pack description",
+      "description": "Human description of this repository's Goat Audit pack.",
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "title": "Audit file composition",
+      "description": "Map of fixed resolved audit output paths to their ordered source layers. Paths are relative to goat-rulebook/ in the central repository and must be composed in layer order: shared first, then optional family layer, then pack layer. Every required audit output file must be present. Additional templates may be declared under audit/templates/. Non-audit files (index.md, review.md, gates.md, triage.md, audit/unit-tests.md, audit/acceptance-tests.md) are intentionally not configurable here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit/index.md",
+        "audit/evidence.md",
+        "audit/triage.md",
+        "audit/templates/full-audit-report.md",
+        "audit/templates/triage-templates.md"
+      ],
+      "properties": {
+        "audit/index.md": { "$ref": "#/$defs/layerList" },
+        "audit/evidence.md": { "$ref": "#/$defs/layerList" },
+        "audit/triage.md": { "$ref": "#/$defs/layerList" },
+        "audit/templates/full-audit-report.md": { "$ref": "#/$defs/layerList" },
+        "audit/templates/triage-templates.md": { "$ref": "#/$defs/layerList" }
+      },
+      "patternProperties": {
+        "^audit/templates/[a-z0-9]+(-[a-z0-9]+)*\\.md$": { "$ref": "#/$defs/layerList" }
+      }
+    },
+    "audit": {
+      "title": "Audit pack metadata",
+      "description": "Repository-specific audit categories and optional category bundles. The resolved audit/index.md category index table is generated from this metadata plus the counts parsed from each composed category reference file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["categories"],
+      "properties": {
+        "categories": {
+          "title": "Audit categories",
+          "description": "Ordered list of audit categories for this repository pack. Each category has a unique code, a display name, one reference checklist source and at least one mapped decision document.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/category"
+          }
+        },
+        "bundles": {
+          "title": "Category bundles",
+          "description": "Optional named subsets of category codes offered as partial-audit scopes. Bundle keys are lower kebab-case.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["description", "categories"],
+            "properties": {
+              "description": {
+                "title": "Bundle description",
+                "description": "Human description of the audit scope covered by this bundle.",
+                "type": "string",
+                "minLength": 1
+              },
+              "categories": {
+                "title": "Bundle category codes",
+                "description": "Category codes included in this bundle. Every code must exist in audit.categories.",
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9]{1,7}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "layerList": {
+      "title": "Ordered source layers",
+      "description": "Non-empty ordered list of markdown source files relative to goat-rulebook/ in the central repository. Semantic validation enforces shared/family/pack ordering and that every source exists.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(shared|families/[a-z][a-z0-9-]*|packs/[a-z0-9]+(-[a-z0-9]+)*)/[A-Za-z0-9._/-]+\\.md$"
+      }
+    },
+    "category": {
+      "title": "Audit category",
+      "description": "One audit category of this repository pack.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name", "reference", "decisionDocs", "diffTriggers"],
+      "properties": {
+        "code": {
+          "title": "Category code",
+          "description": "Uppercase category code used as the check ID prefix (for example SEC, API, DATA).",
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,7}$"
+        },
+        "name": {
+          "title": "Category name",
+          "description": "Human-readable category name shown in the category index.",
+          "type": "string",
+          "minLength": 1
+        },
+        "reference": {
+          "title": "Reference checklist source",
+          "description": "Source markdown file of this category's checklist, relative to goat-rulebook/. The file is copied into the resolved audit/references/ directory.",
+          "type": "string",
+          "pattern": "^(shared|families/[a-z][a-z0-9-]*|packs/[a-z0-9]+(-[a-z0-9]+)*)/audit/references/[a-z0-9]+(-[a-z0-9]+)*\\.md$"
+        },
+        "decisionDocs": {
+          "title": "Decision documents",
+          "description": "Repository paths of the mapped decision documents for this category. A changed decision document triggers this category in diff and plan modes, and the first entry is the primary document where decision notes are appended. Must contain at least one repository markdown path.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*\\.md$"
+          }
+        },
+        "diffTriggers": {
+          "title": "Diff triggers",
+          "description": "Repository glob patterns that activate this category in diff and plan modes when a changed path matches. May be empty for categories triggered only through decision documents or import changes.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

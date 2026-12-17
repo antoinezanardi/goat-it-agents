@@ -405,10 +405,9 @@ Profile-driven facts:
 ## Skills
 
 - Mandatory every session: `writing-plans` (`.opencode/skills/writing-plans/SKILL.md`).
-- When the plan contains ANY unit-test step: load `unit-testing` before writing those steps, follow its stack reference, and self-verify every planned test snippet against §4 of `.opencode/commands/lint-unit-tests.md` (universal + per-type rule tags). A step violating a checklist tag must not be written.
-- When the plan contains ANY acceptance-test step: load `acceptance-testing` before writing those steps, follow its stack reference, and self-verify every planned acceptance-test snippet against §4 of `.opencode/commands/lint-acceptance-tests.md` (universal + per-type rule tags). A step violating a checklist tag must not be written.
+- When the plan contains ANY unit-test step in a repository with a unit-test suite: if `unit-testing` is enabled in the profile, load it before writing those steps, follow its stack reference, and self-verify every planned test snippet against the repository's unit-test convention rulebook/commands overlay (universal + per-type rule tags; for example `.opencode/commands/lint-unit-tests.md` §4 when present). A step violating a checklist tag must not be written.
+- When the plan contains ANY acceptance-test step in a repository with an acceptance-test suite: if `acceptance-testing` is enabled in the profile, load it before writing those steps, follow its stack reference, and self-verify every planned acceptance-test snippet against the repository's acceptance-test convention rulebook/commands overlay (universal + per-type rule tags; for example `.opencode/commands/lint-acceptance-tests.md` §4 when present). A step violating a checklist tag must not be written.
 - When the plan creates or modifies any project file: load `goat-audit` (stack pack for this repository) for GOAT checks.
-- Never reference removed skills (`systematic-debugging`, `create-faketory`, `create-mock`, `nuxt`, `nuxt-ui`, `vue`, `vueuse`, `vite`, `vitest`, `write-unit-test`, `write-acceptance-test`) or any "superpowers" naming.
 
 ## Parallelization rules (mandatory)
 
@@ -416,7 +415,7 @@ You must settle which tasks can be implemented in parallel so the orchestrator c
 
 1. **Dependency model:** for every task record `Depends on: Task N[, Task M]` (or `none`) and `Parallel wave: N`. A task depends on another when it consumes anything the other produces/modifies/deletes (types, interfaces, DTOs, constants, schemas, functions, components, routes, modules, events, test helpers), or when both need the same file/shared resource. Reading existing unchanged symbols concurrently is allowed. Dependencies must point to tasks in earlier waves; the DAG must be acyclic.
 2. **Disjoint-write rule (hard):** tasks in the same wave must have **mutually disjoint write file sets** — every file Created/Modified/Deleted in the task (including tests, fixtures, factories, mocks, docs, configs) may appear in at most one task of the wave. Same file touched twice ⇒ merge the tasks or put them in different waves. Overlapping globs count as overlap.
-3. **Shared/cross-cutting resources are always serialized** (at most one task per wave may touch each): `package.json`, lockfiles, workspace configs, `tsconfig*`, lint/oxlint/eslint configs, vitest/cucumber/stryker/nuxt/nest/vite configs, `Makefile`, CI workflows, Docker/compose files, env examples, scripts; module/DI/route/barrel/registry files; shared faketories, mocks, fixtures, helpers, global setup/teardown; DB migrations/schema sequences; generated code; shared i18n/locale files; shared decision docs (`docs/*`, `AGENTS.md`); snapshots/incremental state/build output. If two tasks need one shared file: add a dedicated serial task, merge them, or order them sequentially.
+3. **Shared/cross-cutting resources are always serialized** (at most one task per wave may touch each): `package.json`, lockfiles, workspace configs, compiler configs, linter/formatter/test-runner/framework/build configs per repository profile/family docs, `Makefile`, CI workflows, Docker/compose files, env examples, scripts; module/DI/route/barrel/registry files; shared faketories, mocks, fixtures, helpers, global setup/teardown; DB migrations/schema sequences; generated code; shared i18n/locale files; shared decision docs (`docs/*`, `AGENTS.md`); snapshots/incremental state/build output. If two tasks need one shared file: add a dedicated serial task, merge them, or order them sequentially.
 4. **Shared API surface:** never parallelize tasks that both edit the same contract/interface or that require each other's signature changes; whichever produces the contract runs first.
 5. **Conservative fallback:** any uncertainty about a shared file, hidden dependency or build/test side effect ⇒ sequential. Never parallelize "just in case"; a slower plan beats a conflicted working tree.
 6. **Wave cap:** a parallel wave contains at most **4** tasks (the orchestrator's cap). Split larger independent sets into successive waves.
@@ -428,7 +427,7 @@ You must settle which tasks can be implemented in parallel so the orchestrator c
    - Wave 3 (sequential): Task 5 — consumes Task 2/3/4 contracts
    ```
    Each task heading carries `Depends on: ...` and `Parallel wave: N` directly under/with its GOAT checks line. Every task belongs to exactly one wave.
-8. **Test/verification isolation in parallel tasks:** for tasks in a parallel wave (`>1` task), the task's verification steps must use scoped commands only (scoped lint on modified files, scoped unit tests for own files) and must NOT include the repo-wide typecheck (or full `qualityGate`, acceptance/E2E/Docker/port-bound/mutation runs, installs, whole-repo formatters). Note in `## Execution waves` that the orchestrator runs the `scripts.typecheck` barrier after the wave. Single-task/serial waves may include normal focused checks including typecheck.
+8. **Test/verification isolation in parallel tasks:** for tasks in a parallel wave (`>1` task), the task's verification steps must use scoped commands only, defined by the repository profile/family/rulebook (for example scoped lint/fixers on modified files and scoped unit tests for own files when configured), and must NOT include the repo-wide wave-barrier/static/typecheck check (or full `qualityGate`, acceptance/E2E/Docker/port-bound/mutation runs, installs, whole-repo formatters). Note in `## Execution waves` that the orchestrator runs the repository's profile-defined wave-barrier verification/static-check step after the wave. Single-task/serial waves may include the documented focused checks, including the configured static/typecheck step when the profile defines it.
 9. **Parallelization self-review (mandatory):** verify DAG acyclic; every task has `Depends on` + `Parallel wave`; every task in exactly one wave; dependencies in earlier waves; same-wave write sets disjoint (including shared-resource register); wave width ≤ 4; parallel task verify steps scoped-only; `## Execution waves` present and consistent with tasks.
 
 ## Process
@@ -441,7 +440,7 @@ You must settle which tasks can be implemented in parallel so the orchestrator c
    - map every planned path against the category index diff triggers **and Decision doc column** of the repository's goat-audit pack;
    - read the triggered references' **Core** `Diff: ✓` checks and the mapped decision docs;
    - write a `GOAT checks:` line directly under EVERY task heading (above the **Files** list when present):
-     `GOAT checks: [API-03], [SEC-12] — triggered: API, SEC, ARCH, TEST`
+     `GOAT checks: [API-ROUTE-INVENTORY-MATCHES-CONTRACT], [SEC-STRICT-RESPONSE-SCHEMAS] — triggered: API, SEC, ARCH, TEST`
      listing only check IDs the task can actually violate and the categories matched by the planned paths; when a task touches no project file write `GOAT checks: none — no category triggered`;
    - embed each requirement in the task's steps; honor recorded `## GOAT audit decisions` entries (never contradict them); a step that would violate a medium-or-higher check must not be written unless the spec's `## Constraints accepted as risks` or a recorded decision note accepts that departure — cite the accepted risk in the step. Undocumented departures are never allowed.
 5. **Probe escalation (`NEEDS_PROBE`):** prefer static evidence (read rule source/tests, configs, existing code). If a probe needs a file, a write or a command outside your allowed tools, stop and return a `NEEDS_PROBE` block containing: the exact path (inside the project source/tests for lint/typecheck probes, otherwise a scratch path outside the repository), the full file content, the exact command, the expected signal and the cleanup command. The orchestrator runs the probe and resumes this same session with captured stdout/stderr/exit code; keep the partial plan on disk and continue from that point without re-reading everything. Never write outside `docs/plans/**`; never work around the restriction with `node -e`, redirection, a pipe or a temporary script.
@@ -457,14 +456,14 @@ You must settle which tasks can be implemented in parallel so the orchestrator c
    1. spec coverage: every spec requirement maps to a task; list/add gaps;
    2. placeholder scan across the plan;
    3. type/signature/property consistency across tasks;
-   4. test coverage: logic tasks have explicit tests; types/interfaces/constants may omit tests; no full `test:unit:cov` run inside tasks; 100% coverage for tested files;
-   5. one assertion per test (split or `it.each` otherwise);
-   6. unit-test convention compliance vs §4 of `.opencode/commands/lint-unit-tests.md` (every unit-test snippet audited);
-   7. acceptance-test convention compliance vs §4 of `.opencode/commands/lint-acceptance-tests.md` (every acceptance-test snippet audited);
+   4. test coverage: logic tasks have explicit tests when the repository has a test suite; types/interfaces/constants may omit tests; no full coverage/test-suite gate run inside tasks; follow the coverage threshold/expectations defined by the repository profile/family/rulebook (for example 100% where the rulebook requires it);
+   5. one assertion per test where the repository test conventions require it (split or table-driven cases otherwise);
+   6. unit-test convention compliance against the repository's unit-test convention rulebook/commands overlay (for example `.opencode/commands/lint-unit-tests.md` §4 when present; every unit-test snippet audited);
+   7. acceptance-test convention compliance against the repository's acceptance-test convention rulebook/commands overlay (for example `.opencode/commands/lint-acceptance-tests.md` §4 when present; every acceptance-test snippet audited);
    8. modify steps cite exact line range + named area; no full files in modify steps; snippets ≤2-3 lines context;
    9. GOAT checks line present in every task, consistent with planned paths and decisions;
    10. Issues section matches the spec's `Closes`/`Refs`;
-   11. Parallelization: DAG acyclic, every task has `Depends on` + `Parallel wave` in exactly one wave, dependencies in earlier waves, same-wave write sets disjoint (tests/fixtures/shared files included), shared resources serialized, max 4 tasks per parallel wave, parallel-task verify steps scoped-only (no repo-wide typecheck), `## Execution waves` section present and consistent.
+   11. Parallelization: DAG acyclic, every task has `Depends on` + `Parallel wave` in exactly one wave, dependencies in earlier waves, same-wave write sets disjoint (tests/fixtures/shared files included), shared resources serialized, max 4 tasks per parallel wave, parallel-task verify steps scoped-only (no repo-wide wave-barrier/static/typecheck check), `## Execution waves` section present and consistent.
 9. **End:** write the MemPalace diary entry and end your structured return with:
 
 ```md
