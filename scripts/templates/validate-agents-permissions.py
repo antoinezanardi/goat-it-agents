@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 AGENTS_DIR = ROOT / "templates" / "agents"
 OPENCODE_CONFIG = ROOT / "templates" / "opencode.json"
-FIXTURES = ROOT / "scripts" / "templates" / "permissions-fixtures.json"
+FIXTURES = ROOT / "scripts" / "templates" / "agents-permissions-fixture.json"
 NON_SHELL_AGENTS = {"docs-fetcher"}
 IMPLEMENTER_AGENT = "implementer"
 

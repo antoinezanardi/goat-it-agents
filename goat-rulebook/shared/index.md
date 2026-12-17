@@ -13,7 +13,7 @@ Agent prompts do not duplicate these checklists. When a rulebook file applies to
 - **Managed files:** `.opencode/goat-rulebook/**` is generated and read-only. Never edit it directly; edits are overwritten by the next adaptation.
 - **Provenance:** upstream commit, pack, profile hash, overlay operations and managed file hashes are recorded in `.opencode/goat-it-agents.lock.json`.
 - **Checklist amendment proposals** produced during audits are written to the audit run workspace (`checklist-amendments.md`) and never applied by the auditor. Repository-specific amendments land in the consumer overlay; shared amendments are reworked upstream.
-- **Friction log:** rulebook gaps or wrong rules are recorded in each agent's `## Friction log`. Aggregation and ask-first issue creation follow `AGENTS.md` §9.
+- **Friction log:** rulebook gaps or wrong rules are recorded in each agent's `## Friction log`. Aggregation and ask-first issue creation follow `AGENTS.md` §8.
 
 ## 2. Authority and precedence
 

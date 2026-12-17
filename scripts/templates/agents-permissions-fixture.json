@@ -2,7 +2,7 @@
   "allowedSubcommands": [
     "gh api repos/o/r/issues/1",
     "gh api repos/o/r/pulls/2 --jq .body",
-    "gh api repos/o/r/contents/scripts/templates/permissions-fixtures.json",
+    "gh api repos/o/r/contents/scripts/templates/agents-permissions-fixture.json",
     "git log --grep=--outputfoo",
     "git log --grep=--execfoo",
     "git log --grep=--upload-packfoo",
@@ -189,7 +189,7 @@
     "gh api repos/o/r/pulls/2 -iXPOST",
     "gh api repos/o/r/pulls/2 -if body=x",
     "gh api repos/o/r/contents/file\t-f content=x",
-    "gh api repos/o/r/contents/scripts/templates/permissions-fixtures.json\t-f content=x"
+    "gh api repos/o/r/contents/scripts/templates/agents-permissions-fixture.json\t-f content=x"
   ],
   "gitOperatorAsk": [
     "gh api -X POST repos/o/r/pulls/2/comments/1/replies -f body=x",

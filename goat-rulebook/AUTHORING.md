@@ -2,6 +2,30 @@
 
 This central-only document defines how Goat Audit packs (`goat-rulebook/packs/<slug>/`) and kind-universal audit references (`goat-rulebook/families/<kind>/audit/`) are written, reviewed and migrated. The goal is to deliver **professional products on every relevant aspect**: strict on quality, reasonable in method.
 
+## Table of Contents
+
+- [Audience](#audience)
+- [Related guides](#related-guides)
+- [1. Quality bar: strict and reasonable](#1-quality-bar-strict-and-reasonable)
+- [2. Terminology and check classes](#2-terminology-and-check-classes)
+- [3. Criterion rules](#3-criterion-rules)
+- [4. Titles, check lines and category files](#4-titles-check-lines-and-category-files)
+- [5. Manifest and metadata rules](#5-manifest-and-metadata-rules)
+- [6. Aims, coverage and applicability](#6-aims-coverage-and-applicability)
+- [7. Severity, Core, Reach and evidence feasibility](#7-severity-core-reach-and-evidence-feasibility)
+- [8. Pack authoring checklist (required before a pack is accepted)](#8-pack-authoring-checklist-required-before-a-pack-is-accepted)
+- [9. Migration policy (current decision)](#9-migration-policy-current-decision)
+
+## Audience
+
+Rulebook authors, maintainers and auditors.
+
+## Related guides
+
+- [`README.md`](README.md) — Goat Rulebook source catalog and composition.
+- [`docs/architecture.md`](../docs/architecture.md) — repository layout, template↔harness mapping, placeholders, rules and harness regeneration.
+- [`AGENTS.md`](../AGENTS.md) — project instructions, shared rules and quality gate.
+
 ## 1. Quality bar: strict and reasonable
 
 **Strict means:**

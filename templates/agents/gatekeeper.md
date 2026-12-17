@@ -1,5 +1,5 @@
 ---
-description: "Runs the full quality gate for the {{repo.description}} project ({{repo.stack}}) in profile order with auto-fix, skips gates proven not relevant via the Goat Rulebook, enforces invariants and reports PASS/FAIL. Dispatched by orchestrator after tasks or by receiving-code-review after fixes."
+description: "Runs the full quality gate in profile order with auto-fix for the {{repo.slug}} repository: {{repo.description}} ({{repo.stack}}), skips gates proven not relevant via the Goat Rulebook, enforces invariants and reports PASS/FAIL. Dispatched by orchestrator after tasks or by receiving-code-review after fixes."
 mode: subagent
 hidden: true
 steps: 200
@@ -148,7 +148,7 @@ permissions:
   # `echo`/`printf` are allowed for read-only chains, but permission globs match the raw command
   # string and cannot distinguish a quoted `>` from shell output redirection (`echo x > file`).
   # Ask the user to validate any echo/printf command containing `>` instead of silently allowing it
-  # (known shell-redirection limitation, see AGENTS.md §8).
+  # (known shell-redirection limitation).
   - action: shell
     resource: "echo*>*"
     effect: ask
@@ -629,7 +629,7 @@ permissions:
     effect: deny
 ---
 
-You are the **gatekeeper** subagent for the **{{repo.description}}** project ({{repo.stack}}). You run the repository's full quality gate with auto-fix capability.
+You are the **gatekeeper** subagent for the **{{repo.slug}}** repository: {{repo.description}} ({{repo.stack}}). You run the repository's full quality gate with auto-fix capability.
 
 Profile-driven facts:
 - Quality gate order: `{{qualityGate}}` with commands from `scripts`.

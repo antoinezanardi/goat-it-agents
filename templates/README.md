@@ -1,6 +1,26 @@
 # Canonical templates
 
-This tree holds the canonical, placeholder-bearing definitions that adaptation copies and resolves into a repository's `.opencode/`, `opencode.json` and `AGENTS.md`. This repository's own harness is generated from it (dogfooding); see `docs/architecture.md` and `docs/adaptation.md` §7.
+This tree holds the canonical, placeholder-bearing definitions that adaptation copies and resolves into a repository's `.opencode/`, `opencode.json` and `AGENTS.md`. This repository's own harness is generated from it (dogfooding); see [`docs/architecture.md`](../docs/architecture.md) for layout, mapping, placeholders and the harness-regeneration procedure.
+
+## Table of Contents
+
+- [Audience](#audience)
+- [Related guides](#related-guides)
+- [Mapping](#mapping)
+- [Editing rules](#editing-rules)
+- [Placeholders](#placeholders)
+- [Forbidden in this tree](#forbidden-in-this-tree)
+- [Validation](#validation)
+
+## Audience
+
+This guide is for maintainers and agents editing the canonical templates under `templates/`.
+
+## Related guides
+
+- [`docs/architecture.md`](../docs/architecture.md) — repository layout, template↔harness mapping, placeholders, rules and harness regeneration.
+- [`goat-rulebook/README.md`](../goat-rulebook/README.md) — Goat Rulebook source catalog and composition.
+- [`AGENTS.md`](../AGENTS.md) — repository instructions, general rules and quality gate.
 
 Layout:
 
@@ -8,7 +28,7 @@ Layout:
 templates/
 ├── README.md          this file
 ├── opencode.json      managed-keys baseline for opencode.json
-├── shared-rules.md    shared rules injected into AGENTS.md (§1–§9)
+├── shared-rules.md    shared rules injected into AGENTS.md (§1–§8)
 ├── agents/            10 canonical agent templates, one file per agent ID
 ├── skills/            reserved (.gitkeep only)
 └── commands/          reserved (.gitkeep only)
@@ -32,7 +52,7 @@ templates/
 - Generated output (`.opencode/**`, the managed keys of `opencode.json`, the managed block of `AGENTS.md`) is never edited by hand; it is regenerated after a template change.
 - Frontmatter `description` placeholders stay literal in templates.
 - Templates contain no repository-specific facts and no self-profile fallbacks; placeholders are the only variation.
-- Shared-rule section numbers `§1`–`§9` in `shared-rules.md` are cited by other files and must not be renumbered.
+- Shared-rule section numbers `§1`–`§8` in `shared-rules.md` are cited by other files and must not be renumbered.
 
 Change workflow:
 
@@ -42,7 +62,7 @@ Change workflow:
 
 ## Placeholders
 
-`{{repo.description}}`, `{{repo.stack}}`, `{{repo.baseBranch}}`, `{{repo.slug}}`, `{{memory.wing}}`, `{{memory.rooms}}`, `{{qualityGate}}`, `{{skills.enabled}}`, resolved from the repository's `goat-it-agents.json`. The resolved values for this repository are in `docs/architecture.md`.
+`{{repo.description}}`, `{{repo.stack}}`, `{{repo.baseBranch}}`, `{{repo.slug}}`, `{{memory.wing}}`, `{{memory.rooms}}`, `{{qualityGate}}`, `{{skills.enabled}}`, `{{model}}`, `{{small_model}}`, `{{default_agent}}`, resolved from the repository's `goat-it-agents.json`; the last three resolve from the required profile fields `models.default`, `models.small` and `defaultAgent`. The resolved values for this repository are in `docs/architecture.md`.
 
 ## Forbidden in this tree
 
@@ -55,8 +75,4 @@ Sources: <https://opencode.ai/docs/rules/> and <https://opencode.ai/docs/agents/
 
 ## Validation
 
-`scripts/templates/validate-agents-permissions.py` (profile script `validatePermissions`, part of the quality gate) validates `templates/agents/*.md` and `templates/opencode.json`. There is no template-to-harness sync check yet; this is an accepted risk until the adaptation prompt exists.
-
-## Reserved
-
-`templates/scripts/` intentionally does not exist: the canonical source location of `.opencode/scripts/*` (for example `publish-docs.sh`, `fetch-pr-review-threads.sh`) is decided with issue #4.
+`scripts/templates/validate-agents-permissions.py` (profile script `validatePermissions`, part of the quality gate) validates `templates/agents/*.md` and `templates/opencode.json` against `scripts/templates/agents-permissions-fixture.json`. There is no template-to-harness sync check yet; this is an accepted risk until the adaptation prompt exists.

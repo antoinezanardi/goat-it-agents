@@ -9,9 +9,11 @@
     "schemaVersion",
     "repo",
     "agents",
+    "defaultAgent",
     "skills",
     "scripts",
     "qualityGate",
+    "models",
     "memory",
     "issueReporting"
   ],
@@ -147,6 +149,24 @@
         }
       }
     },
+    "defaultAgent": {
+      "title": "Default agent",
+      "description": "Canonical agent ID written as default_agent in the consuming repository config. Should be enabled in agents.enabled.",
+      "type": "string",
+      "enum": [
+        "brainstormer",
+        "docs-fetcher",
+        "final-reviewer",
+        "gatekeeper",
+        "git-operator",
+        "goat-auditor",
+        "implementer",
+        "orchestrator",
+        "plan-writer",
+        "receiving-code-review"
+      ],
+      "examples": ["orchestrator"]
+    },
     "skills": {
       "title": "Enabled skills",
       "description": "Explicit allow-list of canonical skills copied/adapted into the consuming repository. Every skill required by an enabled agent must be present.",
@@ -260,15 +280,21 @@
       ]
     },
     "models": {
-      "title": "Model overrides",
-      "description": "Optional model overrides applied when generating agent frontmatter. Canonical agents are model-agnostic and inherit the session/parent model; set default for the repository default model and agents for per-agent overrides. Omit to inherit.",
+      "title": "Model configuration",
+      "description": "Required model configuration written into the consuming repository config: default is written as model, small as small_model, and agents holds optional per-agent overrides. Canonical agents omit model and inherit the session/parent model unless models.agents overrides are set.",
       "type": "object",
       "additionalProperties": false,
+      "required": ["default", "small"],
       "properties": {
         "default": {
           "$ref": "#/$defs/modelRef",
           "title": "Default model",
-          "description": "Model written as the default in the consuming repository config, in provider/model or provider/model#variant form."
+          "description": "Default model written as model in the consuming repository config, in provider/model or provider/model#variant form."
+        },
+        "small": {
+          "$ref": "#/$defs/modelRef",
+          "title": "Small model",
+          "description": "Small/fast model written as small_model in the consuming repository config, in provider/model or provider/model#variant form."
         },
         "agents": {
           "title": "Per-agent model overrides",

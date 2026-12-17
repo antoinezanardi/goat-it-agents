@@ -1,8 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "opencode-go/deepseek-v4.1-flash",
-  "small_model": "opencode-go/deepseek-v4.1-flash",
-  "default_agent": "orchestrator",
+  "model": "{{model}}",
+  "small_model": "{{small_model}}",
+  "default_agent": "{{default_agent}}",
   "experimental": {
     "todo": true,
     "subagent_depth": 2

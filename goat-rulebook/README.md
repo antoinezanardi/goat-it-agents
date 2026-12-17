@@ -2,6 +2,30 @@
 
 This directory is the canonical source of the **Goat Rulebook** for Goat It repositories. Consuming repositories never read it directly: adaptation resolves their repository profile through `registry.json`, composes the selected layers into fixed managed files under `.opencode/goat-rulebook/`, and records provenance in `.opencode/goat-it-agents.lock.json`.
 
+## Table of Contents
+
+- [Audience](#audience)
+- [Related guides](#related-guides)
+- [1. Ownership and layers](#1-ownership-and-layers)
+- [2. Source layout](#2-source-layout)
+- [3. Fixed resolved layout](#3-fixed-resolved-layout)
+- [4. Resolution and composition](#4-resolution-and-composition)
+- [5. Consumer overlay contract](#5-consumer-overlay-contract)
+- [6. Lock file](#6-lock-file)
+- [7. Validation rules](#7-validation-rules)
+- [8. Maintaining packs and checklists](#8-maintaining-packs-and-checklists)
+
+## Audience
+
+Rulebook maintainers, auditors and agents.
+
+## Related guides
+
+- [`AUTHORING.md`](AUTHORING.md) — Goat Audit pack authoring standard.
+- [`docs/architecture.md`](../docs/architecture.md) — repository layout, template↔harness mapping, placeholders, rules and harness regeneration.
+- [`templates/README.md`](../templates/README.md) — template tree layout, mapping, editing rules, placeholders and forbidden contents.
+- [`AGENTS.md`](../AGENTS.md) — project instructions, shared rules and quality gate.
+
 ## 1. Ownership and layers
 
 | Layer | Central / consumer path | Owner | Purpose |
@@ -129,7 +153,7 @@ goat-rulebook/
 
 ## 6. Lock file
 
-Adaptation records provenance in `.opencode/goat-it-agents.lock.json` managed by the consuming repository: upstream commit, profile hash, registry/audit-pack/family selection, layer sources and hashes, overlay operations and source hashes, managed output hashes and adaptation timestamp. The lock file schema is documented with the adaptation contract.
+Adaptation records provenance in `.opencode/goat-it-agents.lock.json` managed by the consuming repository: upstream commit, profile hash, registry/audit-pack/family selection, layer sources and hashes, overlay operations and source hashes, managed output hashes and adaptation timestamp. The lock file schema is not shipped yet; it will be documented with the future adaptation guide and prompt.
 
 ## 7. Validation rules
 

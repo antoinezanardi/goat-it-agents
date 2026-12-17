@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 📖 Goat It Agents adaptation guide
-    url: https://github.com/antoinezanardi/goat-it-agents/blob/main/docs/adaptation.md
-    about: Read the agent, skill, command and adaptation contracts before opening an issue.
+  - name: 📖 Goat It Agents architecture guide
+    url: https://github.com/antoinezanardi/goat-it-agents/blob/main/docs/architecture.md
+    about: Read the architecture, template and adaptation contracts before opening an issue.

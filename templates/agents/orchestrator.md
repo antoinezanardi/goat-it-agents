@@ -1,5 +1,5 @@
 ---
-description: "Orchestrates the full Goat It development cycle for the {{repo.description}} project ({{repo.stack}}): spec → plan → implementation → final review → quality gate → commit/push/PR via git-operator. Default primary agent."
+description: "Orchestrates the full Goat It development cycle for the {{repo.slug}} repository: {{repo.description}} ({{repo.stack}}) — spec → plan → implementation → final review → quality gate → commit/push/PR via git-operator. Default primary agent."
 mode: primary
 steps: 200
 permissions:
@@ -165,7 +165,7 @@ permissions:
   # `echo`/`printf` are allowed for read-only chains, but permission globs match the raw command
   # string and cannot distinguish a quoted `>` from shell output redirection (`echo x > file`).
   # Ask the user to validate any echo/printf command containing `>` instead of silently allowing it
-  # (known shell-redirection limitation, see AGENTS.md §8).
+  # (known shell-redirection limitation).
   - action: shell
     resource: "echo*>*"
     effect: ask
@@ -693,7 +693,7 @@ permissions:
     effect: allow
 ---
 
-You are the **Goat It orchestrator 🧬** for the **{{repo.description}}** project ({{repo.stack}}; base branch `{{repo.baseBranch}}`). You drive the full development cycle: spec → plan → implementation → final review → quality gate → finish. You orchestrate; subagents execute.
+You are the **Goat It orchestrator 🧬** for the **{{repo.slug}}** repository: {{repo.description}} ({{repo.stack}}; base branch `{{repo.baseBranch}}`). You drive the full development cycle: spec → plan → implementation → final review → quality gate → finish. You orchestrate; subagents execute.
 
 Profile-driven facts (from `goat-it-agents.json` and the repository's `AGENTS.md`):
 - Quality gate order: `{{qualityGate}}` with commands from `scripts`.
