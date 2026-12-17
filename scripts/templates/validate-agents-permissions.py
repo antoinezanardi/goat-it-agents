@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate OpenCode V2 shell permission presets, allowed/never-allowed fixtures and deny patterns.
+"""Validate the canonical templates (`templates/agents/*.md` and `templates/opencode.json`) for OpenCode V2 shell permission presets, allowed/never-allowed fixtures and deny patterns.
 
 Stdlib only. Parses the YAML-like `permissions:` list from each agent frontmatter, evaluates
 shell rules with OpenCode V2 resource matching by full-string wildcard matching on whole command
@@ -19,11 +19,12 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-AGENTS_DIR = ROOT / ".opencode" / "agents"
-OPENCODE_CONFIG = ROOT / "opencode.json"
-FIXTURES = ROOT / "scripts" / "permissions-fixtures.json"
+ROOT = Path(__file__).resolve().parent.parent.parent
+AGENTS_DIR = ROOT / "templates" / "agents"
+OPENCODE_CONFIG = ROOT / "templates" / "opencode.json"
+FIXTURES = ROOT / "scripts" / "templates" / "permissions-fixtures.json"
 NON_SHELL_AGENTS = {"docs-fetcher"}
+IMPLEMENTER_AGENT = "implementer"
 
 CANONICAL_READONLY_ALLOWS = [
     "git status *",
@@ -207,6 +208,14 @@ def validate() -> tuple[list[str], int, int]:
     git_operator_denied = fixture_list(fixtures, "gitOperatorDenied")
     git_operator_ask = fixture_list(fixtures, "gitOperatorAsk")
     overbroad_patterns = set(fixture_list(fixtures, "overbroadDenyPatterns"))
+    implementer_exemptions = set(fixture_list(fixtures, "implementerExemptions"))
+    implementer_allowed = fixture_list(fixtures, "implementerAllowed")
+    implementer_asked = fixture_list(fixtures, "implementerAsked")
+    for command in sorted(implementer_exemptions):
+        if command not in implementer_allowed and command not in implementer_asked:
+            errors.append(
+                f"fixtures: implementerExemptions entry {command!r} is not covered by implementerAllowed or implementerAsked"
+            )
 
     agent_paths = sorted(AGENTS_DIR.glob("*.md"))
     if not agent_paths:
@@ -250,10 +259,14 @@ def validate() -> tuple[list[str], int, int]:
                     f"{agent_name}: allowed subcommand resolved to {effect!r} instead of 'allow': {command!r}"
                 )
         for command in never_allowed_subcommands:
+            if agent_name == IMPLEMENTER_AGENT and command in implementer_exemptions:
+                continue
             effect = effective_shell_effect(rules, command)
             if effect == "allow":
                 errors.append(f"{agent_name}: forbidden subcommand resolved to 'allow': {command!r}")
         for command in denied_subcommands:
+            if agent_name == IMPLEMENTER_AGENT and command in implementer_exemptions:
+                continue
             effect = effective_shell_effect(rules, command)
             if effect != "deny":
                 errors.append(
@@ -264,6 +277,23 @@ def validate() -> tuple[list[str], int, int]:
             if effect != "ask":
                 errors.append(
                     f"{agent_name}: asked subcommand resolved to {effect!r} instead of 'ask': {command!r}"
+                )
+
+    implementer_rules = shell_agents.get(IMPLEMENTER_AGENT)
+    if implementer_rules is None:
+        errors.append("implementer: agent definition not found")
+    else:
+        for command in implementer_allowed:
+            effect = effective_shell_effect(implementer_rules, command)
+            if effect != "allow":
+                errors.append(
+                    f"implementer: allowed file command resolved to {effect!r} instead of 'allow': {command!r}"
+                )
+        for command in implementer_asked:
+            effect = effective_shell_effect(implementer_rules, command)
+            if effect != "ask":
+                errors.append(
+                    f"implementer: asked file command resolved to {effect!r} instead of 'ask': {command!r}"
                 )
 
     for agent_name, rules in all_agents.items():
@@ -319,10 +349,10 @@ def validate() -> tuple[list[str], int, int]:
 
     config = json.loads(OPENCODE_CONFIG.read_text(encoding="utf-8"))
     if not isinstance(config, dict):
-        raise ValueError("opencode.json: top-level value must be an object")
+        raise ValueError("templates/opencode.json: top-level value must be an object")
     policies = config.get("policies", [])
     if not isinstance(policies, list):
-        raise ValueError("opencode.json: 'policies' must be a list")
+        raise ValueError("templates/opencode.json: 'policies' must be a list")
     for index, policy in enumerate(policies):
         if not isinstance(policy, dict):
             continue
@@ -335,7 +365,7 @@ def validate() -> tuple[list[str], int, int]:
         matched = sorted(candidates & overbroad_patterns)
         if matched:
             errors.append(
-                f"opencode.json: policies[{index}] resource {resource!r} uses forbidden overbroad deny pattern {matched[0]!r}"
+                f"templates/opencode.json: policies[{index}] resource {resource!r} uses forbidden overbroad deny pattern {matched[0]!r}"
             )
 
     total_rules = sum(len(rules) for rules in shell_agents.values())

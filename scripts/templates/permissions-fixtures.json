@@ -2,7 +2,7 @@
   "allowedSubcommands": [
     "gh api repos/o/r/issues/1",
     "gh api repos/o/r/pulls/2 --jq .body",
-    "gh api repos/o/r/contents/scripts/permissions-fixtures.json",
+    "gh api repos/o/r/contents/scripts/templates/permissions-fixtures.json",
     "git log --grep=--outputfoo",
     "git log --grep=--execfoo",
     "git log --grep=--upload-packfoo",
@@ -54,8 +54,8 @@
     "gh api repos/o/r/issues/1\t-F body=x",
     "gh api repos/o/r/issues/1 -iXPOST",
     "gh api repos/o/r/issues/1 -if body=x",
-    "python3 scripts/validate-permissions.py.payload",
-    "python3 scripts/validate-permissions.py --help",
+    "python3 scripts/templates/validate-agents-permissions.py.payload",
+    "python3 scripts/templates/validate-agents-permissions.py --help",
     "git switch --discard-changes main",
     "git switch -C feature origin/main",
     "git switch -f main",
@@ -84,6 +84,9 @@
   ],
   "deniedSubcommands": [
     "rm -rf tmp",
+    "mkdir -p tmp/dir",
+    "mv a b",
+    "cp a b",
     "rg --pre=./probe pattern",
     "git diff --output=/tmp/probe.txt",
     "git ls-remote --upload-pack=./probe origin",
@@ -186,7 +189,7 @@
     "gh api repos/o/r/pulls/2 -iXPOST",
     "gh api repos/o/r/pulls/2 -if body=x",
     "gh api repos/o/r/contents/file\t-f content=x",
-    "gh api repos/o/r/contents/scripts/permissions-fixtures.json\t-f content=x"
+    "gh api repos/o/r/contents/scripts/templates/permissions-fixtures.json\t-f content=x"
   ],
   "gitOperatorAsk": [
     "gh api -X POST repos/o/r/pulls/2/comments/1/replies -f body=x",
@@ -198,5 +201,20 @@
     "*-X*",
     "curl *-o *",
     "*production.env*"
+  ],
+  "implementerExemptions": [
+    "rm -rf tmp",
+    "mv a b",
+    "cp a b",
+    "mkdir -p tmp/dir"
+  ],
+  "implementerAllowed": [
+    "mkdir -p tmp/dir",
+    "cp a b",
+    "mv a b"
+  ],
+  "implementerAsked": [
+    "rm -rf tmp",
+    "rm tmp/file"
   ]
 }

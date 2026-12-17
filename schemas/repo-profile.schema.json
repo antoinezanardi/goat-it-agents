@@ -46,7 +46,7 @@
         },
         "kind": {
           "title": "Repository kind",
-          "description": "High-level repository type used by the adapter to select agent/skill/command variants. api = backend HTTP API, web = frontend application, infra = infrastructure-as-code repository, meta = central reference/tooling repository self-profile only (goat-it-agents).",
+          "description": "High-level repository type used by the adapter to select agent/skill/command variants. api = backend HTTP API, web = frontend application, infra = infrastructure-as-code repository, meta = central reference/tooling repository self-profile, used to generate the central repository's own harness from templates/ (goat-it-agents).",
           "type": "string",
           "enum": ["api", "web", "infra", "meta"],
           "examples": ["web"]
