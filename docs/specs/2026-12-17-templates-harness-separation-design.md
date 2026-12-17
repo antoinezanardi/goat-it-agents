@@ -1,6 +1,7 @@
 # Separate canonical templates from the meta-repo harness (dogfooding) — Design
 
 Date: 2026-12-17 · Repository: `antoinezanardi/goat-it-agents` (`repo.kind: meta`, base branch `main`)
+Amended: 2026-12-17 — D10 (implementer file commands) added during implementation, by user decision.
 
 ## Issues
 
@@ -17,7 +18,7 @@ Date: 2026-12-17 · Repository: `antoinezanardi/goat-it-agents` (`repo.kind: met
 - No adaptation prompt, no render script, no lock file (`.opencode/goat-it-agents.lock.json`) and no template-to-harness sync validator. The harness is generated once, by hand, following a documented procedure; it is allowed to be imperfect.
 - No authoring of canonical skills, commands or scripts (issue #4). Only their future location is reserved.
 - No move or change of `goat-rulebook/`, no change of its composition rules and no generation of `.opencode/goat-rulebook/` for this repository.
-- No renumbering of the shared rules (§1–§9) and no change of any agent permission rule.
+- No renumbering of the shared rules (§1–§9) and no change of any agent permission rule, except the implementer file-command exception (D10).
 
 ## 2. Current state (evidence)
 
@@ -42,6 +43,7 @@ Date: 2026-12-17 · Repository: `antoinezanardi/goat-it-agents` (`repo.kind: met
 | D7 | `templates/scripts/` does not exist. `skills/` and `commands/` are reserved with `.gitkeep`. |
 | D8 | The permission validator and its fixtures move to `scripts/templates/` and the validator is renamed `validate-agents-permissions`. The profile script key `validatePermissions` is kept (avoids changing the resolved `{{qualityGate}}` value in every harness agent). |
 | D9 | The shared-rules template is not named `AGENTS.md` (see §5, OpenCode nested-`AGENTS.md` auto-loading): it is `templates/shared-rules.md`. |
+| D10 | Added during implementation (user decision, 2026-12-17): only the `implementer` gets `mkdir *`, `cp *`, `mv *` = allow and `rm *` = ask (`rmdir *` and all other denies unchanged; every other agent keeps all four denied), so implementers can relocate files. Pinned in the validator fixtures (`implementerExemptions`, `implementerAllowed`, `implementerAsked`); documented in `templates/shared-rules.md` §8 and `AGENTS.md`. Shell rules cannot scope paths to the repository and `external_directory` does not inspect the path arguments of these commands (verified against OpenCode v2.6.1; sources in `docs/architecture.md`); the user was shown this and explicitly accepted the risk on 2026-12-17. |
 
 Approaches considered: (A) keep single files and grow the §12 fallbacks — rejected (issue #15); (B) `templates/` tree + one-off hand-generated harness — **chosen**; (C) `templates/` tree + deterministic render script — deferred to the adaptation prompt (couples this repo to adaptation tooling).
 
@@ -69,7 +71,7 @@ templates/
 Rules (documented in `templates/README.md` and `docs/architecture.md`):
 
 - Templates are the only place canonical definitions are edited. `.opencode/**`, root `opencode.json` and the managed block of `AGENTS.md` are generated output and are never edited by hand; a template change requires regenerating the affected output.
-- `templates/` never contains a `.opencode/` directory, a file named `AGENTS.md` or `CLAUDE.md`, or a nested config (see §8 OpenCode findings). The root `opencode.json` never uses an `instructions` glob that matches `templates/`.
+- `templates/` never contains a `.opencode/` directory, a file named `AGENTS.md` or `CLAUDE.md`, or an `opencode.json(c)` in any subdirectory (the baseline `templates/opencode.json` is the only config file) (see §8 OpenCode findings). The root `opencode.json` never uses an `instructions` glob that matches `templates/`.
 - `templates/agents/<id>.md` is byte-identical to the current `.opencode/agents/<id>.md` except `git-operator.md`, from which the self-profile-fallback paragraph (`.opencode/agents/git-operator.md:868`) is removed. Frontmatter `description` placeholders stay literal.
 - `templates/opencode.json` is byte-identical to the current root `opencode.json`.
 
@@ -77,8 +79,10 @@ Rules (documented in `templates/README.md` and `docs/architecture.md`):
 
 `templates/shared-rules.md` contains today's `## 1.` … `## 9.` sections (including `### Friction log (every agent)` inside §9) with these edits only:
 
-- §1 preface: neutral wording ("`antoinezanardi/goat-it-agents` is the canonical, public reference …") instead of "This repository …".
+- §1 preface (both paragraphs): neutral wording — "`antoinezanardi/goat-it-agents` is the canonical, public reference …" and "All shared definitions use **OpenCode V2 only** …" instead of "This repository …" / "All definitions in this repository …".
+- §1 last bullet: the self-profile sentence now says it is "used to generate its own harness from `templates/`" instead of "so placeholder-driven tools can resolve central metadata before adaptation" (the §12 fallback it described is removed).
 - §8: the bullet naming `scripts/validate-permissions.py` (`AGENTS.md:77`) and the "shared baseline lives in root `opencode.json`" bullet (`AGENTS.md:78`) are rephrased generically (the shared baseline lives in the upstream `templates/opencode.json` and in each repository's managed `opencode.json` keys); the validator wording moves to the maintenance section below.
+- §8 (D10): the scanner-semantics bullet's final clause is updated (`rm` is denied except for the `implementer` file-command exception, where it is `ask`), and one new bullet "File-command exception (`implementer` only)" is added after the "Shell rules match raw command text" bullet.
 - §10, §11, §12 and the file H1 are not part of the template.
 
 Root `AGENTS.md` (generated, concrete, meta only), in order:
@@ -109,12 +113,13 @@ Root `AGENTS.md` (generated, concrete, meta only), in order:
 
 **Validator relocation.**
 
-- `scripts/validate-permissions.py` → `scripts/templates/validate-agents-permissions.py` and `scripts/permissions-fixtures.json` → `scripts/templates/permissions-fixtures.json` (both via `git mv`; history preserved).
+- `scripts/validate-permissions.py` → `scripts/templates/validate-agents-permissions.py` and `scripts/permissions-fixtures.json` → `scripts/templates/permissions-fixtures.json` (both moved with plain `mv`; git records delete + add and detects the rename by content similarity at commit time).
 - Path constants: `ROOT` stays the repository root (three `.parent` hops from the relocated file instead of two); `AGENTS_DIR = ROOT / "templates" / "agents"`; `OPENCODE_CONFIG = ROOT / "templates" / "opencode.json"`; `FIXTURES = ROOT / "scripts" / "templates" / "permissions-fixtures.json"`. Docstring and messages state that the canonical templates are validated.
 - Fixture strings that embed the old script/fixture path (`scripts/permissions-fixtures.json:5,57,58,189`) are updated to the new path; their semantics (the command must stay `ask`/never-allowed) do not change.
 - The validator checks the same rule set as today; expected result is identical agent count (10 agents, 9 shell-capable) and identical total rule count to the captured baseline.
 - `goat-it-agents.json`: `validateRulebook` keeps its `jq empty` list with the fixtures path updated to `scripts/templates/permissions-fixtures.json`; `validatePermissions` becomes `python3 scripts/templates/validate-agents-permissions.py`. Script keys and `qualityGate` order are unchanged.
 - No validator is added for the generated harness (D4).
+- Validator fixtures/logic for D10: new fixture keys `implementerExemptions`, `implementerAllowed`, `implementerAsked`; the never-allowed and denied loops skip commands listed in `implementerExemptions` for the `implementer` agent only; `deniedSubcommands` gains `mkdir -p tmp/dir`, `mv a b` and `cp a b`; the implementer-specific checks assert allow/ask; expected total result unchanged (9 agents, 2011 rules).
 
 **Docs.**
 
@@ -131,19 +136,20 @@ Create:
 - `templates/skills/.gitkeep`, `templates/commands/.gitkeep`
 - `docs/architecture.md`
 
-Move (`git mv`) and edit:
+Move (plain `mv`) and edit:
 
 - `scripts/validate-permissions.py` → `scripts/templates/validate-agents-permissions.py`
 - `scripts/permissions-fixtures.json` → `scripts/templates/permissions-fixtures.json`
 
 Modify:
 
+- `templates/agents/implementer.md` and `.opencode/agents/implementer.md` (four rule effects: `rm` ask; `mv`, `cp`, `mkdir` allow; D10), plus one added "Do not" item (7) restating the D10 limits (review point P7)
 - `.opencode/agents/*.md` (10 files, regenerated with resolved placeholders)
 - `opencode.json` (regenerated; content identical to today)
 - `AGENTS.md` (restructured per §5)
 - `docs/adaptation.md`, `goat-it-agents.json`, `schemas/repo-profile.schema.json`
 
-Delete: none beyond the two moves.
+Delete: none beyond the two moves. Note: `scripts/validate-permissions.py` / `scripts/permissions-fixtures.json` were moved with plain `mv` (git records delete + add; the rename is detected by similarity).
 
 Migration impact:
 
@@ -160,6 +166,7 @@ Fetched through `docs-fetcher` (webfetch fallback; Context7 quota exhausted, iss
 - `opencode.json` is discovered only as a direct child of the cwd or ancestors (and `.opencode/opencode.json`); `templates/opencode.json` is not loaded. The `instructions` key accepts globs, so no broad glob may match `templates/`. Source: <https://opencode.ai/docs/config/>, <https://raw.githubusercontent.com/anomalyco/opencode/v2.6.1/packages/core/src/config.ts>.
 - Skills and commands are discovered only under `.opencode`/`.claude`/`.agents` (and global) directories; `templates/skills/` and `templates/commands/` are not registered. Sources: <https://opencode.ai/docs/skills/>, <https://opencode.ai/docs/commands/>. ⚠️ UNVERIFIED at source level for V2 command discovery (docs only).
 - V2 agent frontmatter and config use plural `permissions` arrays of `{action, resource, effect}`, last match wins, default `ask`. Source: <https://opencode.ai/docs/permissions/>, <https://opencode.ai/docs/migrate-v1/>. Cite V2 paths explicitly: `opencode.ai/docs/en/...` serves V1 docs.
+- Shell `external_directory` inference: only `cd`-family commands and the shell `workdir` produce directories; `mkdir`/`cp`/`mv`/`rm`/`touch`/redirect path arguments are not inspected; V2 has no documented path-scoped shell permission. Sources: https://opencode.ai/docs/permissions ("Directories"), `packages/core/src/shell/parse.ts:12,212-217` and `packages/core/test/shell-parse.test.ts` at tag v2.6.1 (verified through docs-fetcher; the cumulative-cwd behavior of `cd` chains is source-read only, ⚠️ UNVERIFIED at runtime).
 
 ## 9. GOAT constraints
 
@@ -168,7 +175,7 @@ No Goat Audit pack is registered for `repo.kind: meta`, so audit-check IDs do no
 | Constraint (source) | Design decision |
 |---|---|
 | V2-only definitions (current `AGENTS.md` preface) | Templates keep V2 `permissions` arrays; `validate-agents-permissions` runs against `templates/agents/` and passes. |
-| Safety and secrets baseline (`AGENTS.md` §2) and shared permission baseline (§8) | Permission frontmatter and `opencode.json` `permissions`/`policies` move byte-identically; no rule is added, removed or reordered. Verified by diff and by validator counts equal to the pre-change baseline. |
+| Safety and secrets baseline (`AGENTS.md` §2) and shared permission baseline (§8) | Permission frontmatter and `opencode.json` `permissions`/`policies` move byte-identically; no rule is added, removed or reordered. Verified by diff and by validator counts equal to the pre-change baseline. Exception: the four implementer file-command rules (D10) are the only permission-rule changes. |
 | Mutations only through `git-operator` (§3) | Unchanged; this change adds no new mutation path. Publishing the spec and commits go through `git-operator`. |
 | Stable `AGENTS.md` § citations (§1, §3, §4, §8, §9) | `templates/shared-rules.md` keeps headings and numbering; meta sections are unnumbered. |
 | Placeholder vocabulary (`docs/adaptation.md` §7) | Templates keep exactly the 8 existing placeholders; harness files contain none. |
@@ -187,6 +194,7 @@ No Goat Audit pack is registered for `repo.kind: meta`, so audit-check IDs do no
 | Resolved descriptions read awkwardly (for example "for the Canonical … repository. project (…)"). | The profile `repo.description` is a full sentence, no tailoring is performed. | The adaptation prompt tailors descriptions. |
 | No `.opencode/goat-it-agents.lock.json` for this repository. | Lock file is produced by the adaptation prompt. | The adaptation prompt exists. |
 | Hand-generating 10 agent files can introduce typos in resolved values. | Mitigated by task-level checks (no literal `{{`; template-vs-harness diff shows placeholder lines only). | Same as drift risk above. |
+| Implementer `mkdir`/`cp`/`mv` allow and `rm` ask are not path-scoped: shell rules match raw command text, so they also match paths outside the repository; `external_directory` does not inspect their path arguments (verified, OpenCode v2.6.1). | User decision (D10), taken after the verified finding above, risk explicitly accepted 2026-12-17; `rm` stays `ask`; instructions forbid paths outside the repository, `.git/`, `.env*` and files outside task ownership. | OpenCode offers path-scoped shell permissions, or starts inspecting the path arguments of `mkdir`/`cp`/`mv`/`rm`. |
 
 ## 11. Verification scenarios and test coverage
 
@@ -196,12 +204,13 @@ Scenarios (names and scope; the plan writes the exact commands):
 
 1. **Templates equal today's definitions.** Each `templates/agents/<id>.md` equals the pre-change `.opencode/agents/<id>.md`, except the removed `git-operator.md` paragraph; `templates/opencode.json` equals the pre-change `opencode.json`.
 2. **Harness is resolved.** No `{{` remains in `.opencode/agents/*.md`; diff template vs harness shows only placeholder-bearing lines; the harness agent set equals `agents.enabled`.
-3. **No permission change.** The frontmatter `permissions` blocks of every harness agent equal those of its template; validator agent and rule counts equal the captured baseline.
+3. **Permission rules unchanged except D10.** The frontmatter `permissions` blocks of every harness agent equal those of its template; template permissions equal the pre-change baseline except the four implementer rules (D10); validator agent and rule counts equal the captured baseline (9 agents, 2011 rules).
 4. **Gate passes.** `validateRulebook` and `validatePermissions` pass with the relocated validator and fixtures.
 5. **AGENTS.md block equals the template.** The text between the managed markers is identical to `templates/shared-rules.md`; headings `## 1.`–`## 9.` are present; §12 and its placeholder/path-mapping text are gone; no remaining reference to `AGENTS.md` §12 in the repository.
 6. **Docs consistency.** No document still describes `.opencode/agents/*.md` as the canonical templates or `scripts/validate-permissions.py` as the validator path; `docs/architecture.md` exists and its mapping table equals §4.
 7. **Forbidden names.** `templates/` contains no `.opencode/`, `AGENTS.md` or `CLAUDE.md`; root `opencode.json` has no `instructions` key.
 8. **Secrets.** No `.env*` content is read, created or published.
+9. **D10 pinned.** The validator asserts implementer `mkdir`/`cp`/`mv` = allow and `rm` = ask, and every other agent still denies all four.
 
 Mutation testing: not applicable (not part of the profile `qualityGate`).
 
