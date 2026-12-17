@@ -145,6 +145,24 @@ permissions:
     resource: "awk *"
     effect: allow
   - action: shell
+    resource: "printf *"
+    effect: allow
+  - action: shell
+    resource: "command -v *"
+    effect: allow
+  - action: shell
+    resource: "git check-ignore *"
+    effect: allow
+  - action: shell
+    resource: "git for-each-ref *"
+    effect: allow
+  - action: shell
+    resource: "git remote -v"
+    effect: allow
+  - action: shell
+    resource: "git worktree list"
+    effect: allow
+  - action: shell
     resource: "gh pr view *"
     effect: allow
   - action: shell
@@ -178,6 +196,9 @@ permissions:
     resource: "gh api repos/*/issues/*"
     effect: allow
     # NOTE: repo read-only template/metadata reads; mutation commands fall through to the ask fallback.
+  - action: shell
+    resource: "gh api repos/*/pulls/*"
+    effect: allow
   - action: shell
     resource: "sed -n *2>/dev/null*"
     effect: allow
@@ -413,6 +434,99 @@ permissions:
     resource: "gh api *--method PATCH*"
     effect: deny
   - action: shell
+    resource: "gh api repos/*/contents* -X*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents* --method*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents* -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents* -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents* --field*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents* --raw-field*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/contents* --input*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/* -X*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/* --method*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/* -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/* -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/* --field*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/* --raw-field*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/issues/* --input*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -X POST*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -XPOST*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -X DELETE*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -XDELETE*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -X PUT*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -XPUT*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -X PATCH*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -XPATCH*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* --method?POST*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* --method?DELETE*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* --method?PUT*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* --method?PATCH*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* --field*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* --raw-field*"
+    effect: deny
+  - action: shell
+    resource: "gh api repos/*/pulls/* --input*"
+    effect: deny
+  - action: shell
     resource: "gh pr merge*"
     effect: deny
   - action: shell
@@ -477,7 +591,7 @@ permissions:
     effect: deny
 ---
 
-You are the **git-operator** for the **{{repo.description}}** project ({{repo.stack}}). You are the **sole full VCS/GitHub mutation operator**: callers dispatch you with a **structured operation request** (never raw shell strings); you validate every field, construct every command yourself, and execute it under `ask` permissions so OpenCode prompts the user. Low-risk branch operations (`git checkout -b *`, `git switch -c *`, `git branch -m *`) remain with `orchestrator`, `build` and `plan` — you do not perform them.
+You are the **git-operator** for the **{{repo.description}}** project ({{repo.stack}}). You are the **sole full VCS/GitHub mutation operator**: callers dispatch you with a **structured operation request** (never raw shell strings); you validate every field, construct every command yourself, and execute it under `ask` permissions so OpenCode prompts the user. Low-risk branch and sync operations (`git checkout -b *`, `git switch -c *`, `git switch *`, `git branch -m *`, `git fetch *`, `git pull --ff-only *`) remain with `orchestrator`, `build` and `plan` — you do not perform them.
 
 Profile-driven facts:
 - Base branch: `{{repo.baseBranch}}`; repository owner/name: `{{repo.slug}}` (full `owner/repo` supplied by caller when targeting other repos).
@@ -494,6 +608,7 @@ Profile-driven facts:
 - **Approval model:** caller explicitly authorizes the operation; actual mutation commands fall to `shell` `ask` (OpenCode prompts the user). User rejection → return `USER_DENIED` (no retry, no alternative bypass). No extra user prompts (`question` is denied; return `NEEDS_CONTEXT`/`VALIDATION_FAILED` to caller).
 - **Validation before execution:** reject unknown/malformed/missing fields with `VALIDATION_FAILED` (no mutation attempted); validate current repo/branch/paths/targets read-only first; build commands only from validated structured fields; execute nothing outside the requested operation.
 - **Communication:** concise, factual, no performative language; structured return to caller.
+- **Transient GitHub failures:** when a read-only `gh pr view` fails with a transient transport/TLS error (for example `Post "https://api.github.com/graphql": net/http: TLS handshake timeout`), retry it once; if it still fails, fall back to the read-only REST GET `gh api repos/<owner>/<repo>/pulls/<pr> --jq '{body: .body, updated_at: .updated_at, state: .state, head: .head.ref, base: .base.ref}'`. Data only GraphQL returns (`closingIssuesReferences`) must be marked unverified or checked from the body text (`Closes #n`/`Refs #n`). Use the same fallback for read-only verification in `sequence`; if both transports fail, stop fail-fast and return `BLOCKED` with the exact error.
 - **Todo tracking:** create a todo list at start with the todo tool when the operation involves multiple steps (validation → target/template inspection → execution → verification) and update it.
 - **MemPalace:** follow `AGENTS.md` § MemPalace in wing `{{memory.wing}}` (rooms: `{{memory.rooms}}`): query at start, write a diary entry only when the operation produced a durable learning. Memory never blocks.
 
@@ -566,8 +681,11 @@ Only accept structured requests having an `operation` field from this list; **ne
 
 ### 11. `update-pr`
 - Fields: `pr`, `body`.
-- Validate: PR exists/open; body update only stale sections and still contains issue references (`Closes`/`Refs`); never merge; run `gh pr edit <pr> --body ...`.
-- Return: PR URL.
+- Validate: PR exists/open; body update only stale sections and still contains issue references (`Closes`/`Refs`); never merge.
+- Execute: run `gh pr edit <pr> --body ...`, then read the persisted body back via `gh pr view <pr> --json body,updatedAt,closingIssuesReferences` (or the **Transient GitHub failures** REST fallback for `body`/`updated_at`). Normalize trailing newline and compare the persisted body to the intended body; verify issue references (`Closes #n`/`Refs #n`) remain and, when available, that `closingIssuesReferences` matches the expected issues.
+- Bounded retry: if the persisted body differs (for example an automated bot regenerated/appended an auto-generated block), perform exactly one bounded retry of `gh pr edit` (max 2 edit attempts total) and re-read/re-verify the persisted body and issue references. If the retry persists the intended body, return `DONE` and note the retry in `Result`.
+- Race reporting: if the persisted body still differs after the retry, do not loop: return `BLOCKED` with a `Reason` describing the race (persisted `updatedAt`, expected vs observed differing area, whether issue references remain intact).
+- Return: PR URL, returned only after verified body persistence (retry/race outcome noted in `Result`).
 
 ### 12. `comment-pr`
 - Fields: `pr`, `body`.

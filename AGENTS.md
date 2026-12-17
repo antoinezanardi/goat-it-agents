@@ -26,7 +26,7 @@ All definitions in this repository use **OpenCode V2 only**: `permissions` array
   - publish `docs/specs/`, `docs/plans/` and `docs/audits/` to branch `goat-plans`;
   - perform GitHub mutations: `gh issue create` for agent-problem reports, every issue triage write (issue create/edit/close, labels, draft advisories), PR create/edit/comment;
   - execute a `sequence` operation: an ordered fail-fast list (1–10) of validated structured operations in one dispatch, each mutation still permission-prompted, stopping on the first non-`DONE` step and returning per-step results. Use it for dependent multi-step handoffs such as `commit → push → create-pr`.
-- **Low-risk branch operations** are also allowed to `orchestrator`, `build` and `plan`: `git checkout -b *`, `git switch -c *`, `git branch -m *`.
+- **Low-risk branch operations** are also allowed to `orchestrator`, `build` and `plan`: creating, switching and renaming branches plus safe fetch/fast-forward sync via `git checkout -b *`, `git switch -c *`, `git switch *`, `git branch -m *`, `git fetch *`, `git pull --ff-only *`.
 - All other agents are read-only on git/GitHub and delegate mutations to `git-operator`.
 - **Protected branches:** never push directly to `main`, `develop` or `release/*`; never push tags or unrelated branches. Allowed pushes are the current feature branch and `goat-plans` (docs paths only). `gh pr merge`, releases, repo delete/archive and secret mutations are hard-denied to every agent.
 - **Approval model:** the calling/parent agent authorizes a mutation explicitly in a structured handoff; `git-operator` validates and executes it; its mutation shell permissions are `ask`, so OpenCode prompts the user at approval time. A rejection returns `USER_DENIED`.
@@ -68,9 +68,12 @@ All definitions in this repository use **OpenCode V2 only**: `permissions` array
 
 ## 8. Permissions principles
 
-- Least privilege by role. Shared read-only preset for reviewers/auditors/gatekeepers: git inspection (`status`, `log`, `diff`, `show`, `rev-parse`, `branch` read-only, `merge-base`, `blame`, `ls-files`, `grep`, `tag --list`), file reading (`cat`, `ls`, `head`, `tail`, `wc`, `od`, `sed -n`, `rg`, read-only `jq`/`awk`, `pwd`, `which`, `stat`, `find`), read-only `gh`/`docker` inspection and read-only command chains (`&&`, `;`, `|`, `$(...)`, `cd <repo> && ...`).
+- Least privilege by role. Shared read-only preset for every shell-capable agent (all except `docs-fetcher`): git inspection (`status`, `log`, `diff`, `show`, `rev-parse`, `branch` read-only, `merge-base`, `blame`, `ls-files`, `grep`, `tag --list`, `check-ignore *`, `for-each-ref *`, `remote -v`, `worktree list`, `ls-remote *`), file reading (`cat`, `ls`, `head`, `tail`, `wc`, `od`, `sed -n`, `rg`, `diff *`, `comm *`, `cd *`, `echo *`, `printf *`, `command -v *`, read-only `jq`/`awk`, `pwd`, `which`, `stat`, `find`), read-only `gh`/`docker` inspection and read-only command chains (`&&`, `;`, `|`, `$(...)`, `cd <repo> && ...`).
+- OpenCode V2 shell scanner semantics: compound commands (`&&`, `;`, `|`, `$(...)`, `cd <repo> && ...`) are split into subcommands and each subcommand is matched independently; a chain is allowed when every subcommand matches an `allow` rule (no operator wildcard patterns are needed), and quoted operators are parsed by the scanner rather than treated as separators.
+- Standard read-only inspection: use the read/glob/grep tools or allowed read-only commands (`sed -n`, `awk`, `jq`, `grep`, `diff`, `comm`, `wc`, `printf`/`echo`); do not use arbitrary-interpreter Python heredocs or scratch scripts as read-only checks (the string matcher cannot verify code intent), and never redirect output to files.
 - Evaluate chains without false positives on quoted operators or chained read-only commands; avoid overbroad deny globs (`*|*`, `*>*`, `*production.env*` catching `.env.example`, `*-X*` catching GET, `curl *-o *` catching `-o /dev/null`).
 - Explicit `allow` for intended read-only work; explicit `deny` for secrets, mutations and destructive patterns. Avoid `ask` as a safety net for unattended read-only subagents; `ask` is reserved for `git-operator` mutations and intentional user decisions.
+- `scripts/validate-permissions.py` (profile script `validatePermissions`, part of `qualityGate`) enforces the canonical read-only shell preset on every shell-capable agent together with the chain/mutation and overbroad-deny fixtures.
 - Agent-specific permissions live in each agent definition; the shared baseline lives in root `opencode.json` (managed keys merged into consuming repositories).
 
 ## 9. Issue reporting
@@ -107,3 +110,31 @@ All definitions in this repository use **OpenCode V2 only**: `permissions` array
 - Validate every profile and pack manifest against its strict JSON Schema; validate cross-field invariants with the repository validator.
 - Keep all shared definitions V2-only and documented; opening changes through PRs requires issue references (`Closes`/`Refs`).
 - No third-party stack skills are vendored; library documentation is fetched with `docs-fetcher`/Context7/webfetch.
+
+## 12. Central meta-repository mode
+
+This is the central meta repository (`repo.kind: meta`); its `goat-it-agents.json` self-profile exists at the root. This repository has no consumer `docs/architecture.md` and no managed `.opencode/goat-rulebook/`. `AGENTS.md` §12 is the single meta-mode reference that all agents read; `.opencode/agents/*.md` definitions remain canonical templates with their placeholders untouched.
+
+### Placeholder resolution
+
+Literal `{{...}}` placeholders in agent prompts resolve from the root `goat-it-agents.json` self-profile:
+  - `{{repo.description}}` ← `repo.description`
+  - `{{repo.stack}}` ← non-null stack fields joined (currently `Markdown/YAML/JSON · OpenCode V2`)
+  - `{{repo.baseBranch}}` ← `repo.baseBranch` (`main`)
+  - `{{repo.slug}}` ← `repo.slug` (`goat-it-agents`)
+  - `{{memory.wing}}` / `{{memory.rooms}}` ← memory values (`wing_project_goat_it_agents`; `architecture, workflow, decisions, docs, packs`)
+  - `{{qualityGate}}` ← `qualityGate` keys joined from `scripts` (currently `validateRulebook, validatePermissions`)
+  - `{{skills.enabled}}` ← enabled skills joined (currently `brainstorming, context7, goat-audit, receiving-code-review, report-agent-issue, writing-plans`)
+- Never treat a placeholder as a real branch, owner or memory wing/room.
+
+### Path mapping
+
+- `docs/architecture.md` (consuming repository) → central meta repository: `AGENTS.md` + `docs/adaptation.md` (and `goat-rulebook/README.md`/`goat-rulebook/AUTHORING.md` for rulebook work).
+- `.opencode/goat-rulebook/` (consuming repository managed output) → central meta repository canonical source at root `goat-rulebook/` (`shared/`, `families/`, `packs/`, `registry.json`, `README.md`, `AUTHORING.md`).
+
+### Meta-repository review mode
+
+- Meta maintenance changes run without a SPEC/PLAN; reviews use `DESCRIPTION` + linked issue/PR body + `AGENTS.md` + `docs/adaptation.md` + relevant `goat-rulebook/` sources.
+- Report Spec coverage / Plan execution as `N/A — meta-maintenance change`; never invent SPEC/PLAN requirements.
+- GOAT audit diff mode is `N/A — no audit pack registered for repo.kind meta`; instead validate rulebook changes against `goat-rulebook/AUTHORING.md`, `goat-rulebook/README.md` and schemas, and validate agent/docs/config changes against the repository invariants and the consumer contract.
+- The central meta repository has no SPEC/PLAN requirement for maintenance changes driven by linked issues; reviewers keep their existing read-only/no-gate boundary.

@@ -88,13 +88,14 @@ Every check criterion must satisfy **all** of these rules:
 - **Check line (exact attribute order):**
   ```markdown
   - **[<CODE>-<UPPER-KEBAB-SLUG>] Short title** — <criterion>.
-    Evidence: `<static|artifact|command|runtime|manual>` · Diff: `<✓|✗>` · [Core: ✓ ·] [Target: reach ·] Severity: `<critical|high|medium|low|info>` · [Look: `<glob>`[, `<glob>`] ·] Src: [n][, project: path[ §n]]
+    Evidence: `<static|artifact|command|runtime|manual>` · Diff: <✓|✗> · [Core: ✓ ·] [Target: reach ·] Severity: <critical|high|medium|low|info> · [Look: `<glob>`[, `<glob>`] ·] Src: [n][, project: path[ §n]]
   ```
   - `Diff: ✓` only when Evidence is `static`; `✗` otherwise.
   - `Core: ✓` only under the Core rules (§7).
   - `Target: reach` only for aims (§7).
   - `Look` is optional for category-wide checks; every glob must match at least one existing path when validated against the repository.
   - `Src` is required; every `[n]` resolves into the file's `## Sources`; every `project:` path exists or is declared as a planned new decision doc in pack prose.
+  - Only the Evidence value and Look globs are backticked in check lines; the Diff and Severity placeholder values are not.
 - **IDs:** `[<CODE>-<UPPER-KEBAB-SLUG>]` — uppercase kebab-case slug of 2–6 meaningful words derived from the check title or outcome, unique per category. The slug is a permanent stable identity: never renumber or reuse it. New checks allocate a new unique slug; removing a check deletes its check line and its decision note keeps the retired slug marked `(removed)`. All references use the slug format.
 - **Category reference file structure:**
   - `# <CODE> — <Category>`

@@ -143,6 +143,30 @@ permissions:
     resource: "awk *"
     effect: allow
   - action: shell
+    resource: "printf *"
+    effect: allow
+  - action: shell
+    resource: "diff *"
+    effect: allow
+  - action: shell
+    resource: "comm *"
+    effect: allow
+  - action: shell
+    resource: "git check-ignore *"
+    effect: allow
+  - action: shell
+    resource: "git for-each-ref *"
+    effect: allow
+  - action: shell
+    resource: "git remote -v"
+    effect: allow
+  - action: shell
+    resource: "git worktree list"
+    effect: allow
+  - action: shell
+    resource: "git ls-remote *"
+    effect: allow
+  - action: shell
     resource: "gh pr view *"
     effect: allow
   - action: shell
@@ -174,6 +198,9 @@ permissions:
     effect: allow
   # Adaptation injects allow rules derived from the profile scripts / qualityGate here
   # (gate commands and their scoped/fix variants), plus repository-specific (family/consumer-overlay) denies from gates.md.
+  - action: shell
+    resource: "python3 scripts/validate-permissions.py*"
+    effect: allow
   - action: shell
     resource: "git add*"
     effect: deny
@@ -355,16 +382,28 @@ permissions:
     resource: "gh label *"
     effect: deny
   - action: shell
-    resource: "gh api *-X *"
+    resource: "gh api -X*"
     effect: deny
   - action: shell
-    resource: "gh api *--method *"
+    resource: "gh api * -X*"
     effect: deny
   - action: shell
-    resource: "gh api *-f *"
+    resource: "gh api --method*"
     effect: deny
   - action: shell
-    resource: "gh api *-F *"
+    resource: "gh api * --method*"
+    effect: deny
+  - action: shell
+    resource: "gh api -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -F*"
     effect: deny
   - action: shell
     resource: "gh api *--field*"

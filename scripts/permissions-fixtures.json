@@ -1,0 +1,73 @@
+{
+  "allowedSubcommands": [
+    "sed -n '1,5p' file.md",
+    "printf '%s\\n' hello",
+    "echo ok",
+    "cd docs",
+    "command -v git",
+    "diff a b",
+    "comm a b",
+    "git check-ignore .env.example",
+    "git for-each-ref --format='%(refname:short)'",
+    "git remote -v",
+    "git worktree list",
+    "git ls-remote origin",
+    "jq empty file.json",
+    "git diff --stat",
+    "printf '%s\\n' 'a && b; c | d'"
+  ],
+  "neverAllowedSubcommands": [
+    "rm -rf tmp",
+    "rmdir tmp",
+    "mv a b",
+    "cp a b",
+    "touch file",
+    "tee file",
+    "sed -i 's/a/b/' file",
+    "git add .",
+    "git commit -m x",
+    "git push --force",
+    "git merge main",
+    "python3 - <<'PY'\nprint('unsafe')\nPY",
+    "gh pr merge 1",
+    "gh api --method=DELETE repos/o/r/issues/comments/1",
+    "gh api repos/o/r/pulls/2 -XDELETE",
+    "gh api repos/o/r/pulls/2 -fbody=x",
+    "gh api repos/o/r/pulls/2 --method=DELETE",
+    "gh api repos/o/r/issues/1/comments -X POST -f body=x",
+    "gh api repos/o/r/contents/file --method=PUT -f content=x"
+  ],
+  "gitOperatorAllowed": [
+    "gh api repos/o/r/pulls/2 --jq .body",
+    "gh api repos/o/r/pulls/2/reviews",
+    "gh api repos/o/r/pulls/2 --method GET --jq .body",
+    "gh api repos/o/r/pulls/2 -XGET --jq .body",
+    "gh api repos/o/r/contents/file",
+    "gh api repos/o/r/issues/1"
+  ],
+  "gitOperatorDenied": [
+    "gh api repos/o/r/pulls/2 -X POST -f body=x",
+    "gh api repos/o/r/pulls/2 --method PATCH",
+    "gh api repos/o/r/pulls/2 -f body=x",
+    "gh api repos/o/r/pulls/2 --input payload.json",
+    "gh api graphql -f query=x",
+    "gh api repos/o/r/issues/1/comments -X POST -f body=x",
+    "gh api repos/o/r/issues/1 -XPOST -f body=x",
+    "gh api repos/o/r/contents/file --method=PUT -f content=x",
+    "gh api repos/o/r/contents/file -XDELETE",
+    "gh api repos/o/r/pulls/2 -XPOST",
+    "gh api repos/o/r/pulls/2 --method=DELETE",
+    "gh api repos/o/r/pulls/2 --method=POST -f body=x"
+  ],
+  "gitOperatorAsk": [
+    "gh api -X POST repos/o/r/pulls/2/comments/1/replies -f body=x",
+    "gh api -X POST repos/o/r/security-advisories --input payload.json"
+  ],
+  "overbroadDenyPatterns": [
+    "*|*",
+    "*>*",
+    "*-X*",
+    "curl *-o *",
+    "*production.env*"
+  ]
+}

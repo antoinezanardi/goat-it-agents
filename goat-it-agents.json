@@ -38,10 +38,12 @@
     ]
   },
   "scripts": {
-    "validateRulebook": "python3 -m json.tool goat-rulebook/registry.json >/dev/null && python3 -m json.tool schemas/repo-profile.schema.json >/dev/null && python3 -m json.tool schemas/goat-rulebook-registry.schema.json >/dev/null && python3 -m json.tool schemas/goat-rulebook-pack.schema.json >/dev/null && python3 -m json.tool schemas/goat-rulebook-overlay.schema.json >/dev/null && python3 -m json.tool goat-rulebook/packs/goat-it-api/manifest.json >/dev/null"
+    "validateRulebook": "jq empty goat-rulebook/registry.json schemas/repo-profile.schema.json schemas/goat-rulebook-registry.schema.json schemas/goat-rulebook-pack.schema.json schemas/goat-rulebook-overlay.schema.json goat-rulebook/packs/goat-it-api/manifest.json scripts/permissions-fixtures.json",
+    "validatePermissions": "python3 scripts/validate-permissions.py"
   },
   "qualityGate": [
-    "validateRulebook"
+    "validateRulebook",
+    "validatePermissions"
   ],
   "memory": {
     "enabled": true,

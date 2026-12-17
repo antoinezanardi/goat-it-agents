@@ -158,6 +158,36 @@ permissions:
     resource: "awk *"
     effect: allow
   - action: shell
+    resource: "git branch -a"
+    effect: allow
+  - action: shell
+    resource: "git branch -r"
+    effect: allow
+  - action: shell
+    resource: "git branch -v"
+    effect: allow
+  - action: shell
+    resource: "git branch -vv"
+    effect: allow
+  - action: shell
+    resource: "printf *"
+    effect: allow
+  - action: shell
+    resource: "command -v *"
+    effect: allow
+  - action: shell
+    resource: "git for-each-ref *"
+    effect: allow
+  - action: shell
+    resource: "git remote -v"
+    effect: allow
+  - action: shell
+    resource: "git worktree list"
+    effect: allow
+  - action: shell
+    resource: "git ls-remote *"
+    effect: allow
+  - action: shell
     resource: "node --version"
     effect: allow
   - action: shell
@@ -358,16 +388,28 @@ permissions:
     resource: "gh api graphql*"
     effect: deny
   - action: shell
-    resource: "gh api *-X *"
+    resource: "gh api -X*"
     effect: deny
   - action: shell
-    resource: "gh api *--method *"
+    resource: "gh api * -X*"
     effect: deny
   - action: shell
-    resource: "gh api *-f *"
+    resource: "gh api --method*"
     effect: deny
   - action: shell
-    resource: "gh api *-F *"
+    resource: "gh api * --method*"
+    effect: deny
+  - action: shell
+    resource: "gh api -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -f*"
+    effect: deny
+  - action: shell
+    resource: "gh api -F*"
+    effect: deny
+  - action: shell
+    resource: "gh api * -F*"
     effect: deny
   - action: shell
     resource: "gh api *--field*"
