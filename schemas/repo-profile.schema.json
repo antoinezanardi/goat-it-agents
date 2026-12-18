@@ -140,6 +140,7 @@
               "final-reviewer",
               "gatekeeper",
               "git-operator",
+              "goat-auditor",
               "implementer",
               "orchestrator",
               "plan-writer",
@@ -151,18 +152,13 @@
     },
     "defaultAgent": {
       "title": "Default agent",
-      "description": "Canonical agent ID written as default_agent in the consuming repository config. Should be enabled in agents.enabled.",
+      "description": "Canonical visible primary-capable agent ID written as default_agent in the consuming repository config. Must be enabled in agents.enabled.",
       "type": "string",
       "enum": [
         "brainstormer",
-        "docs-fetcher",
-        "final-reviewer",
-        "gatekeeper",
         "git-operator",
         "goat-auditor",
-        "implementer",
         "orchestrator",
-        "plan-writer",
         "receiving-code-review"
       ],
       "examples": ["orchestrator"]
@@ -438,6 +434,83 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "defaultAgent": { "const": "brainstormer" } },
+        "required": ["defaultAgent"]
+      },
+      "then": {
+        "properties": {
+          "agents": {
+            "properties": {
+              "enabled": { "contains": { "const": "brainstormer" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "defaultAgent": { "const": "git-operator" } },
+        "required": ["defaultAgent"]
+      },
+      "then": {
+        "properties": {
+          "agents": {
+            "properties": {
+              "enabled": { "contains": { "const": "git-operator" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "defaultAgent": { "const": "goat-auditor" } },
+        "required": ["defaultAgent"]
+      },
+      "then": {
+        "properties": {
+          "agents": {
+            "properties": {
+              "enabled": { "contains": { "const": "goat-auditor" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "defaultAgent": { "const": "orchestrator" } },
+        "required": ["defaultAgent"]
+      },
+      "then": {
+        "properties": {
+          "agents": {
+            "properties": {
+              "enabled": { "contains": { "const": "orchestrator" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "defaultAgent": { "const": "receiving-code-review" } },
+        "required": ["defaultAgent"]
+      },
+      "then": {
+        "properties": {
+          "agents": {
+            "properties": {
+              "enabled": { "contains": { "const": "receiving-code-review" } }
+            }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "modelRef": {
       "title": "Model reference",

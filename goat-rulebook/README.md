@@ -1,6 +1,6 @@
 # Goat Rulebook — central source catalog
 
-This directory is the canonical source of the **Goat Rulebook** for Goat It repositories. Consuming repositories never read it directly: adaptation resolves their repository profile through `registry.json`, composes the selected layers into fixed managed files under `.opencode/goat-rulebook/`, and records provenance in `.opencode/goat-it-agents.lock.json`.
+This directory is the canonical source of the **Goat Rulebook** for Goat It repositories. Consuming repositories never read it directly: adaptation resolves their repository profile through `registry.json`, composes the selected layers into fixed managed files under `.opencode/goat-rulebook/`.
 
 ## Table of Contents
 
@@ -11,9 +11,8 @@ This directory is the canonical source of the **Goat Rulebook** for Goat It repo
 - [3. Fixed resolved layout](#3-fixed-resolved-layout)
 - [4. Resolution and composition](#4-resolution-and-composition)
 - [5. Consumer overlay contract](#5-consumer-overlay-contract)
-- [6. Lock file](#6-lock-file)
-- [7. Validation rules](#7-validation-rules)
-- [8. Maintaining packs and checklists](#8-maintaining-packs-and-checklists)
+- [6. Validation rules](#6-validation-rules)
+- [7. Maintaining packs and checklists](#7-maintaining-packs-and-checklists)
 
 ## Audience
 
@@ -103,7 +102,7 @@ Required fixed outputs are the four root markdown files (`index.md`, `review.md`
 9. Generate the audit category index table from `manifest.audit.categories` plus the counts parsed from the final post-overlay reference files, and replace the `{{AUDIT_CATEGORY_INDEX}}` marker in the final composed `audit/index.md` with that table and its totals line. No unresolved marker may remain.
 10. Prepend the generated **Resolved pack** block to the composed `index.md` (using the final overlay operation count):
    `> **Resolved pack** — repository \`<slug>\` · kind \`<kind>\` · family \`<family>\` · audit pack \`<pack>\` · upstream \`antoinezanardi/goat-it-agents@<commit>\` · overlay \`goat-rulebook/overlay.json\` (<n> operation(s)) · managed read-only.`
-11. Validate the composed result (§7) and write the managed files plus `.opencode/goat-it-agents.lock.json`.
+11. Validate the composed result (§6) and write the managed files.
 
 Composition is deterministic: the same upstream commit, pack manifest, profile and overlay must produce byte-identical managed files.
 
@@ -151,11 +150,7 @@ goat-rulebook/
 - Repository-specific audit checklist amendments replace the affected `audit/references/<category>.md` file; the category index in `audit/index.md` is regenerated from the final post-overlay references and any overlay edit to `audit/index.md` must preserve exactly one `{{AUDIT_CATEGORY_INDEX}}` marker. Category metadata (code, name, decision docs, diff triggers) is owned by the central audit pack manifest; changes to it are upstream changes.
 - Shared-rule changes are never expressed by a replace overlay: they are reworked upstream in `antoinezanardi/goat-it-agents`.
 
-## 6. Lock file
-
-Adaptation records provenance in `.opencode/goat-it-agents.lock.json` managed by the consuming repository: upstream commit, profile hash, registry/audit-pack/family selection, layer sources and hashes, overlay operations and source hashes, managed output hashes and adaptation timestamp. The lock file schema is not shipped yet; it will be documented with the future adaptation guide and prompt.
-
-## 7. Validation rules
+## 6. Validation rules
 
 Strict schema validation covers `registry.json`, every audit pack `manifest.json` and every consumer `overlay.json`. Semantic validation must additionally enforce:
 
@@ -168,7 +163,7 @@ Strict schema validation covers `registry.json`, every audit pack `manifest.json
 - overlay operations use valid fixed targets, safe in-overlay source paths, at most one `replace` per target; no operation escapes the overlay directory or targets `overlay.json`; an overlay that replaces or appends to `audit/index.md` preserves exactly one `{{AUDIT_CATEGORY_INDEX}}` marker;
 - the consumer overlay never deletes or rewrites central sources; replacing a shared-only file requires a `description` explaining the repository-specific reason.
 
-## 8. Maintaining packs and checklists
+## 7. Maintaining packs and checklists
 
 All pack authoring follows [`AUTHORING.md`](AUTHORING.md): strict professional quality bar, kind-universal vs repository-conformance checks, outcome-based criteria (no implementation paths or repository decisions inside criteria), mandatory platinum aims (`Target: reach`) where a higher target exists, coverage matrix/non-applicability justification, evidence feasibility and the pre-acceptance authoring checklist.
 

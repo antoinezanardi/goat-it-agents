@@ -59,7 +59,7 @@ This guide owns repository layout, placement, the template↔harness mapping, pl
 
 ### 2.2 Placement of new things
 
-- New agent: `templates/agents/<id>.md`, plus the canonical agent-ID enums in the profile schema (`agents.enabled`, `defaultAgent`, `models.agents` keys and `deviations.agent`) and coverage in the validator fixtures.
+- New agent: `templates/agents/<id>.md`, plus the canonical agent-ID enums in the profile schema (`agents.enabled`, `defaultAgent`, `models.agents` keys and `deviations.agent`), coverage in the validator fixtures, and — for a visible primary-capable agent — a matching `allOf` `if`/`then` membership branch in `schemas/repo-profile.schema.json` (only visible primary-capable agents belong in `defaultAgent`).
 - New skill: `templates/skills/<id>/SKILL.md` (plus `references/` and assets when stack-specific).
 - New command: `templates/commands/<name>.md`, plus the `slashCommands` enum in the profile schema.
 - Rulebook content: `goat-rulebook/` following [`goat-rulebook/AUTHORING.md`](../goat-rulebook/AUTHORING.md).
@@ -123,9 +123,9 @@ Exact commands live in `goat-it-agents.json` `scripts`; the gatekeeper runs the 
 
 ## 8. Regenerating this repository's harness
 
-The self-profile `goat-it-agents.json` (`repo.kind: meta`, `repo.baseBranch: main`) drives manual generation of this repository's harness from `templates/`. The adaptation prompt is not implemented yet and there is no lock file or template-to-harness sync check (accepted risks §7), so the result is allowed to be imperfect. Re-run after every template change:
+The self-profile `goat-it-agents.json` (`repo.kind: meta`, `repo.baseBranch: main`) drives manual generation of this repository's harness from `templates/`. The adaptation prompt is not implemented yet and there is no lock file or template-to-harness sync check (accepted risks §7), so the result is allowed to be imperfect. Re-run after every template change and after any change to self-profile values used by templates or generation (the §4 placeholder sources plus `agents.enabled` and `models.agents`; for example a `models.default` change requires regenerating the managed `opencode.json` `model` key):
 
-1. For every agent in `agents.enabled`: take `templates/agents/<id>.md`, resolve the placeholders used there from the self-profile (table §4) and write `.opencode/agents/<id>.md`; change nothing else. Never empty `.opencode/agents/` mid-change: rewrite files in place.
+1. For every agent in `agents.enabled`: take `templates/agents/<id>.md`, resolve the placeholders used there from the self-profile (table §4), and apply the optional per-agent model override: if `models.agents` has an entry for `<id>`, set a top-level `model: <value>` field in the generated agent's YAML frontmatter (for example immediately after `description`, replacing any existing `model:`); when no `models.agents` entry exists for `<id>`, add no `model` field so model inheritance is preserved. Write the result to `.opencode/agents/<id>.md`; leave the rest of the template unchanged. After all enabled agents are written in place, delete any stale `.opencode/agents/<id>.md` whose `<id>` is not in `agents.enabled` (the directory is generated and must contain enabled agents only). Never empty `.opencode/agents/` mid-change: write enabled files in place first, then remove stale files.
 2. Root `opencode.json`: resolve `templates/opencode.json` placeholders `{{model}}`, `{{small_model}}`, `{{default_agent}}` from the required profile fields `models.default`, `models.small` and `defaultAgent`, plus any repository-specific keys (none today); the result contains concrete values, no placeholders.
 3. `AGENTS.md`: replace the text between `<!-- goat-it-agents:managed:start source=templates/shared-rules.md -->` and `<!-- goat-it-agents:managed:end -->` with `templates/shared-rules.md` verbatim (byte-identical, no extra lines); the meta sections outside the markers are maintained by hand.
 
