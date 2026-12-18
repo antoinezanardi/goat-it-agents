@@ -4,7 +4,7 @@
   "repo": {
     "slug": "goat-it-agents",
     "kind": "meta",
-    "description": "Canonical Goat It agents, skills, commands, Goat Rulebook and adaptation reference repository.",
+    "description": "Canonical Goat It agents, skills, commands, Goat Rulebook and adaptation reference repository",
     "baseBranch": "main",
     "stack": {
       "language": "Markdown/YAML/JSON",
@@ -27,6 +27,7 @@
       "receiving-code-review"
     ]
   },
+  "defaultAgent": "orchestrator",
   "skills": {
     "enabled": [
       "brainstorming",
@@ -38,13 +39,17 @@
     ]
   },
   "scripts": {
-    "validateRulebook": "jq empty goat-rulebook/registry.json schemas/repo-profile.schema.json schemas/goat-rulebook-registry.schema.json schemas/goat-rulebook-pack.schema.json schemas/goat-rulebook-overlay.schema.json goat-rulebook/packs/goat-it-api/manifest.json scripts/permissions-fixtures.json",
-    "validatePermissions": "python3 scripts/validate-permissions.py"
+    "validateRulebook": "jq empty goat-rulebook/registry.json schemas/repo-profile.schema.json schemas/goat-rulebook-registry.schema.json schemas/goat-rulebook-pack.schema.json schemas/goat-rulebook-overlay.schema.json goat-rulebook/packs/goat-it-api/manifest.json scripts/templates/agents-permissions-fixture.json",
+    "validatePermissions": "python3 scripts/templates/validate-agents-permissions.py"
   },
   "qualityGate": [
     "validateRulebook",
     "validatePermissions"
   ],
+  "models": {
+    "default": "opencode-go/deepseek-v4.1-flash",
+    "small": "opencode-go/deepseek-v4.1-flash"
+  },
   "memory": {
     "enabled": true,
     "wing": "wing_project_goat_it_agents",

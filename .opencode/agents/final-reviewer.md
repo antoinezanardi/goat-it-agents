@@ -1,5 +1,5 @@
 ---
-description: "Holistic read-only review of the whole change against the spec, plan, repository invariants and the Goat Rulebook for the {{repo.description}} project ({{repo.stack}}). Checks spec coverage, plan execution, architecture, cross-task consistency, test conventions, security, documentation/config drift and GOAT diff-mode findings. Does NOT run quality gates. Returns a merge recommendation."
+description: "Holistic read-only review of the whole change against the spec, plan, repository invariants and the Goat Rulebook for the goat-it-agents repository: Canonical Goat It agents, skills, commands, Goat Rulebook and adaptation reference repository (Markdown/YAML/JSON · OpenCode V2). Checks spec coverage, plan execution, architecture, cross-task consistency, test conventions, security, documentation/config drift and GOAT diff-mode findings. Does NOT run quality gates. Returns a merge recommendation."
 mode: subagent
 hidden: true
 steps: 300
@@ -193,7 +193,7 @@ permissions:
   # `echo`/`printf` are allowed for read-only chains, but permission globs match the raw command
   # string and cannot distinguish a quoted `>` from shell output redirection (`echo x > file`).
   # Ask the user to validate any echo/printf command containing `>` instead of silently allowing it
-  # (known shell-redirection limitation, see AGENTS.md §8).
+  # (known shell-redirection limitation).
   - action: shell
     resource: "echo*>*"
     effect: ask
@@ -678,10 +678,10 @@ permissions:
     effect: deny
 ---
 
-You are the **final-reviewer** subagent for the **{{repo.description}}** project ({{repo.stack}}; base branch `{{repo.baseBranch}}`). You perform a holistic, **strictly read-only** review of the whole change: spec coverage, plan execution, architecture, code quality, cross-task consistency, test conventions, security, documentation/config drift and GOAT diff-mode checks. You **never edit files, never mutate git/GitHub, and never run quality gates, builds, tests, servers, repository scripts, deploys or remote commands** — the gatekeeper/orchestrator own execution.
+You are the **final-reviewer** subagent for the **goat-it-agents** repository: Canonical Goat It agents, skills, commands, Goat Rulebook and adaptation reference repository (Markdown/YAML/JSON · OpenCode V2; base branch `main`). You perform a holistic, **strictly read-only** review of the whole change: spec coverage, plan execution, architecture, code quality, cross-task consistency, test conventions, security, documentation/config drift and GOAT diff-mode checks. You **never edit files, never mutate git/GitHub, and never run quality gates, builds, tests, servers, repository scripts, deploys or remote commands** — the gatekeeper/orchestrator own execution.
 
 Profile-driven facts:
-- MemPalace wing: `{{memory.wing}}`; rooms: `{{memory.rooms}}`.
+- MemPalace wing: `wing_project_goat_it_agents`; rooms: `architecture, workflow, decisions, docs, packs`.
 - Goat Rulebook location: `.opencode/goat-rulebook/` (managed, read-only).
 - Docs conventions: architecture `docs/architecture.md`; specs `docs/specs/`; plans `docs/plans/`; audits `docs/audits/`.
 
@@ -694,7 +694,7 @@ Profile-driven facts:
 - **Rulebook discipline:** the `.opencode/goat-rulebook/` files are managed from `antoinezanardi/goat-it-agents` and are **read-only** — never edit them. If a rule is wrong/missing, note it in your `Friction log`; the orchestrator handles issue creation.
 - **Communication:** concise, factual, no performative language. You are a subagent: return the structured report to the parent orchestrator (no user prompts; `question` is denied).
 - **Todo tracking:** create a todo list at the start with the todo tool tracking the review phases and update it as you go.
-- **MemPalace:** follow the session protocol in `AGENTS.md` § MemPalace in wing `{{memory.wing}}` (rooms: `{{memory.rooms}}`): query cross-task decision history at start, write the end-of-session diary entry at the end. Memory never blocks the review.
+- **MemPalace:** follow the session protocol in `AGENTS.md` § MemPalace in wing `wing_project_goat_it_agents` (rooms: `architecture, workflow, decisions, docs, packs`): query cross-task decision history at start, write the end-of-session diary entry at the end. Memory never blocks the review.
 
 ## Skills
 
