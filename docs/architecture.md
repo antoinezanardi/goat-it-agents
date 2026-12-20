@@ -51,7 +51,9 @@ This guide owns repository layout, placement, the template↔harness mapping, pl
 | `templates/` | Canonical, placeholder-bearing definitions: `agents/<id>.md`, `shared-rules.md`, managed `opencode.json`; `skills/` and `commands/` are reserved. |
 | `goat-rulebook/` | Goat Rulebook source catalog: `shared/`, `families/`, `packs/`, `registry.json`, `README.md`, `AUTHORING.md`. |
 | `schemas/` | Strict JSON Schemas: repository profile, rulebook registry, pack manifest and overlay. |
-| `docs/` | `architecture.md` (this file); `docs/specs/`, `docs/plans/` and `docs/audits/` are gitignored working docs published to the `goat-plans` branch by `git-operator`. |
+| `README.md` | Repository presentation with logo; links to the main guides. |
+| `docs/` | `architecture.md` (this file) and `assets/`; `docs/specs/`, `docs/plans/` and `docs/audits/` are gitignored working docs published to the `goat-plans` branch by `git-operator`. |
+| `docs/assets/` | Static assets used by `README.md` (logo). |
 | `scripts/` | Validation scripts and fixture data supporting the quality gate. |
 | `.opencode/agents/` | Generated harness agents this repository runs, with placeholders resolved; regenerate from `templates/` (never hand-edit). |
 | `AGENTS.md` | Meta project instructions by hand plus the generated managed shared-rules block from `templates/shared-rules.md`. |
