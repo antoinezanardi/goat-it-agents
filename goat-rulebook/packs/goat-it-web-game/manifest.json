@@ -1,0 +1,460 @@
+{
+  "$schema": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/goat-rulebook-pack.schema.json",
+  "schemaVersion": 1,
+  "slug": "goat-it-web-game",
+  "kind": "web",
+  "family": "web",
+  "description": "Goat It web game — Goat Audit pack (20 categories, 1048 checks, 207 Core, 40 Target: reach aims).",
+  "files": {
+    "audit/index.md": [
+      "shared/audit/index.md",
+      "packs/goat-it-web-game/audit/index.md"
+    ],
+    "audit/evidence.md": [
+      "shared/audit/evidence.md",
+      "packs/goat-it-web-game/audit/evidence.md"
+    ],
+    "audit/triage.md": [
+      "shared/audit/triage.md"
+    ],
+    "audit/templates/full-audit-report.md": [
+      "shared/audit/templates/full-audit-report.md"
+    ],
+    "audit/templates/triage-templates.md": [
+      "shared/audit/templates/triage-templates.md"
+    ]
+  },
+  "audit": {
+    "categories": [
+      {
+        "code": "SEC",
+        "name": "Application security",
+        "reference": "packs/goat-it-web-game/audit/references/sec-application-security.md",
+        "decisionDocs": [
+          "docs/security.md"
+        ],
+        "diffTriggers": [
+          "server/middleware/**",
+          "server/api/**",
+          "server/plugins/csp-nonce/**",
+          "server/plugins/env-validation/**",
+          "server/utils/security/**",
+          "server/utils/goat-it-api/**",
+          "server/utils/rate-limit/**",
+          "shared/schemas/**",
+          "nuxt.config.ts",
+          "app/**/*.vue",
+          "app/plugins/**",
+          "envs/**",
+          "sentry.*.config.ts",
+          "tests/acceptance/features/security/**"
+        ]
+      },
+      {
+        "code": "SUP",
+        "name": "Supply chain & dependencies",
+        "reference": "packs/goat-it-web-game/audit/references/sup-supply-chain.md",
+        "decisionDocs": [
+          "docs/security.md"
+        ],
+        "diffTriggers": [
+          "package.json",
+          "pnpm-lock.yaml",
+          "pnpm-workspace.yaml",
+          ".github/renovate.json"
+        ]
+      },
+      {
+        "code": "CICD",
+        "name": "CI/CD, release & repository governance",
+        "reference": "packs/goat-it-web-game/audit/references/cicd-ci-cd-release.md",
+        "decisionDocs": [
+          "docs/ci-cd.md"
+        ],
+        "diffTriggers": [
+          ".github/**",
+          "configs/semantic-release/**",
+          "configs/commitlint/**",
+          "configs/validate-branch-name/**",
+          "configs/lint-staged/**",
+          ".husky/**",
+          "sonar-project.properties",
+          ".coderabbit.yaml"
+        ]
+      },
+      {
+        "code": "PLAT",
+        "name": "Runtime platform (containers, config, deployment)",
+        "reference": "packs/goat-it-web-game/audit/references/plat-runtime-platform.md",
+        "decisionDocs": [
+          "docs/operations.md"
+        ],
+        "diffTriggers": [
+          "Dockerfile",
+          ".dockerignore",
+          "docker/**",
+          "envs/**",
+          "configs/node/**",
+          "server/plugins/**",
+          "server/routes/**",
+          "server/utils/env/**",
+          "server/utils/runtime-config/**",
+          "nuxt.config.ts",
+          "scripts/**"
+        ]
+      },
+      {
+        "code": "OPS",
+        "name": "Observability & operations",
+        "reference": "packs/goat-it-web-game/audit/references/ops-observability-operations.md",
+        "decisionDocs": [
+          "docs/operations.md"
+        ],
+        "diffTriggers": [
+          "sentry.*.config.ts",
+          "shared/utils/helpers/sentry/**",
+          "server/utils/logging/**",
+          "server/plugins/error-logging/**",
+          "server/routes/**",
+          "scripts/post-deploy-health-check.sh",
+          ".github/workflows/deploy-*.yml",
+          ".github/actions/health-check/**"
+        ]
+      },
+      {
+        "code": "REL",
+        "name": "Reliability & resilience",
+        "reference": "packs/goat-it-web-game/audit/references/rel-reliability-resilience.md",
+        "decisionDocs": [
+          "docs/operations.md"
+        ],
+        "diffTriggers": [
+          "server/api/**",
+          "server/utils/goat-it-api/**",
+          "server/middleware/02-api-rate-limit.middleware.ts",
+          "server/utils/logging/**",
+          "server/utils/runtime-config/**",
+          "server/plugins/error-logging/**",
+          "app/composables/**",
+          "app/stores/**",
+          "app/repositories/**",
+          "shared/schemas/**",
+          "shared/constants/**",
+          "shared/types/**"
+        ]
+      },
+      {
+        "code": "LOGIC",
+        "name": "Domain logic & data correctness",
+        "reference": "packs/goat-it-web-game/audit/references/logic-domain-logic.md",
+        "decisionDocs": [
+          "docs/game-logic.md"
+        ],
+        "diffTriggers": [
+          "app/composables/domain/**",
+          "app/stores/**",
+          "app/pages/**",
+          "app/components/domain/**",
+          "shared/utils/helpers/locale/**",
+          "shared/utils/helpers/question/**",
+          "shared/utils/helpers/question-theme/**",
+          "shared/schemas/question/**",
+          "shared/types/question.types.ts",
+          "shared/types/async-result.types.ts",
+          "shared/enums/cookie.enums.ts",
+          "shared/constants/goat-it-api.constants.ts",
+          "server/api/**",
+          "server/utils/goat-it-api/**",
+          "content/*/rules.md",
+          "content/*/changelog/*.md",
+          "CHANGELOG.md"
+        ]
+      },
+      {
+        "code": "PERF",
+        "name": "Performance",
+        "reference": "packs/goat-it-web-game/audit/references/perf-performance.md",
+        "decisionDocs": [
+          "docs/performance.md"
+        ],
+        "diffTriggers": [
+          "app/components/**",
+          "app/pages/**",
+          "app/layouts/**",
+          "app/composables/**",
+          "app/stores/**",
+          "app/utils/**",
+          "app/plugins/**",
+          "app/assets/css/**",
+          "app/App.vue",
+          "app/app.config.ts",
+          "server/middleware/**",
+          "server/utils/security/**",
+          "nuxt.config.ts",
+          "content.config.ts",
+          "public/**",
+          "configs/size-limit/**",
+          "scripts/bundle-size/**",
+          ".github/actions/bundle-size/**",
+          "sentry.client.config.ts"
+        ]
+      },
+      {
+        "code": "A11Y",
+        "name": "Accessibility",
+        "reference": "packs/goat-it-web-game/audit/references/a11y-accessibility.md",
+        "decisionDocs": [
+          "docs/accessibility.md"
+        ],
+        "diffTriggers": [
+          "app/**/*.vue",
+          "app/assets/**",
+          "app/app.config.ts",
+          "app/config/**",
+          "app/i18n/locales/**",
+          "tests/acceptance/features/**/*accessibility*"
+        ]
+      },
+      {
+        "code": "I18N",
+        "name": "Internationalization & localization",
+        "reference": "packs/goat-it-web-game/audit/references/i18n-internationalization.md",
+        "decisionDocs": [
+          "docs/i18n.md"
+        ],
+        "diffTriggers": [
+          "app/i18n/**",
+          "content/**",
+          "app/**/*.vue",
+          "nuxt.config.ts",
+          "shared/utils/helpers/locale/**",
+          "server/plugins/locale-detector/**",
+          "shared/utils/helpers/pwa/**"
+        ]
+      },
+      {
+        "code": "SEO",
+        "name": "SEO & social sharing",
+        "reference": "packs/goat-it-web-game/audit/references/seo-seo-social.md",
+        "decisionDocs": [
+          "docs/seo.md"
+        ],
+        "diffTriggers": [
+          "app/pages/**",
+          "app/layouts/**",
+          "app/App.vue",
+          "nuxt.config.ts",
+          "public/**",
+          "app/i18n/locales/*/seo.json",
+          "shared/utils/helpers/site/**"
+        ]
+      },
+      {
+        "code": "PWA",
+        "name": "PWA, offline & browser compatibility",
+        "reference": "packs/goat-it-web-game/audit/references/pwa-pwa-offline-compatibility.md",
+        "decisionDocs": [
+          "docs/pwa.md"
+        ],
+        "diffTriggers": [
+          "nuxt.config.ts",
+          "shared/utils/helpers/pwa/**",
+          "app/pages/offline/**",
+          "public/pwa/**",
+          "app/composables/ui/useConnectivityStatus/**",
+          "app/components/shared/ui/OfflineStatusIndicator/**",
+          "app/assets/css/**",
+          "app/App.vue"
+        ]
+      },
+      {
+        "code": "UX",
+        "name": "UX & interaction quality",
+        "reference": "packs/goat-it-web-game/audit/references/ux-ux-interaction.md",
+        "decisionDocs": [
+          "docs/ux.md"
+        ],
+        "diffTriggers": [
+          "app/**/*.vue",
+          "app/app.config.ts",
+          "app/config/**",
+          "app/assets/**",
+          "app/i18n/locales/**",
+          "app/composables/ui/**"
+        ]
+      },
+      {
+        "code": "ARCH",
+        "name": "Architecture & design",
+        "reference": "packs/goat-it-web-game/audit/references/arch-architecture.md",
+        "decisionDocs": [
+          "docs/architecture.md"
+        ],
+        "diffTriggers": [
+          "app/**",
+          "server/**",
+          "shared/**",
+          "scripts/**",
+          "tests/**",
+          "configs/**"
+        ]
+      },
+      {
+        "code": "STACK",
+        "name": "Framework & stack correctness",
+        "reference": "packs/goat-it-web-game/audit/references/stack-framework-stack.md",
+        "decisionDocs": [
+          "docs/architecture.md"
+        ],
+        "diffTriggers": [
+          "app/composables/**",
+          "app/pages/**",
+          "app/components/**",
+          "app/stores/**",
+          "app/utils/**",
+          "app/plugins/**",
+          "app/repositories/**",
+          "app/i18n/**",
+          "app/App.vue",
+          "server/api/**",
+          "server/utils/goat-it-api/**",
+          "server/utils/env/**",
+          "shared/schemas/**",
+          "shared/utils/helpers/sentry/**",
+          "content/**",
+          "Dockerfile",
+          "nuxt.config.ts",
+          "app/app.config.ts",
+          "content.config.ts",
+          "sentry.*.config.ts",
+          "package.json"
+        ]
+      },
+      {
+        "code": "CODE",
+        "name": "Code quality & conventions",
+        "reference": "packs/goat-it-web-game/audit/references/code-code-quality.md",
+        "decisionDocs": [
+          "docs/architecture.md"
+        ],
+        "diffTriggers": [
+          "**/*.ts",
+          "**/*.vue",
+          "tsconfig.json",
+          "eslint.config.ts",
+          "configs/eslint/**",
+          "oxlint.config.jsonc"
+        ]
+      },
+      {
+        "code": "TEST",
+        "name": "Testing & quality assurance",
+        "reference": "packs/goat-it-web-game/audit/references/test-testing-qa.md",
+        "decisionDocs": [
+          "docs/unit-testing.md",
+          "docs/acceptance-testing.md"
+        ],
+        "diffTriggers": [
+          "**/*.spec.ts",
+          "tests/**",
+          "configs/vitest/**",
+          "configs/cucumber/**"
+        ]
+      },
+      {
+        "code": "PRIV",
+        "name": "Privacy, compliance & legal",
+        "reference": "packs/goat-it-web-game/audit/references/priv-privacy-compliance.md",
+        "decisionDocs": [
+          "docs/privacy.md"
+        ],
+        "diffTriggers": [
+          "app/**/*cookie*",
+          "shared/enums/cookie.enums.ts",
+          "sentry.*.config.ts",
+          "shared/utils/helpers/sentry/**",
+          "server/utils/logging/**",
+          "app/pages/**",
+          "app/layouts/**",
+          "public/**",
+          "package.json"
+        ]
+      },
+      {
+        "code": "DOCS",
+        "name": "Documentation & developer experience",
+        "reference": "packs/goat-it-web-game/audit/references/docs-documentation-dx.md",
+        "decisionDocs": [
+          ".github/CONTRIBUTING.md"
+        ],
+        "diffTriggers": [
+          "docs/**",
+          "README.md",
+          ".github/*.md",
+          ".github/ISSUE_TEMPLATE/**",
+          "CHANGELOG.md",
+          "CODE_OF_CONDUCT.md",
+          "envs/.env.example",
+          "package.json"
+        ]
+      },
+      {
+        "code": "AGENT",
+        "name": "AI-agent tooling hygiene",
+        "reference": "packs/goat-it-web-game/audit/references/agent-agent-tooling.md",
+        "decisionDocs": [
+          "docs/architecture.md"
+        ],
+        "diffTriggers": [
+          "AGENTS.md",
+          ".opencode/**",
+          "opencode.json",
+          ".github/copilot-instructions.md",
+          ".coderabbit.yaml"
+        ]
+      }
+    ],
+    "bundles": {
+      "docs-agents": {
+        "description": "Documentation and AI-agent tooling hygiene (DOCS, AGENT).",
+        "categories": [
+          "DOCS",
+          "AGENT"
+        ]
+      },
+      "security-platform": {
+        "description": "Application security, supply chain, CI/CD, runtime platform, observability and reliability (SEC, SUP, CICD, PLAT, OPS, REL).",
+        "categories": [
+          "SEC",
+          "SUP",
+          "CICD",
+          "PLAT",
+          "OPS",
+          "REL"
+        ]
+      },
+      "product-experience": {
+        "description": "Domain logic, performance, accessibility, localization, SEO and PWA (LOGIC, PERF, A11Y, I18N, SEO, PWA).",
+        "categories": [
+          "LOGIC",
+          "PERF",
+          "A11Y",
+          "I18N",
+          "SEO",
+          "PWA"
+        ]
+      },
+      "engineering-quality": {
+        "description": "UX, architecture, stack, code quality, testing and privacy (UX, ARCH, STACK, CODE, TEST, PRIV).",
+        "categories": [
+          "UX",
+          "ARCH",
+          "STACK",
+          "CODE",
+          "TEST",
+          "PRIV"
+        ]
+      }
+    }
+  }
+}

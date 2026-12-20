@@ -111,7 +111,7 @@ The last three placeholders are used in `templates/opencode.json` to produce the
 
 The profile quality gate (`goat-it-agents.json` `qualityGate`) runs in order:
 
-1. `validateRulebook` — `jq empty` over the rulebook registry, schemas, API pack manifest and permission fixture.
+1. `validateRulebook` — `jq empty` over the rulebook registry, schemas, pack manifests (API and web-game) and the permission fixture.
 2. `validatePermissions` — `python3 scripts/templates/validate-agents-permissions.py`, validating the canonical templates (`templates/agents/*.md`, `templates/opencode.json`) against `scripts/templates/agents-permissions-fixture.json`.
 
 Exact commands live in `goat-it-agents.json` `scripts`; the gatekeeper runs the full gate at Definition of Done. There is no template-to-harness sync check and no lock file yet (accepted risk; revisit when the adaptation prompt exists).
