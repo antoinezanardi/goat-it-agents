@@ -97,6 +97,8 @@ A pack lists the modules it uses in `audit.modules`. Each module has one applica
 | `scripts` | keeps maintained automation scripts in a root `scripts/` folder, in any language |
 | `docs` | maintains human documentation |
 | `agent-tooling` | is developed with AI agents |
+| `broker` | deploys through the Goat It central deployment broker |
+| `sonarcloud` | analyzes code with SonarCloud |
 
 NestJS, MongoDB, PWA and SEO checks stay in packs (single user each), as does a check conditional on an optional tool inside a module (for example Playwright).
 

@@ -41,8 +41,6 @@ Security of the running Goat It API across authentication and authorization, inp
 
 - **[SEC-DATABASE-QUERY-REQUEST-OPERATOR-BARRIER] Database queries cannot receive request operators** — Request data reaches persistence only as validated scalar values or identifiers; no request-supplied key is interpreted as a query operator in a filter, update or aggregation pipeline.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/contexts/*/infrastructure/persistence/**`, `src/contexts/*/application/mappers/**`, `src/shared/application/dto/**` · Src: [7], [13], [14]
-- **[SEC-BODY-ROUTE-JSON-ACCEPTANCE] Body-bearing routes accept only JSON** — Only `application/json` is accepted on body-bearing methods; form-encoded, multipart and text bodies receive HTTP 415, and no route parses a content type it does not consume.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/server/**`, `src/contexts/*/infrastructure/http/controllers/**` · Src: [19], [2], [20]
 
 ## 3. HTTP security headers and response hardening
 
@@ -60,7 +58,7 @@ Security of the running Goat It API across authentication and authorization, inp
 - **[SEC-REQUEST-TIMEOUT-LIMITS-EXPLICIT] Request limits and timeouts are explicit or recorded** — Request body limit and request or connection timeouts are either configured explicitly for an internet-facing API or recorded as deliberate reliance on the adapter defaults in the operations guide, the documented default sizes being the reference.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/server/server.ts`, `docs/operations.md` · Src: [19], project: docs/operations.md
 - **[SEC-THROTTLED-RESPONSE-429-CONTRACT] Throttled responses return the documented 429 contract** — A throttled request returns HTTP 429 with Retry-After in seconds and the shared error envelope, never a 500, an empty body or a silent drop.
-  Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/infrastructure/api/server/**`, `src/app/filters/global-exception/**` · Src: [23], [2]
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/infrastructure/api/server/**`, `src/app/filters/global-exception/**` · Src: [22], [2]
 
 ## 5. Secrets and configuration
 
@@ -77,18 +75,18 @@ Security of the running Goat It API across authentication and authorization, inp
 ## 7. Error handling and information leakage
 
 - **[SEC-ERROR-BODY-CURATED-FIELDS-ONLY] Error bodies expose only curated fields** — Error bodies never contain stack traces, database or persistence-layer error text, file paths, query fragments, key material or raw infrastructure exception messages; only curated domain messages, HTTP labels, validation details and derived error codes are exposed.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/app/filters/global-exception/**`, `src/shared/infrastructure/http/errors/**` · Src: [21], [22], project: docs/api-contract.md, project: docs/security.md §Error handling
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/app/filters/global-exception/**`, `src/shared/infrastructure/http/errors/**` · Src: [20], [21], project: docs/api-contract.md, project: docs/security.md §Error handling
 - **[SEC-GLOBAL-EXCEPTION-FILTER-HTTP-ERROR] One global exception filter composes every HTTP error** — Every controller, use-case and repository error is composed into an HTTP error at one global catch-all boundary.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/app/filters/global-exception/**`, `src/app/app.module.ts` · Src: [21], project: docs/architecture.md
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/app/filters/global-exception/**`, `src/app/app.module.ts` · Src: [20], project: docs/architecture.md
 - **[SEC-DOMAIN-ERROR-CLIENT-ACTIONABLE-STATUS-MAPPING] Domain errors map only to client-actionable statuses** — The domain-error mapping table maps only client-actionable errors; every other domain error falls through to HTTP 500 with a recorded one-line justification.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/app/filters/global-exception/**`, `src/contexts/*/domain/errors/**` · Src: [21], project: docs/architecture.md
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/app/filters/global-exception/**`, `src/contexts/*/domain/errors/**` · Src: [20], project: docs/architecture.md
 - **[SEC-ERROR-CODE-CLASS-NAME-DERIVATION] Error codes derive from class names only** — Each response error code is the kebab-case error class name without the error suffix and never interpolates a message, identifier, user input, query, environment value or secret.
-  Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/shared/infrastructure/http/errors/**` · Src: [24], project: docs/security.md
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/shared/infrastructure/http/errors/**` · Src: [23], project: docs/security.md
 
 ## 8. Security logging
 
 - **[SEC-STRUCTURED-LOGGING-BOOTSTRAP-INSTALL] Structured logging is installed at bootstrap** — Structured JSON logging is installed at startup with buffered boot logs; production emits JSON while non-production may pretty-print, and boot and request logs share one pipeline.
-  Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/app/helpers/**`, `src/app/app.module.ts`, `src/infrastructure/api/server/server.ts` · Src: [25], [26]
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/app/helpers/**`, `src/app/app.module.ts`, `src/infrastructure/api/server/server.ts` · Src: [24], [25]
 
 ## Sources
 
@@ -111,10 +109,9 @@ Security of the running Goat It API across authentication and authorization, inp
 [17] OWASP HTTP Security Response Headers Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html (fetched 2026-11-04)
 [18] NestJS Helmet — https://docs.nestjs.com/security/helmet (fetched 2026-11-04; NestJS 12 docs)
 [19] Fastify Server Reference (bodyLimit, trustProxy, request limits) — https://fastify.dev/docs/latest/Reference/Server/ (fetched 2026-11-04; Fastify 5.12.8)
-[20] Fastify Recommendations — https://fastify.dev/docs/latest/Guides/Recommendations/ (fetched 2026-11-04; Fastify 5.12.8)
-[21] NestJS — Exception filters: https://docs.nestjs.com/exception-filters (fetched 2026-11-04)
-[22] GDPR.eu — Art. 5 GDPR: Principles relating to processing of personal data: https://gdpr.eu/article-5-how-to-process-personal-data/ (fetched 2026-11-04)
-[23] NestJS Rate Limiting — https://docs.nestjs.com/security/rate-limiting (fetched 2026-11-04; NestJS 12 docs)
-[24] OWASP Error Handling Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html (fetched 2026-11-04)
-[25] nestjs-pino — https://github.com/iamolegga/nestjs-pino (fetched 2026-11-04; nestjs-pino 5.3.1)
-[26] pino Redaction — https://github.com/pinojs/pino/blob/main/docs/redaction.md (fetched 2026-11-04; pino 10.3.1)
+[20] NestJS — Exception filters: https://docs.nestjs.com/exception-filters (fetched 2026-11-04)
+[21] GDPR.eu — Art. 5 GDPR: Principles relating to processing of personal data: https://gdpr.eu/article-5-how-to-process-personal-data/ (fetched 2026-11-04)
+[22] NestJS Rate Limiting — https://docs.nestjs.com/security/rate-limiting (fetched 2026-11-04; NestJS 12 docs)
+[23] OWASP Error Handling Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html (fetched 2026-11-04)
+[24] nestjs-pino — https://github.com/iamolegga/nestjs-pino (fetched 2026-11-04; nestjs-pino 5.3.1)
+[25] pino Redaction — https://github.com/pinojs/pino/blob/main/docs/redaction.md (fetched 2026-11-04; pino 10.3.1)

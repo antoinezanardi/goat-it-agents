@@ -4,7 +4,7 @@
   "slug": "goat-it-web-game",
   "kind": "web",
   "family": "web",
-  "description": "Goat It web game — Goat Audit pack (20 categories, 1083 checks, 207 Core).",
+  "description": "Goat It web game — Goat Audit pack (20 categories).",
   "files": {
     "audit/index.md": [
       "shared/audit/index.md",
@@ -25,7 +25,7 @@
     ]
   },
   "audit": {
-    "modules": ["core", "github", "ci-cd", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "nuxt", "web-ui", "testing"],
+    "modules": ["core", "github", "ci-cd", "broker", "sonarcloud", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "nuxt", "web-ui", "testing"],
     "categories": [
       {
         "code": "SEC",

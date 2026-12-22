@@ -52,6 +52,8 @@
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [7]
 - **[CICD-RELEASE-PUBLICATION-BRANCH-SCOPED] Release publication runs only from the release branch** — The release publication job runs only on pushes to the release branch, checks out without persisted credentials and authenticates through a dedicated release token.
   Evidence: `static` · Diff: ✓ · Severity: high · Src: [1], [6]
+- **[CICD-RELEASE-BRANCH-SOURCE-INTEGRATION-ENFORCED] Release branch rejects non-integration pull requests** — When the documented release model uses an integration and release branch, the release-branch protection workflow fails every pull request into the release branch whose head is not the integration branch, and no workflow merges into the release branch from another branch.
+  Evidence: `static` · Diff: ✓ · Severity: high · Src: [5], project: @decision
 - **[CICD-RELEASE-GATED-BY-GATES] Release is gated by green quality jobs** — The release publication job depends on the blocking quality jobs of the same run and commit, so a failing release branch never publishes a tag, a release or a production deploy.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [1], [6]
 - **[CICD-COMMIT-TYPE-SEMVER-INCREMENT-POLICY] Commit types map to documented version increments** — Release rules map commit types to semantic version increments per the documented policy: features to minor, fixes to patch and breaking changes, signalled by the documented commit markers, to major; any additional releasing type is a documented choice.
@@ -60,10 +62,12 @@
   Evidence: `command` · Diff: ✗ · Severity: high · Src: [6], [8], [7], project: @decision
 - **[CICD-RELEASE-TAGS-PROTECTED] Release tags are protected** — A tag ruleset restricts creation, update and deletion of release tags to the release automation identity.
   Evidence: `command` · Diff: ✗ · Severity: medium · Src: [10], [6]
-- **[CICD-RELEASE-VERSION-CHANGELOG-PRETAG-COMMIT] Release version and changelog are committed before tagging** — The release version and generated changelog reach the release branch through a reviewed pull request before the tag is created, so the release pull request, tag and changelog heading name the same version and release publication pushes no release commit.
+- **[CICD-RELEASE-VERSION-CHANGELOG-PRETAG-COMMIT] Release version and changelog are committed before tagging** — When the documented release model uses an integration and release branch, the release version commit and generated changelog originate on the integration branch and reach the release branch through the release pull request before the tag is created, so the release pull request, tag and changelog heading name the same version and release publication pushes no release commit.
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [9], [7]
-- **[CICD-RELEASE-PROCESS-DOCUMENTED] Release process is documented end to end** — The documented release process covers the chain from commit through release pull request, release publication and, as the documented deployment model requires, image build and production deploy, including the branch rules, who may release and a link to the rollback procedure.
+- **[CICD-RELEASE-PROCESS-DOCUMENTED] Release process is documented end to end** — The documented release process covers the chain from Conventional commit through release pull request, release publication, and the documented deployment model's image build and production deploy, including the branch rules, the release authority and a link to the rollback procedure.
   Evidence: `static` · Diff: ✓ · Severity: high · Src: [6], [11], project: @decision
+- **[CICD-RELEASE-BRANCH-SYNCED-BACK] Released state is synced back to the integration branch** — When the documented release model uses an integration and release branch, after a published release the release workflow syncs the released state back to the integration branch through a pull request without direct pushes, using a Conventional Commit message, so release tags stay reachable, and a merge conflict fails the job instead of forcing the push.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Src: [1], [9], project: @decision
 
 ## Deploy safety and credentials
 
@@ -86,7 +90,7 @@
 
 - **[CICD-COMMIT-MESSAGE-HOOK-VALIDATION] Commit messages are validated at commit time** — The commit-message hook validates the edited message against the configured Conventional Commits rules, which extend the Conventional Commits preset, and enforces the documented commit-message rules.
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [9], [13], project: @decision
-- **[CICD-PRECOMMIT-HOOK-LOCAL-GATES] Pre-commit hook runs the documented local gates** — The pre-commit hook executes the documented local gate sequence in order, failing fast through the repository package manager, scoped to staged changes where the policy says so, through the same scripts CI runs.
+- **[CICD-PRECOMMIT-HOOK-LOCAL-GATES] Pre-commit hook runs the documented local gates** — The pre-commit hook executes the documented local gate sequence in order, including branch-name validation, staged-file fixes, type checking and the unit tests affected by the staged files, failing fast through the repository package manager, scoped to staged changes where the policy says so, through the same scripts CI runs.
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [6], [17], project: @decision
 - **[CICD-PULL-REQUEST-CI-HOOK-RULES] Pull-request CI re-enforces the hook rules** — Because local hooks can be skipped, a pull-request job validates the head branch name and the commit messages of the pull-request range against the hook rules.
   Evidence: `static` · Diff: ✓ · Severity: high · Src: [9], [13], project: @decision

@@ -25,6 +25,12 @@
         ".github/workflows/build.yml"
       ]
     },
+    "CICD-BROKER-DISPATCH-INPUTS-PASSED-SAFELY": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        "scripts/ci/service-deploy/dispatch-service-deploy.sh"
+      ]
+    },
     "CICD-BUILD-PROVENANCE-SLSA-L3": {
       "look": [
         ".github/workflows/docker-build-and-push.yml",
@@ -65,6 +71,19 @@
         "configs/semantic-release/**"
       ]
     },
+    "CICD-DEPLOY-APP-KEY-MATERIAL-CONTAINED": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/create-shepherd-token/action.yml"
+      ]
+    },
+    "CICD-DEPLOY-BROKER-ONLY-NO-HOST-CREDENTIALS": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/create-shepherd-token/**",
+        "scripts/ci/service-deploy/dispatch-service-deploy.sh"
+      ]
+    },
     "CICD-DEPLOY-BY-IMMUTABLE-DIGEST": {
       "look": [
         ".github/workflows/deploy-*.yml",
@@ -74,6 +93,32 @@
       ],
       "projectDocs": [
         "docs/operations.md"
+      ]
+    },
+    "CICD-DEPLOY-IDENTITY-RESTRICTED": {
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "CICD-DEPLOY-JOBS-USE-ENVIRONMENTS": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        "scripts/ci/service-deploy/dispatch-service-deploy.sh"
+      ]
+    },
+    "CICD-ENVIRONMENT-ADMIN-BYPASS-DISABLED": {
+      "projectDocs": [
+        "docs/ci-cd.md"
+      ]
+    },
+    "CICD-ENVIRONMENT-APPROVAL-RULE": {
+      "projectDocs": [
+        "docs/ci-cd.md"
+      ]
+    },
+    "CICD-ENVIRONMENT-PROTECTION-RULES": {
+      "projectDocs": [
+        "docs/ci-cd.md"
       ]
     },
     "CICD-HOOK-INSTALL-OUTSIDE-CI-PROTECTED": {
@@ -189,6 +234,18 @@
         "semantic-release 26.0.1"
       ]
     },
+    "CICD-RELEASE-BRANCH-SOURCE-INTEGRATION-ENFORCED": {
+      "look": [
+        ".github/workflows/protect-main-branch.yml"
+      ]
+    },
+    "CICD-RELEASE-BRANCH-SYNCED-BACK": {
+      "look": [
+        ".github/workflows/release-creation.yml",
+        ".github/workflows/prepare-release.yml",
+        ".github/workflows/upsert-pr-release.yml"
+      ]
+    },
     "CICD-RELEASE-CONTENT-CACHE-ISOLATED": {
       "look": [
         ".github/workflows/upsert-pr-release.yml",
@@ -222,6 +279,7 @@
     "CICD-RELEASE-VERSION-CHANGELOG-PRETAG-COMMIT": {
       "look": [
         "configs/semantic-release/**",
+        ".github/workflows/release-creation.yml",
         ".github/workflows/upsert-pr-release.yml",
         ".github/workflows/prepare-release.yml",
         "scripts/release/prepare-release-commit.sh",
@@ -278,6 +336,12 @@
         "docs/scripts.md"
       ]
     },
+    "CICD-SONAR-SAME-COMMIT-COVERAGE": {
+      "look": [
+        ".github/actions/sonarcloud/action.yml",
+        "sonar-project.properties"
+      ]
+    },
     "CICD-STATIC-SECURITY-ANALYSIS-PULL-REQUEST-RELEASE": {
       "look": [
         ".github/workflows/build.yml",
@@ -320,6 +384,11 @@
       "look": [
         ".github/workflows/*.yml",
         ".github/workflows/**"
+      ]
+    },
+    "PLAT-ACCEPTANCE-DATABASE-PINNED-HEALTHCHECK-AWAITED": {
+      "look": [
+        "docker/goat-it-api-acceptance-tests/**"
       ]
     },
     "PLAT-BASE-IMAGE-NOT-EOL": {
@@ -614,11 +683,22 @@
         "src/infrastructure/api/server/throttler/**"
       ]
     },
+    "SEC-ABUSE-NO-UPSTREAM-FAN-OUT": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
     "SEC-BASELINE-SECURITY-HEADER-COVERAGE": {
       "look": [
         "src/infrastructure/api/server/**",
         "src/app/app.module.ts",
         "tests/acceptance/features/**"
+      ]
+    },
+    "SEC-BODY-ROUTE-JSON-ACCEPTANCE": {
+      "look": [
+        "src/infrastructure/api/server/**",
+        "src/contexts/*/infrastructure/http/controllers/**"
       ]
     },
     "SEC-BUSINESS-ROUTE-RATE-LIMIT": {
@@ -754,7 +834,42 @@
         "src/infrastructure/api/server/**"
       ]
     },
+    "SEC-OUTBOUND-ENCODED-PATH-SEGMENTS": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "SEC-OUTBOUND-FAILURES-NOT-REFLECTED": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
     "SEC-OUTBOUND-FIXED-DESTINATION": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "SEC-OUTBOUND-HEADER-ALLOWLIST": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "SEC-OUTBOUND-REDIRECTS-REFUSED": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "SEC-OUTBOUND-RESPONSE-SIZE-CAPPED": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "SEC-OUTBOUND-RESPONSES-VALIDATED": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "SEC-OUTBOUND-VALIDATED-BASE-URL": {
       "look": [
         "src/**/*.ts"
       ]

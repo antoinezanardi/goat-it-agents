@@ -24,6 +24,8 @@
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [2], [7]
 - **[SEC-REQUEST-REGEX-CATASTROPHIC-BACKTRACKING-GUARD] Patterns applied to request data avoid catastrophic backtracking** — Every regular expression applied to request data or upstream strings has no nested or overlapping quantifiers and runs on length-bounded input, and no user input is compiled into a regular expression at runtime.
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [8], [3]
+- **[SEC-BODY-ROUTE-JSON-ACCEPTANCE] Body-bearing routes accept only JSON** — Body-bearing routes accept only `application/json` and answer HTTP 415 otherwise; form-encoded, multipart and text bodies are rejected and no route parses a content type it does not consume.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Src: [43], [30], [2], [35]
 
 ## HTTP security headers and response hardening
 
@@ -66,7 +68,7 @@
 
 ## Error handling and information leakage
 
-- **[SEC-UNEXPECTED-ERROR-GENERIC-500] Unexpected errors return a generic 500** — Every uncaught failure follows the documented containment path: only client-actionable domain errors and validation issues reach the client with their message, and every unknown or unmapped error is logged and returns HTTP 500 with the documented generic body and no stack, file path, dependency name, query or original message, while server logs carry only the documented non-request-derived error identity.
+- **[SEC-UNEXPECTED-ERROR-GENERIC-500] Unexpected errors return a generic 500** — Every uncaught failure follows the documented containment path: only client-actionable domain errors and validation issues reach the client with their message, and every unknown or unmapped error is logged and returns HTTP 500 with the documented generic body, including its documented error code, and no stack, file path, dependency name, query or original message, while server logs carry only the documented non-request-derived error identity.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [4], [29], [37], [47], project: @decision
 - **[SEC-PRODUCTION-404-500-INTERNAL-LEAKAGE-ABSENCE] Production error responses leak no internals** — On the production build, forced 404 and 500 responses on every response family contain no stack trace, source path, framework or runtime version, environment name, request header, database or persistence error text, query fragment, file path, raw infrastructure message or upstream body.
   Evidence: `runtime` · Diff: ✗ · Core: ✓ · Severity: high · Src: [4], [15], [29], project: @decision
@@ -83,7 +85,7 @@
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Src: [17], [15], [14], [38], [39], project: @decision
 - **[SEC-LOGGER-REDACTION-CREDENTIAL-PATHS] Logging configuration enforces allow-list and redaction** — Logging configuration enforces an allow-list and redaction policy covering every documented sensitive field (including authorization, cookie, token, API-key, client-address and user-agent fields), at top level and under request and header objects, so none reaches log output by default.
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [17], [14], [40], [41], [15], project: @decision
-- **[SEC-SECURITY-EVENT-STRUCTURED-LOGGING] Security-relevant events are logged** — Every documented security-relevant event, including for example rate-limit, request-guard, validation and authentication rejections, emits a named structured record with status and route, sampled or aggregated when noisy and containing no secret.
+- **[SEC-SECURITY-EVENT-STRUCTURED-LOGGING] Security-relevant events are logged** — Every documented security-relevant event, including for example rate-limit, request-guard, validation and authentication rejections, upstream authentication failures, refused redirects and schema drift, emits a named structured record with status and route, sampled or aggregated when noisy and containing no secret.
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [17], [15], [48], [8], project: @decision
 - **[SEC-LOGGING-INJECTION-SAFE] Logs are injection safe** — User and upstream values are logged as structured fields, never concatenated into message strings, and free-text fields pass a format check so CR/LF cannot forge log entries.
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [15]
@@ -92,6 +94,22 @@
 
 - **[SEC-OUTBOUND-FIXED-DESTINATION] Outbound destinations are fixed by configuration** — Server code issues outbound requests only to configured destinations; no handler fetches a URL, host, port or scheme derived from request data.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Src: [18], [13]
+- **[SEC-OUTBOUND-VALIDATED-BASE-URL] Validated upstream base URL** — When the server calls an upstream, the upstream base URL is required, parsed as an absolute URL and `https:` in production (loopback and internal hosts exempt), and an invalid value aborts server boot.
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [18], [1], [13], project: @decision
+- **[SEC-OUTBOUND-ENCODED-PATH-SEGMENTS] Encoded upstream path segments** — When the server calls an upstream, upstream paths are built from constants with every segment percent-encoded and no request value concatenated into the path, so `..`, `%2e%2e` and `//` cannot escape the upstream base prefix.
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [18], [49], project: @decision
+- **[SEC-OUTBOUND-REDIRECTS-REFUSED] Upstream redirects refused** — When the server calls an upstream, upstream calls refuse redirects, so the upstream credential header never follows a cross-origin redirect.
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [18], project: @decision
+- **[SEC-OUTBOUND-HEADER-ALLOWLIST] Outbound header allowlist** — When the server calls an upstream, the upstream request carries only the documented allowlisted headers; client `Cookie`, `Authorization`, `Host` and `X-Forwarded-*` headers are never forwarded wholesale.
+  Evidence: `static` · Diff: ✓ · Severity: high · Src: [18], [14], project: @decision
+- **[SEC-OUTBOUND-FAILURES-NOT-REFLECTED] Upstream failures not reflected** — When the server calls an upstream, upstream status text, body, headers and messages are never forwarded verbatim; upstream authentication failures become a generic gateway error without detail, and only a schema-validated upstream error code (plus `Retry-After` on `429`) passes through.
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [4], [14], project: @decision
+- **[SEC-OUTBOUND-RESPONSES-VALIDATED] Upstream responses validated** — When the server calls an upstream, every upstream payload is parsed with its schema before mapping; only unrecognized-key drift is stripped, and any other mismatch becomes the documented gateway error.
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [1], [2], project: @decision
+- **[SEC-OUTBOUND-RESPONSE-SIZE-CAPPED] Upstream response size capped** — When the server calls an upstream, the upstream response body is size-capped before parsing, or the uncapped size is documented as a known limitation with its compensating controls.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Src: [18], [3], project: @decision
+- **[SEC-ABUSE-NO-UPSTREAM-FAN-OUT] No upstream fan-out** — When the server calls an upstream, one client request triggers at most one upstream call plus the documented bounded retries, non-idempotent calls are never multiplied, and no handler loops over a client-supplied array issuing upstream requests.
+  Evidence: `static` · Diff: ✓ · Severity: high · Src: [8], [13], project: @decision
 - **[SEC-WEB-NO-OPEN-REDIRECT] No open redirect** — No request-supplied, query or cookie value reaches a redirect or navigation sink without a same-origin allowlist, and external navigation receives constants only.
   Evidence: `static` · Diff: ✓ · Severity: high · Src: [10], project: @decision
 - **[SEC-WEB-CSRF-POSTURE] CSRF posture** — Every state-changing endpoint requires a non-CORS-safelisted content type, and no cookie is the sole authorization for a write.
@@ -154,3 +172,4 @@
 [46] Google SRE Book, Ch. 22 — Addressing Cascading Failures — https://sre.google/sre-book/addressing-cascading-failures/ — fetched 2026-10-31 (2017)
 [47] h3 v1 Event handler and error handling — https://github.com/h3js/h3/blob/v1.15.5/docs/1.guide/2.event-handler.md — fetched 2026-10-31 (h3 1.15.x docs)
 [48] OWASP Top 10 A09:2025 Security Logging and Alerting Failures — https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/ — fetched 2026-10-31 (2025 release)
+[49] OWASP ASVS 5.0 V1 Encoding and Sanitization — https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x10-V1-Encoding-and-Sanitization.md — fetched 2026-10-31 (ASVS 5.0.0)

@@ -12,6 +12,8 @@
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [1], [4], [2]
 - **[SEC-AIM-HEADERS-OBSERVATORY-TOP-GRADE] Top external header grade** — The production deployment earns the highest grade of the HTTP Observatory scoring for its security headers, with no test below full score.
   Evidence: `manual` · Diff: ✗ · Severity: low · Src: [5], [1], project: @decision
+- **[SEC-WEB-NO-CORS-HEADERS] No CORS headers** — The same-origin app emits no `Access-Control-Allow-*` header, never reflects `Origin` and never sends `Access-Control-Allow-Credentials: true`.
+  Evidence: `static` · Diff: ✓ · Severity: high · Src: [3], [2]
 
 ## Content Security Policy
 
@@ -69,6 +71,8 @@
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [2], [6], project: @decision
 - **[SEC-THIRD-PARTY-SRI-EXTERNAL-ASSETS] SRI on external assets** — Every externally hosted script or stylesheet carries an `integrity` attribute with a SHA-384 or stronger digest, a `crossorigin` attribute and a version-pinned URL.
   Evidence: `static` · Diff: ✓ · Severity: high · Src: [2], [6]
+- **[SEC-THIRD-PARTY-SDK-BUNDLED-FIRST-PARTY] Monitoring SDK bundled first-party** — Any browser monitoring SDK is bundled from the package registry, not loaded from a CDN loader snippet or an inline script without a nonce, and it sends events only to the DSN-derived ingest origin.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Src: [6], [17], project: @decision
 
 ## Sources
 
@@ -88,3 +92,4 @@
 [14] OWASP ASVS 5.0 V2 Validation and Business Logic — https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x11-V2-Validation-and-Business-Logic.md — fetched 2026-10-31 (ASVS 5.0.0)
 [15] Sentry Nuxt source maps — https://docs.sentry.io/platforms/javascript/guides/nuxt/sourcemaps/ — fetched 2026-10-31 (@sentry/nuxt 11.x docs)
 [16] OWASP ASVS 5.0 V13 Configuration — https://raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/0x22-V13-Configuration.md — fetched 2026-10-31 (ASVS 5.0.0)
+[17] web.dev Mitigate cross-site scripting with a strict CSP — https://web.dev/articles/strict-csp — fetched 2026-10-31 (current)

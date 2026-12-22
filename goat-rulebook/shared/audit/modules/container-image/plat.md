@@ -4,7 +4,7 @@
 
 - **[PLAT-BASE-IMAGES-PINNED-VERSION-DIGEST] Base images pin an exact version and digest** — Every container stage base image uses an exact version tag paired with a cryptographic digest; floating (`latest` included), variant-only and untagged images are absent.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [1], [2]
-- **[PLAT-PRODUCTION-STAGE-OUTPUT-ONLY] Final image ships only the documented runtime artifacts** — The final stage starts from a minimal runtime base separate from the build stage and holds only the runtime artifacts the documented image policy allows, with no source tree, no dependency installation, no development dependency and no compiler toolchain.
+- **[PLAT-PRODUCTION-STAGE-OUTPUT-ONLY] Final image ships only the documented runtime artifacts** — The final stage starts from a minimal runtime base separate from the build stage and holds only the runtime artifacts the documented image policy allows, with no source tree, no dependency installation, no development dependency, no compiler toolchain and no application-root dependency directory unless the documented image policy requires one.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [1], [3], [4], project: @decision
 - **[PLAT-RUNTIME-CONTAINER-NON-ROOT-USER] Runtime container runs as a non-root user** — The last user of the final stage is a dedicated non-root runtime user and every file copied into that stage is explicitly owned by that user.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Src: [5], [6], [3], [2]

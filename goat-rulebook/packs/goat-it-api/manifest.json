@@ -4,7 +4,7 @@
   "slug": "goat-it-api",
   "kind": "api",
   "family": "api",
-  "description": "Goat It HTTP API — Goat Audit pack (18 categories, 691 checks, 140 Core).",
+  "description": "Goat It HTTP API — Goat Audit pack (18 categories).",
   "files": {
     "audit/index.md": [
       "shared/audit/index.md",
@@ -25,7 +25,7 @@
     ]
   },
   "audit": {
-    "modules": ["core", "github", "ci-cd", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "testing"],
+    "modules": ["core", "github", "ci-cd", "broker", "sonarcloud", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "testing"],
     "categories": [
       {
         "code": "SEC",
