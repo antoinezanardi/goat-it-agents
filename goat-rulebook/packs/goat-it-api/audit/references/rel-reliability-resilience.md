@@ -39,7 +39,7 @@ request size and measured capacity).
 - **[REL-CONNECTION-TIMEOUTS-EXPLICIT] Connection timeouts are explicit** — Database connection bounds, retry delay and retry attempts are configured explicitly rather than inherited from driver defaults, matching the documented data-model contract.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/infrastructure/database/constants/**`, `src/infrastructure/database/providers/**` · Src: [9], [1], project: docs/data-model.md
 - **[REL-EVERY-NETWORK-HOP-EXPLICIT-TIMEOUT] Every network hop has an explicit timeout bound** — Each inbound request, database socket operation and outbound HTTP call enforces an explicitly configured timeout matching the documented operations bounds.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: high · Look: `src/infrastructure/api/server/**`, `src/infrastructure/database/**`, `docs/operations.md` · Src: [12], [9], project: docs/operations.md
+  Evidence: `static` · Diff: ✓ · Severity: high · Look: `src/infrastructure/api/server/**`, `src/infrastructure/database/**`, `docs/operations.md` · Src: [12], [9], project: docs/operations.md
 - **[REL-SINGLE-RETRY-LAYER] A single retry layer exists** — Database connection retries are the only retry layer; application code never re-executes a failed operation in a loop or on a timer.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/contexts/**` · Src: [1], [9]
 - **[REL-OUTBOUND-CALLS-BOUNDED] Outbound calls are bounded** — Every outbound HTTP request an application path issues is bounded by an explicit timeout rather than a library default.
@@ -107,7 +107,7 @@ request size and measured capacity).
 - **[REL-REQUEST-SIZE-EXPLICITLY-BOUNDED] Request size is explicitly bounded** — The API enforces an explicitly configured request-size limit matching the documented security bound rather than relying on a runtime default (verified: fastify 5.12.8).
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `src/infrastructure/api/server/**`, `docs/security.md` · Src: [12], project: docs/security.md
 - **[REL-LOAD-CAPACITY-MEASURED-BREAKING-POINT] Load capacity is measured at the breaking point** — The API has a recorded load test on the production topology establishing its breaking point, sustainable requests per second and p95 latency.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: medium · Src: [5], [3]
+  Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [5], [3]
 
 ## Sources
 

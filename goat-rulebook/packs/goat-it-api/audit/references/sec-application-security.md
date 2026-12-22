@@ -1,6 +1,6 @@
 # SEC — Application security
 
-Security of the running Goat It API across authentication and authorization, input validation and injection resistance, response hardening, abuse controls, secret and configuration handling, error and log leakage, vulnerability disclosure and documentation exposure. The bar is the professional standard for a server-to-server API consumed by the first-party game; browser-only controls such as CSP nonces, cookie flags and DOM sinks belong to the web clients. Known limitations recorded in the mapped decision documents, outside the `## GOAT audit decisions` sections, are binding audit decisions: a conformance check whose criterion is exactly one of them is `DECIDED` (cite the decision doc line), never `FAIL`; a `Target: reach` check whose criterion matches one of them is `GAP`, never `DECIDED` and never `PASS`. A GOAT decision note never yields `DECIDED`: until its checklist amendment lands, a matching finding is reported as `FAIL` with `decision recorded, checklist not yet amended — <doc>:<line>`. A check that demands a control outside those documented limitations is evaluated normally.
+Security of the running Goat It API across authentication and authorization, input validation and injection resistance, response hardening, abuse controls, secret and configuration handling, error and log leakage, vulnerability disclosure and documentation exposure. The bar is the professional standard for a server-to-server API consumed by the first-party game; browser-only controls such as CSP nonces, cookie flags and DOM sinks belong to the web clients. Known limitations recorded in the mapped decision documents, outside the `## GOAT audit decisions` sections, are binding audit decisions: a conformance check whose criterion is exactly one of them is `DECIDED` (cite the decision doc line), never `FAIL`. A GOAT decision note never yields `DECIDED`: until its checklist amendment lands, a matching finding is reported as `FAIL` with `decision recorded, checklist not yet amended — <doc>:<line>`. A check that demands a control outside those documented limitations is evaluated normally.
 
 **Decision doc:** `docs/security.md` (section `## GOAT audit decisions`). **Diff triggers:** see the category index in `audit/index.md`.
 
@@ -38,7 +38,7 @@ Security of the running Goat It API across authentication and authorization, inp
 - **[SEC-CREDENTIAL-HASHING-API-KEY-SCOPE] Credential hashing is scoped to API keys** — Credential hashing is used only for API keys; no password, passphrase or interactive user credential is stored or hashed by the API.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/infrastructure/api/auth/helpers/**` · Src: [12], [8]
 - **[SEC-ROUTE-NAMESPACE-GUARD-AUDIENCE-MATCH] Route namespaces match guard audiences** — Every admin-guarded endpoint is mounted under the documented admin namespace and every game-guarded endpoint outside it, so route prefixes and guard audiences cannot diverge from the documented contract.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/contexts/question/infrastructure/http/controllers/**`, `src/contexts/question-theme/infrastructure/http/controllers/**`, `src/shared/infrastructure/http/controllers/**` · Src: [19], project: docs/architecture.md
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/contexts/question/infrastructure/http/controllers/**`, `src/contexts/question-theme/infrastructure/http/controllers/**`, `src/app/controllers/**`, `src/infrastructure/api/health/controllers/**` · Src: [19], project: docs/architecture.md
 
 ## 2. Input validation and injection
 
@@ -66,7 +66,7 @@ Security of the running Goat It API across authentication and authorization, inp
 ## 3. HTTP security headers and response hardening
 
 - **[SEC-BASELINE-SECURITY-HEADER-COVERAGE] Baseline security headers are sent on every response** — Every HTTP response, including error and non-JSON responses, carries the documented baseline security headers with their documented values.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: medium · Look: `src/infrastructure/api/server/**`, `src/app/app.module.ts` · Src: [7], [20], project: docs/security.md
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/server/**`, `src/app/app.module.ts` · Src: [7], [20], project: docs/security.md
 - **[SEC-HSTS-HTTPS-SCOPE-REVIEW] HSTS is scoped to HTTPS and reviewed** — Strict-Transport-Security is sent only on HTTPS responses with the documented minimum max-age; includeSubDomains and preload are present only when every subdomain is HTTPS-only and the domain is submitted to the preload list, otherwise the omission is documented.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/server/**` · Src: [7], project: docs/security.md
 - **[SEC-JSON-RESPONSE-EXPLICIT-CONTENT-TYPE] JSON responses declare an explicit content type** — Every JSON response declares application/json with UTF-8 charset; HTML is served only for the documentation interface and static assets, never for errors.
@@ -80,8 +80,8 @@ Security of the running Goat It API across authentication and authorization, inp
 
 ## 4. Rate limiting and abuse prevention
 
-- **[SEC-BUSINESS-ROUTE-RATE-LIMIT] Every business route is rate limited** — Every business endpoint enforces an explicit request-rate window and budget configured through validated integer settings, and no business endpoint is exempt; a documented absence is a GAP, not a pass.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Target: reach · Severity: high · Look: `src/infrastructure/api/server/**`, `src/app/app.module.ts`, `env/.env.example` · Src: [22], [10], project: docs/security.md
+- **[SEC-BUSINESS-ROUTE-RATE-LIMIT] Every business route is rate limited** — Every business endpoint enforces an explicit request-rate window and budget configured through validated integer settings, and no business endpoint is exempt; a documented absence is a failure, not a pass.
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/infrastructure/api/server/**`, `src/app/app.module.ts`, `env/.env.example` · Src: [22], [10], project: docs/security.md
 - **[SEC-THROTTLED-RESPONSE-429-CONTRACT] Throttled responses return the documented 429 contract** — A throttled request returns HTTP 429 with Retry-After in seconds and the shared error envelope, never a 500, an empty body or a silent drop.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/infrastructure/api/server/**`, `src/app/filters/global-exception/**` · Src: [22], [5]
 - **[SEC-CLIENT-IP-PROXY-TRUST-EXPLICIT] Client-IP trust is explicit** — When the limiter keys on client IP, proxy trust is disabled by default; when proxy trust is enabled the deployment documents that the reverse proxy overwrites X-Forwarded-For, and an unresolvable client IP is limited under a shared fallback key rather than exempted (verified: fastify 5.12.8).
@@ -143,7 +143,7 @@ Security of the running Goat It API across authentication and authorization, inp
 ## 8. Vulnerability disclosure
 
 - **[SEC-SECURITY-POLICY-VERSIONS-CHANNEL-RESPONSE-TIME] Security policy names versions, channel and response time** — The repository publishes a security policy that names the supported versions, the GitHub private vulnerability reporting channel and the expected response time.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: medium · Src: [40], [15], project: docs/security.md
+  Evidence: `static` · Diff: ✓ · Severity: medium · Src: [40], [15], project: docs/security.md
 - **[SEC-PRIVATE-VULNERABILITY-REPORTING-ENABLED] Private vulnerability reporting is enabled** — The repository's private vulnerability reporting setting is enabled, and external reporters can open a private advisory.
   Evidence: `command` · Diff: ✗ · Severity: low · Src: [39]
 - **[SEC-SENSITIVE-FINDING-PRIVATE-DRAFT-ADVISORY-TRIAGE] Sensitive findings are triaged as private draft advisories** — Every sensitive finding is handled through a private channel — filed as a private draft security advisory (or the maintainer's explicitly chosen private channel), or recorded with a maintainer triage outcome (accepted risk, false positive, not applicable or skipped) in the report; non-sensitive findings go to public issues carrying the audit label unless the maintainer records another triage outcome, the report records the advisory identifier and URL when an advisory is filed, and no exploitable detail appears in any public artifact before remediation.

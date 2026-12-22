@@ -76,23 +76,10 @@ All mapped decision docs exist today. Creating a missing mapped doc uses the sha
 
 TEST in diff mode applies only its strategy checks: `[TEST-HTTP-ROUTE-ACCEPTANCE-SCENARIO]`, `[TEST-NEW-API-BEHAVIOUR-SUCCESS-FAILURE-SCENARIO]` and `[TEST-BUG-FIX-REGRESSION-TEST]`. Per-file unit-test and acceptance-test conventions stay with `audit/unit-tests.md` / `audit/acceptance-tests.md` and the final-reviewer conventions.
 
-## Platinum aims — Target: reach (goat-it-api)
+## Canonical-harness Look globs pending consumer migration (goat-it-api)
 
-The 12 reach checks define the platinum target. `GAP` outcomes never affect conformance grades or block diff mode; they remain visible in the Platinum backlog until the capability lands.
-
-- `[API-DESCRIPTION-SMOKE-TESTED-DIFFED]` The API description is smoke-tested and diffed
-- `[DATA-VERSIONED-REVERSIBLE-TESTED-MIGRATIONS]` Schema changes follow a versioned, reversible and tested migration procedure
-- `[OPS-ERROR-TRACKER-5XX-ALERTS-PRIVACY-ALLOWLIST]` Error tracking raises 5xx spike alerts under the privacy allow-list
-- `[OPS-NUMERIC-SLOS-OWNER-ERROR-BUDGET]` Numeric SLOs have an owner and an error budget
-- `[OPS-FAILED-POST-DEPLOY-GATE-AUTO-ROLLBACK]` Failed post-deploy gates roll back automatically
-- `[PERF-LIST-ENDPOINTS-SERVER-SIDE-BOUND]` Every list endpoint enforces a server-side bound
-- `[PRIV-LOGGING-CONFIGURATION-ENFORCES-POLICY]` Logging configuration enforces the policy
-- `[REL-EVERY-NETWORK-HOP-EXPLICIT-TIMEOUT]` Every network hop has an explicit timeout bound
-- `[REL-LOAD-CAPACITY-MEASURED-BREAKING-POINT]` Load capacity is measured at the breaking point
-- `[SEC-BASELINE-SECURITY-HEADER-COVERAGE]` Baseline security headers are sent on every response
-- `[SEC-BUSINESS-ROUTE-RATE-LIMIT]` Every business route is rate limited
-- `[SEC-SECURITY-POLICY-VERSIONS-CHANNEL-RESPONSE-TIME]` Security policy names versions, channel and response time
+Some `Look` globs and `project:` citations name canonical-harness surfaces that the consumer migration creates in the API repository: `.opencode/skills/**`, `.opencode/goat-rulebook/**`, `.opencode/goat-rulebook/audit/index.md` and `.opencode/goat-rulebook/audit/references/**`. They are pending consumer migration, not stale, and do not exist there today; `.opencode/agents/**`, `.opencode/commands/**` and the root `opencode.json` already exist and are not exempt.
 
 ## Coverage applicability (goat-it-api)
 
-All 18 categories apply to this repository; none is declared not applicable. The pack meets the strict authoring standard (`goat-rulebook/AUTHORING.md`): criteria are outcome-based and reference the mapped decision docs; checks carry unique stable slugs; counts, severities, Core and Reach marks are preserved.
+All 18 categories apply to this repository; none is declared not applicable. The pack meets the strict Goat Audit authoring standard: criteria are outcome-based and reference the mapped decision docs; checks carry unique stable slugs; counts, severities and Core marks are preserved.

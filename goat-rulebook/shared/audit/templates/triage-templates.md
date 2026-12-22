@@ -21,7 +21,7 @@ One `explore` subagent per category returns the complete category document inlin
 ````markdown
 # <CODE> — <Category> — results
 
-Counts: PASS n · FAIL n · N/A n · GAP n · UNVERIFIED n · DECIDED n
+Counts: PASS n · FAIL n · N/A n · UNVERIFIED n · DECIDED n
 
 | ID | Outcome | Evidence or reason |
 |----|---------|--------------------|
@@ -67,7 +67,7 @@ Verifier prompt contract:
 
 ## Public issue body
 
-Written to `issues/<ID>.md` (or passed as structured fields) and created by `git-operator` `create-issue`, which selects and validates the target repository's issue template (`bug_report` for `fix`/defect findings; `feature_request` for improvements and GAPs; standard Goat It issue payload fallback when the repository has no templates). The body is self-contained (never depends on the local gitignored report) and sanitized: no 🔒 detail, no exploitable attack path, no secret or personal data.
+Written to `issues/<ID>.md` (or passed as structured fields) and created by `git-operator` `create-issue`, which selects and validates the target repository's issue template (`bug_report` for `fix`/defect findings; `feature_request` for improvements; standard Goat It issue payload fallback when the repository has no templates). The body is self-contained (never depends on the local gitignored report) and sanitized: no 🔒 detail, no exploitable attack path, no secret or personal data.
 
 ````markdown
 ## Context

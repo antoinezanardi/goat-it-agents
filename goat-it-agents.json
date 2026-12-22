@@ -39,7 +39,7 @@
     ]
   },
   "scripts": {
-    "validateRulebook": "jq empty goat-rulebook/registry.json schemas/repo-profile.schema.json schemas/goat-rulebook-registry.schema.json schemas/goat-rulebook-pack.schema.json schemas/goat-rulebook-overlay.schema.json goat-rulebook/packs/goat-it-api/manifest.json scripts/templates/agents-permissions-fixture.json",
+    "validateRulebook": "jq empty goat-rulebook/registry.json schemas/repo-profile.schema.json schemas/goat-rulebook-registry.schema.json schemas/goat-rulebook-pack.schema.json schemas/goat-rulebook-overlay.schema.json goat-rulebook/packs/goat-it-api/manifest.json goat-rulebook/packs/goat-it-web-game/manifest.json scripts/templates/agents-permissions-fixture.json",
     "validatePermissions": "python3 scripts/templates/validate-agents-permissions.py"
   },
   "qualityGate": [
