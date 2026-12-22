@@ -49,12 +49,12 @@ This guide owns repository layout, placement, the template↔harness mapping, pl
 | Path | Responsibility |
 |---|---|
 | `templates/` | Canonical, placeholder-bearing definitions: `agents/<id>.md`, `shared-rules.md`, managed `opencode.json`; `skills/` and `commands/` are reserved. |
-| `goat-rulebook/` | Goat Rulebook source catalog: `shared/`, `families/`, `packs/`, `registry.json`, `README.md`, `AUTHORING.md`. |
-| `schemas/` | Strict JSON Schemas: repository profile, rulebook registry, pack manifest and overlay. |
+| `goat-rulebook/` | Goat Rulebook source catalog: `shared/` (including audit modules), `families/`, `packs/`, `registry.json`, `README.md`, `AUTHORING.md`. |
+| `schemas/` | Strict JSON Schemas: repository profile, rulebook registry, pack manifest, pack pointers and overlay. |
 | `README.md` | Repository presentation with logo; links to the main guides. |
 | `docs/` | `architecture.md` (this file) and `assets/`; `docs/specs/`, `docs/plans/` and `docs/audits/` are gitignored working docs published to the `goat-plans` branch by `git-operator`. |
 | `docs/assets/` | Static assets used by `README.md` (logo). |
-| `scripts/` | Validation scripts and fixture data supporting the quality gate. |
+| `scripts/` | Validation scripts and fixture data supporting the quality gate: `templates/` (permission validator) and `rulebook/` (`compose.py` and its unit tests). |
 | `.opencode/agents/` | Generated harness agents this repository runs, with placeholders resolved; regenerate from `templates/` (never hand-edit). |
 | `AGENTS.md` | Meta project instructions by hand plus the generated managed shared-rules block from `templates/shared-rules.md`. |
 | `goat-it-agents.json` | Self-profile (`repo.kind: meta`, `repo.baseBranch: main`) driving generation and the quality gate. |
@@ -67,7 +67,9 @@ This guide owns repository layout, placement, the template↔harness mapping, pl
 - Rulebook content: `goat-rulebook/` following [`goat-rulebook/AUTHORING.md`](../goat-rulebook/AUTHORING.md).
 - Schema changes: `schemas/` (`jq empty` over the schemas is part of the quality gate).
 - Docs: `docs/`, with `docs/architecture.md` canonical.
-- Validation scripts and fixtures: `scripts/templates/`.
+- Shared audit check: `goat-rulebook/shared/audit/modules/<module>/<code>.md` (`<code>` = lowercase category code).
+- Pack-only audit check and category header: `goat-rulebook/packs/<slug>/audit/references/*.md`; per-check `Look` globs and decision docs: `goat-rulebook/packs/<slug>/audit/pointers.json`.
+- Template validation scripts and fixtures: `scripts/templates/`; rulebook composition and verification: `scripts/rulebook/`.
 
 ## 3. Template ↔ harness mapping
 
@@ -111,7 +113,7 @@ The last three placeholders are used in `templates/opencode.json` to produce the
 
 The profile quality gate (`goat-it-agents.json` `qualityGate`) runs in order:
 
-1. `validateRulebook` — `jq empty` over the rulebook registry, schemas, pack manifests (API and web-game) and the permission fixture.
+1. `validateRulebook` — `jq empty` over the rulebook registry, schemas, pack manifests and pointers (API and web-game) and the permission fixture, then `python3 scripts/rulebook/compose.py verify`. The script's unit tests (`python3 -m unittest discover -s scripts/rulebook`) are not part of the gate.
 2. `validatePermissions` — `python3 scripts/templates/validate-agents-permissions.py`, validating the canonical templates (`templates/agents/*.md`, `templates/opencode.json`) against `scripts/templates/agents-permissions-fixture.json`.
 
 Exact commands live in `goat-it-agents.json` `scripts`; the gatekeeper runs the full gate at Definition of Done. There is no template-to-harness sync check (accepted risk), and no lock file is used: `.opencode/goat-it-agents.lock.json` is not generated or committed.

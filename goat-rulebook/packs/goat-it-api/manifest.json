@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/goat-rulebook-pack.schema.json",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "slug": "goat-it-api",
   "kind": "api",
   "family": "api",
@@ -25,6 +25,7 @@
     ]
   },
   "audit": {
+    "modules": [],
     "categories": [
       {
         "code": "SEC",

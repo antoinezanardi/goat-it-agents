@@ -16,7 +16,7 @@ This repository is the canonical, public reference for Goat It agents, skills, c
 - `goat-rulebook/` — Goat Rulebook source catalog composed per repository through `registry.json`.
 - `schemas/` — strict JSON Schemas for the repository profile, rulebook registry, pack manifests and overlays.
 - `docs/` — [`docs/architecture.md`](docs/architecture.md); `docs/specs/`, `docs/plans/` and `docs/audits/` are gitignored working docs published to `goat-plans`.
-- `scripts/` — validation scripts and fixtures under `scripts/templates/`.
+- `scripts/` — validation scripts and fixtures under `scripts/templates/`; rulebook composition and verification under `scripts/rulebook/`.
 - `.opencode/agents/` — generated harness agents.
 - `opencode.json` (root) — generated managed keys.
 - `AGENTS.md` (root) — meta sections plus the generated managed shared-rules block.
@@ -104,7 +104,7 @@ Every agent in a Goat It repository follows these shared rules, injected into th
 
 The profile quality gate (`goat-it-agents.json` `qualityGate`) runs in order:
 
-1. `validateRulebook` — `jq empty` over the rulebook registry, schemas, pack manifests (API and web-game) and the permission fixture.
+1. `validateRulebook` — `jq empty` over the rulebook registry, schemas, pack manifests and pointers (API and web-game) and the permission fixture, then `python3 scripts/rulebook/compose.py verify`.
 2. `validatePermissions` — `python3 scripts/templates/validate-agents-permissions.py`, validating the canonical templates (`templates/agents/*.md`, `templates/opencode.json`) against `scripts/templates/agents-permissions-fixture.json`.
 
 Exact commands live in `goat-it-agents.json` `scripts`. The gatekeeper runs the full gate at Definition of Done.
