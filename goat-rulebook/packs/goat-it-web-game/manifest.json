@@ -25,15 +25,13 @@
     ]
   },
   "audit": {
-    "modules": [],
+    "modules": ["core", "github", "ci-cd", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "nuxt", "web-ui", "testing"],
     "categories": [
       {
         "code": "SEC",
         "name": "Application security",
         "reference": "packs/goat-it-web-game/audit/references/sec-application-security.md",
-        "decisionDocs": [
-          "docs/security.md"
-        ],
+        "decisionDocs": ["docs/security.md", "docs/privacy.md", "docs/operations.md"],
         "diffTriggers": [
           "server/middleware/**",
           "server/api/**",
@@ -69,9 +67,7 @@
         "code": "CICD",
         "name": "CI/CD, release & repository governance",
         "reference": "packs/goat-it-web-game/audit/references/cicd-ci-cd-release.md",
-        "decisionDocs": [
-          "docs/ci-cd.md"
-        ],
+        "decisionDocs": ["docs/ci-cd.md", "AGENTS.md", ".github/CONTRIBUTING.md", "docs/architecture.md", "docs/operations.md", "docs/unit-testing.md"],
         "diffTriggers": [
           ".github/**",
           "configs/semantic-release/**",
@@ -87,9 +83,7 @@
         "code": "PLAT",
         "name": "Runtime platform (containers, config, deployment)",
         "reference": "packs/goat-it-web-game/audit/references/plat-runtime-platform.md",
-        "decisionDocs": [
-          "docs/operations.md"
-        ],
+        "decisionDocs": ["docs/operations.md", "docs/security.md", "docs/architecture.md"],
         "diffTriggers": [
           "Dockerfile",
           ".dockerignore",

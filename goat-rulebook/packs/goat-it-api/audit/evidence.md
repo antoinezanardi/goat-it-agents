@@ -35,12 +35,15 @@ All outputs are written under `evidence/` with the command header, exit code and
 - `gh label list --json name --limit 200 --jq '[.[] | {name}]'` → `evidence/gh-labels.json`
 - `gh issue list --state open --limit 300 --json number,state,labels,url --jq '[.[] | {number, state, url, labels: [.labels[].name]}]'` → `evidence/gh-open-issues.json`
 - `gh run list --limit 30 --json name,conclusion,headBranch,event,createdAt` → `evidence/gh-runs.json`
+- `gh release list --limit 30 --json tagName,isDraft,isPrerelease,publishedAt` and `git tag --list` → `evidence/releases.txt`
+- `gh api "repos/antoinezanardi/goat-it-api/secret-scanning/alerts?hide_secret=true&per_page=100" --paginate --slurp --jq 'add // [] | map(select(.push_protection_bypassed)) | map({number, state, resolution, push_protection_bypassed_at})'` → `evidence/gh-push-protection-bypasses.json`
+- For every action not owned by GitHub: `gh api repos/<owner>/<repo> --jq '{full_name, archived, pushed_at}'` → `evidence/gh-third-party-actions.json`
 
 Read-only GitHub API inspection is evidence collection only; all GitHub writes go through `git-operator` operations (`audit/triage.md`).
 
 ## Tier 2 evidence commands (goat-it-api)
 
-Collect Tier 2 only when the selected categories include SEC, PLAT, OPS, PERF, CODE, STACK or TEST. A partial run whose categories need no build records `Tier 2 skipped (no selected category needs it)` in `evidence/INDEX.md`.
+Collect Tier 2 only when the selected categories include SEC, SUP, PLAT, OPS, PERF, CODE, STACK or TEST. A partial run whose categories need no build records `Tier 2 skipped (no selected category needs it)` in `evidence/INDEX.md`.
 
 - `pnpm run build` → `evidence/build.txt`; then `find dist -type f | sort` and `du -ab dist | sort -n` → `evidence/dist-inventory.txt` (read built `dist/main.js` and generated files in place).
 - `pnpm run check:secrets-in-built-output` → `evidence/secrets-scan.txt`
@@ -51,6 +54,16 @@ Collect Tier 2 only when the selected categories include SEC, PLAT, OPS, PERF, C
 
 **Mutation incremental state rule (goat-it-api):** `tests/mutation/incremental/incremental.json` is tracked and rewritten by the mutation run. Keep the produced state and never revert it (`AGENTS.md`). Before running mutation, check `git status --porcelain -- tests/mutation/incremental/incremental.json`: if the tracked file already has uncommitted changes, do not overwrite them — skip the mutation run, record `mutation skipped (uncommitted incremental state)` in `evidence/INDEX.md`, and ask the maintainer to commit or stash it before re-running.
 
+Opt-in standalone commands (not project scripts; the maintainer authorizes each and pins its version, recorded in `evidence/INDEX.md`; an unavailable tool makes dependent checks `⚠️ UNVERIFIED`):
+
+- A secret scanner over the full git history (for example gitleaks) with redacted output and match counts only → `evidence/history-secrets.txt`.
+- `pnpm dlx knip` → `evidence/knip.txt` for the unused and undeclared dependency checks.
+- `pnpm exec vitest run --sequence.shuffle` → `evidence/unit-shuffle.txt` for the order-independence check.
+- Package executor invocations quoted in the maintained documents, run with `--help` or a dry run → `evidence/doc-invocations.txt`.
+- A link probe (HEAD requests on at most 100 distinct documentation URLs, one per second, `--max-time 10`) → `evidence/doc-links.txt`.
+- Container image (needs `docker info`; build the production image with the repository Dockerfile): boot on each published platform, measure cold boot, run read-only with a tmpfs temporary directory for the documented soak, and scan `docker history --no-trunc` with match counts only → `evidence/image-probes.txt`.
+- Registry probes on the image and tag confirmed with the maintainer: `gh attestation verify oci://<image>@<digest> --owner antoinezanardi` and `docker buildx imagetools inspect` (manifest and SBOM) → `evidence/registry-probes.txt`.
+
 ## Tier 3 evidence probes (goat-it-api)
 
 Tier 3 runs only when opted in by the maintainer; skipped probes make dependent checks `⚠️ UNVERIFIED`, never FAIL and never PASS.
@@ -59,6 +72,17 @@ Tier 3 runs only when opted in by the maintainer; skipped probes make dependent 
 - **Local runtime header pass:** ensure the build is current (Tier 2 build or rebuild if `dist/main.js` is missing, because typecheck/unit coverage can clean it). Start the built test server with `pnpm run start:prod:test` (`NODE_ENV=test` loads `env/.env.test`; `SERVER_PORT=4242`), wait for `http://localhost:4242/health` with a bounded retry loop (for example 30 attempts, 1 second apart); a timeout is recorded as unavailable evidence. Probe with `curl -sS --connect-timeout 3 --max-time 10 -D - -o /dev/null` on `/health`, `/`, `/docs`, `/questions`, `/question-themes` and `/this-page-does-not-exist` → `evidence/local-headers.txt`. Stop the server with a trap even when a probe times out.
 - **Localized parsing probe:** while the local built test server runs (same `pnpm run start:prod:test` start/wait/trap flow as the header pass), send a small sequential set of read-only `curl` GET requests with bounded timeouts (`--connect-timeout 3 --max-time 10`) to the documented localized public list endpoint (for example `/questions`) with a small set of documented `Accept-Language` header variants (absent header, wildcard, invalid locale, fallback locale, another supported locale with region/quality values), recording HTTP status and a minimal bounded excerpt of the resolved localized field (public content only) into `evidence/local-i18n-probe.txt`. Reference the documented locales and parsing policy in `docs/i18n.md` and the localization configuration instead of hardcoding a full locale list or expected mapping. Keep output bounded, requests sequential and few, record no secrets or credentials, and record the probe as unavailable when the server or endpoint is unavailable (dependent check becomes `⚠️ UNVERIFIED`).
 - **Live probes:** after confirming base URLs with the maintainer (production `https://api.goat-it.fr`; staging prefilled from `PREPRODUCTION_API_URL` in `docs/operations.md`), run the same bounded `curl` header probes on `/health`, `/`, `/docs`, `/questions`, `/question-themes` and `/this-page-does-not-exist`; probe HTTP version/TLS/remote IP on `/health`; probe `http://<host>/` with headers only → `evidence/live-<env>.txt`. Keep requests sequential and few and respect host rate limits.
+
+- **Edge, transport and startup probes:** on the confirmed live host, GET `/.well-known/security.txt`, request `http://<host>/` with headers only, request a compressible response with `Accept-Encoding: br, gzip` and record the protocol version → `evidence/live-<env>.txt`; HSTS preload status is read on the public preload-list site; against the local build, start with one required setting emptied and record the exit code and log → `evidence/invalid-config.txt`.
+
+## Manual verification procedures (goat-it-api)
+
+A `manual` check is verified by a human following its criterion; the result, date, operator and artifact location are recorded in the run, otherwise the check is `⚠️ UNVERIFIED` with the reason. Every auditor procedure is read-only.
+
+- Repository, provider and monitoring-account settings (custom push-protection patterns, Scorecard and badge, personal tokens, bus factor, monitors, alert delivery, heartbeat, expiry monitoring, spike protection, error-tracker project, retention and agreements): inspect the settings page or an export supplied by the maintainer; record names and pass/fail only.
+- Deployment host and edge (proxy directives, deploy identity, key rotation, runtime limits, privileges, stop grace, heap limit): inspect the versioned definition or the maintainer-supplied configuration.
+- Drills and records (rollback rehearsal, failure-mode exercises, overload, soak, load baseline, rotated secrets, transfer assessment, processing record, breach and erasure procedures): review the dated record produced outside the audit; never run load tests or trigger errors from the audit.
+- Captured error events: the maintainer triggers a controlled non-production error and inspects the event; record only pass/fail per data category, never the payload.
 
 ## Safe command boundaries (goat-it-api)
 

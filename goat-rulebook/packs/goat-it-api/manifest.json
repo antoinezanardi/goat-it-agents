@@ -25,13 +25,13 @@
     ]
   },
   "audit": {
-    "modules": [],
+    "modules": ["core", "github", "ci-cd", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "testing"],
     "categories": [
       {
         "code": "SEC",
         "name": "Application security",
         "reference": "packs/goat-it-api/audit/references/sec-application-security.md",
-        "decisionDocs": ["docs/security.md"],
+        "decisionDocs": ["docs/security.md", "docs/architecture.md", "docs/operations.md", "docs/ci-cd.md", "docs/privacy.md", "docs/api-contract.md", "docs/performance.md"],
         "diffTriggers": [
           "src/infrastructure/api/auth/**",
           "src/infrastructure/api/server/cors/**",
@@ -50,7 +50,7 @@
         "code": "SUP",
         "name": "Supply chain & dependencies",
         "reference": "packs/goat-it-api/audit/references/sup-supply-chain.md",
-        "decisionDocs": ["docs/security.md"],
+        "decisionDocs": ["docs/security.md", "AGENTS.md"],
         "diffTriggers": [
           "package.json",
           "pnpm-lock.yaml",
@@ -65,7 +65,7 @@
         "code": "CICD",
         "name": "CI/CD, release & repository governance",
         "reference": "packs/goat-it-api/audit/references/cicd-ci-cd-release.md",
-        "decisionDocs": ["docs/ci-cd.md"],
+        "decisionDocs": ["docs/ci-cd.md", "AGENTS.md", "docs/scripts.md", "scripts/README.md", "docs/architecture.md", "docs/operations.md"],
         "diffTriggers": [
           ".github/**",
           "configs/semantic-release/**",
@@ -81,7 +81,7 @@
         "code": "PLAT",
         "name": "Runtime platform (containers, config, deployment)",
         "reference": "packs/goat-it-api/audit/references/plat-runtime-platform.md",
-        "decisionDocs": ["docs/operations.md"],
+        "decisionDocs": ["docs/operations.md", "docs/ci-cd.md", "docs/architecture.md", "docs/security.md", "docs/performance.md"],
         "diffTriggers": [
           "Dockerfile",
           ".dockerignore",
