@@ -15,8 +15,8 @@
     },
     "schemaVersion": {
       "title": "Pack manifest schema version",
-      "description": "Version of the pack manifest contract. Must be 1 while this schema is current; bump together with the schema.",
-      "const": 1
+      "description": "Version of the pack manifest contract. Must be 2 while this schema is current; bump together with the schema.",
+      "const": 2
     },
     "slug": {
       "title": "Repository slug",
@@ -70,8 +70,27 @@
       "description": "Repository-specific audit categories and optional category bundles. The resolved audit/index.md category index table is generated from this metadata plus the counts parsed from each composed category reference file.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["categories"],
+      "required": ["modules", "categories"],
       "properties": {
+        "modules": {
+          "title": "Shared audit modules",
+          "description": "Ordered shared topic modules composed into this pack from shared/audit/modules/<module>/<code>.md. May be empty.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/moduleName" }
+        },
+        "moduleExclusions": {
+          "title": "Module category exclusions",
+          "description": "Per used module, category codes whose fragment has no category in this pack and is deliberately left out.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/moduleName" },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,7}$" }
+          }
+        },
         "categories": {
           "title": "Audit categories",
           "description": "Ordered list of audit categories for this repository pack. Each category has a unique code, a display name, one reference checklist source and at least one mapped decision document.",
@@ -118,6 +137,12 @@
     }
   },
   "$defs": {
+    "moduleName": {
+      "title": "Shared audit module name",
+      "description": "One of the topic modules listed in goat-rulebook/README.md.",
+      "type": "string",
+      "enum": ["core", "github", "ci-cd", "node-pnpm", "typescript", "container-image", "http-server", "nuxt", "web-ui", "web-i18n", "a11y", "i18n", "testing", "zod", "sentry", "docs", "agent-tooling", "scripts"]
+    },
     "layerList": {
       "title": "Ordered source layers",
       "description": "Non-empty ordered list of markdown source files relative to goat-rulebook/ in the central repository. Semantic validation enforces shared/family/pack ordering and that every source exists.",

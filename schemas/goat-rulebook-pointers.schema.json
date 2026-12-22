@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/goat-rulebook-pointers.schema.json",
+  "title": "Goat Rulebook audit pack pointers",
+  "description": "Strict file placed at goat-rulebook/packs/<slug>/audit/pointers.json: per shared check of the pack, the repository Look globs and decision documents. Semantic validation allows only IDs of module checks composed into the pack.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "checks"
+  ],
+  "properties": {
+    "$schema": {
+      "title": "JSON Schema reference",
+      "description": "URI of the strict pointers schema.",
+      "type": "string",
+      "format": "uri"
+    },
+    "schemaVersion": {
+      "title": "Pointers schema version",
+      "description": "Version of the pointers contract.",
+      "const": 1
+    },
+    "checks": {
+      "title": "Check pointers",
+      "description": "Pointers keyed by shared check ID.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Z0-9]{1,7}-[A-Z0-9]+(-[A-Z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "look": {
+            "title": "Look globs",
+            "description": "Repository globs inserted as the check's Look attribute.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[^`\\n]+$"
+            }
+          },
+          "projectDocs": {
+            "title": "Decision documents",
+            "description": "Documents, each with an optional `§x.y` section, replacing `project: @decision`; each must be listed in the category decisionDocs. Defaults to the category's first decisionDocs entry.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*\\.md( §[^,`·\\n]+)?$"
+            }
+          },
+          "references": {
+            "title": "Further project sources",
+            "description": "Repository files, each with an optional `§` section, appended as `project:` sources. They are not decision documents and need no decisionDocs entry.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*(\\.[A-Za-z0-9]+)?( §[^,`·\\n]+)?$"
+            }
+          },
+          "verified": {
+            "title": "Verified library versions",
+            "description": "`<library> <x.y[.z]>` entries appended to the criterion as a `(verified: …)` tag, for library behaviour that holds for this pack only.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[^()\\n]+$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

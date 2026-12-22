@@ -2,10 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/antoinezanardi/goat-it-agents/main/schemas/goat-rulebook-overlay.schema.json",
   "title": "Goat Rulebook consumer overlay manifest",
-  "description": "Strict manifest placed at goat-rulebook/overlay.json in a consuming repository. It declares repository-specific append or replace operations applied after the central shared, family and audit-pack layers are composed into the managed .opencode/goat-rulebook/ files. It owns repository-specific non-audit rulebook content (such as gate relevance rules and unit/acceptance-test checklists) and repository-specific audit checklist amendments. Deletion is not supported; shared-rule changes belong upstream in antoinezanardi/goat-it-agents.",
+  "description": "Strict manifest placed at goat-rulebook/overlay.json in a consuming repository. It declares repository-specific operations applied after the central shared, family, audit-module and audit-pack layers are composed into the managed .opencode/goat-rulebook/ files. It owns repository-specific non-audit rulebook content (such as gate relevance rules and unit/acceptance-test checklists) and repository-specific audit checklist amendments, one check at a time. Audit reference files cannot be replaced as a whole; shared-rule changes belong upstream in antoinezanardi/goat-it-agents.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "operations"],
+  "required": [
+    "schemaVersion",
+    "operations"
+  ],
   "properties": {
     "$schema": {
       "title": "JSON Schema reference",
@@ -15,44 +18,152 @@
     },
     "schemaVersion": {
       "title": "Overlay schema version",
-      "description": "Version of the overlay contract. Must be 1 while this schema is current; bump together with the schema.",
-      "const": 1
+      "description": "Version of the overlay contract. Must be 2 while this schema is current; bump together with the schema.",
+      "const": 2
     },
     "operations": {
       "title": "Overlay operations",
-      "description": "Ordered operations applied after central layer composition. Allowed targets are the fixed resolved rulebook files. Source paths are relative to the goat-rulebook/ consumer overlay directory, must use safe relative segments and must not escape it.",
+      "description": "Ordered operations applied after central composition. Source paths are relative to the goat-rulebook/ consumer overlay directory, must use safe relative segments and must not escape it. replace-check and remove-check apply to composed audit references; an unknown check ID fails.",
       "type": "array",
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["op", "target", "source"],
-        "properties": {
-          "op": {
-            "title": "Operation kind",
-            "description": "append appends the source markdown fragment to the composed target file; replace replaces the composed target file content entirely with the source file. Replacement is the mechanism for repository-specific checklist amendments.",
-            "type": "string",
-            "enum": ["append", "replace"]
+        "oneOf": [
+          {
+            "$ref": "#/$defs/append"
           },
-          "target": {
-            "title": "Resolved target file",
-            "description": "Fixed resolved output path relative to .opencode/goat-rulebook/. Only fixed rulebook files, audit references and audit templates are valid targets.",
-            "type": "string",
-            "pattern": "^(index\\.md|review\\.md|gates\\.md|triage\\.md|audit/(index|evidence|triage|unit-tests|acceptance-tests)\\.md|audit/templates/[a-z0-9]+(-[a-z0-9]+)*\\.md|audit/references/[a-z0-9]+(-[a-z0-9]+)*\\.md)$"
+          {
+            "$ref": "#/$defs/replace"
           },
-          "source": {
-            "title": "Overlay source file",
-            "description": "Markdown file inside the consuming repository's committed goat-rulebook/ overlay directory, relative to that directory. Must not be overlay.json and must not contain '..' path segments.",
-            "type": "string",
-            "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+          {
+            "$ref": "#/$defs/replaceCheck"
           },
-          "description": {
-            "title": "Operation description",
-            "description": "Optional human explanation of why this repository-specific overlay operation exists.",
-            "type": "string",
-            "minLength": 1
+          {
+            "$ref": "#/$defs/removeCheck"
           }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "append": {
+      "title": "append",
+      "description": "Appends the source markdown fragment to the composed target file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "target",
+        "source"
+      ],
+      "properties": {
+        "op": {
+          "const": "append"
+        },
+        "target": {
+          "title": "Resolved target file",
+          "description": "Fixed resolved output path relative to .opencode/goat-rulebook/.",
+          "type": "string",
+          "pattern": "^(index\\.md|review\\.md|gates\\.md|triage\\.md|audit/(index|evidence|triage|unit-tests|acceptance-tests)\\.md|audit/templates/[a-z0-9]+(-[a-z0-9]+)*\\.md|audit/references/[a-z0-9]+(-[a-z0-9]+)*\\.md)$"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "description": {
+          "$ref": "#/$defs/description"
         }
       }
+    },
+    "replace": {
+      "title": "replace",
+      "description": "Replaces the composed target file with the source file. Audit reference files are not valid targets.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "target",
+        "source"
+      ],
+      "properties": {
+        "op": {
+          "const": "replace"
+        },
+        "target": {
+          "title": "Resolved target file",
+          "description": "Fixed resolved output path relative to .opencode/goat-rulebook/, excluding audit references.",
+          "type": "string",
+          "pattern": "^(index\\.md|review\\.md|gates\\.md|triage\\.md|audit/(index|evidence|triage|unit-tests|acceptance-tests)\\.md|audit/templates/[a-z0-9]+(-[a-z0-9]+)*\\.md)$"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "description": {
+          "$ref": "#/$defs/description"
+        }
+      }
+    },
+    "replaceCheck": {
+      "title": "replace-check",
+      "description": "Replaces one composed audit check with the single check held by the source file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "checkId",
+        "source"
+      ],
+      "properties": {
+        "op": {
+          "const": "replace-check"
+        },
+        "checkId": {
+          "$ref": "#/$defs/checkId"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "description": {
+          "$ref": "#/$defs/description"
+        }
+      }
+    },
+    "removeCheck": {
+      "title": "remove-check",
+      "description": "Removes one composed audit check; its ID stays retired.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "checkId",
+        "description"
+      ],
+      "properties": {
+        "op": {
+          "const": "remove-check"
+        },
+        "checkId": {
+          "$ref": "#/$defs/checkId"
+        },
+        "description": {
+          "$ref": "#/$defs/description"
+        }
+      }
+    },
+    "checkId": {
+      "title": "Check ID",
+      "description": "ID of a check in the composed audit references.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]{1,7}-[A-Z0-9]+(-[A-Z0-9]+)*$"
+    },
+    "source": {
+      "title": "Overlay source file",
+      "description": "Markdown file inside the consuming repository's committed goat-rulebook/ overlay directory, relative to that directory. Must not be overlay.json and must not contain '..' path segments.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+    },
+    "description": {
+      "title": "Operation description",
+      "description": "Human explanation of why this repository-specific overlay operation exists.",
+      "type": "string",
+      "minLength": 1
     }
   }
 }

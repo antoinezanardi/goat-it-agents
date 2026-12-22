@@ -164,7 +164,7 @@ Written to `docs/audits/.work/<report>/checklist-amendments.md` — never applie
 
 - **Decision doc:** `<doc path>:<line>`
 - **Subject:** <fingerprint subject — the finding's normalized primary evidence path or resource key>
-- **Scope:** repository overlay (`goat-rulebook/` in the consuming repository) | upstream (`antoinezanardi/goat-it-agents/goat-rulebook/`)
+- **Scope:** repository overlay (`replace-check` or `remove-check` in `goat-rulebook/overlay.json` of the consuming repository) | upstream (`antoinezanardi/goat-it-agents/goat-rulebook/`)
 - **Action:** rewrite criterion (Accepted risk: scoped to the recorded subject(s); False positive: corrected rule) | remove check and retire slug (Not applicable)
 - **BEFORE (original criterion):**
   > <verbatim original criterion>
