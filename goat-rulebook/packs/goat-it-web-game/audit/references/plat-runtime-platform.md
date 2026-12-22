@@ -132,8 +132,6 @@ The professional bar is a minimal, non-root, reproducible image that holds no se
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [3], [5]
 - **[PLAT-NO-DOCKER-SOCKET-EXPOSURE] No Docker socket exposure** — No compose file, deploy script or workflow mounts the Docker socket into a container.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `docker/**`, `.github/**` · Src: [3]
-- **[PLAT-READ-ONLY-ROOT-FS-ENFORCED] Read-only root filesystem enforced in deployment** — The production container configuration runs with a read-only root filesystem and a tmpfs temporary directory, so the image cannot be modified at runtime.
-  Evidence: `manual` · Diff: ✗ · Severity: low · Src: [3]
 
 ## 7. Reverse-proxy contract
 

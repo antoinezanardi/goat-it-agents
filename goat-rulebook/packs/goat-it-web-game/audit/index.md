@@ -1,6 +1,6 @@
 ## Pack overview (goat-it-web-game)
 
-This pack audits the Goat It web game, a public Nuxt PWA that talks to the Goat It API through a server-side proxy. It has 20 categories and 1,087 checks (13 critical, 379 high, 575 medium, 118 low, 2 info). 207 checks carry `Core: ✓`, about 19.04 % of the checks, within the migration tolerance of the Goat Audit authoring standard. The manifest `description` holds the same totals.
+This pack audits the Goat It web game, a public Nuxt PWA that talks to the Goat It API through a server-side proxy. It has 20 categories and 1,083 checks (13 critical, 379 high, 573 medium, 116 low, 2 info). 207 checks carry `Core: ✓`, about 19.11 % of the checks, within the migration tolerance of the Goat Audit authoring standard. The manifest `description` holds the same totals.
 
 ## Category index (goat-it-web-game)
 

@@ -1,6 +1,6 @@
 # A11Y — Accessibility
 
-Conformance of the Goat It web game with WCAG 2.2 level AA: automated accessibility scan coverage, document structure and semantics, keyboard operation and shortcuts, focus management across overlays, the tutorial and client-side navigation, ARIA widget patterns, status messages, form labelling, contrast, motion, reflow and zoom, pointer targets, content alternatives, and the accessibility statement and manual assistive-technology protocol. The UI component library provides focus trapping, ARIA wiring and keyboard support for its primitives, but every application-level composition (names, focus restoration, live regions, motion) is audited here.
+Conformance of the Goat It web game with WCAG 2.2 level AAA: automated accessibility scan coverage, document structure and semantics, keyboard operation and shortcuts, focus management across overlays, the tutorial and client-side navigation, ARIA widget patterns, status messages, form labelling, contrast, motion, reflow and zoom, pointer targets, content alternatives, and the accessibility statement and manual assistive-technology protocol. The UI component library provides focus trapping, ARIA wiring and keyboard support for its primitives, but every application-level composition (names, focus restoration, live regions, motion) is audited here.
 
 The professional bar is conformance verified by automated scans plus a documented manual assistive-technology protocol, because automated rules prove only part of WCAG.
 
@@ -33,7 +33,7 @@ The professional bar is conformance verified by automated scans plus a documente
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `tests/acceptance/features/**/*accessibility*.feature` · Src: [4], [8], project: docs/accessibility.md
 - **[A11Y-SCAN-DESKTOP-MOBILE-VIEWPORTS] Scans run at desktop and mobile viewports** — Every accessibility scenario runs at a desktop viewport and at a mobile viewport of the documented width.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `tests/acceptance/features/**/*accessibility*.feature`, `tests/acceptance/features/step-definitions/accessibility/**` · Src: [4], [8], project: docs/accessibility.md
-- **[A11Y-SCAN-DOCUMENTED-RULE-SET] Scans apply the documented WCAG 2.2 AA rule set** — Automated scans apply the WCAG 2.2 AA tag set plus the best-practice rules, as declared in the decision doc.
+- **[A11Y-SCAN-DOCUMENTED-RULE-SET] Scans apply the documented WCAG 2.2 AAA rule set** — Automated scans apply the WCAG 2.2 A/AA tag set, the AAA rules exposed by the scanner and the best-practice rules, as declared in the decision doc; AAA criteria the scanner cannot automate remain covered by the manual protocol.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `tests/acceptance/features/step-definitions/accessibility/**` · Src: [8], project: docs/accessibility.md
 - **[A11Y-SCAN-TARGET-SIZE-ENABLED] Scans enable the target-size rule explicitly** — Scans enable the target-size rule explicitly, because the scanner ships WCAG 2.2 rules disabled by default and a tag filter alone does not prove they run (verified: axe-core 4.14).
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `tests/acceptance/features/step-definitions/accessibility/**` · Src: [8], [2]

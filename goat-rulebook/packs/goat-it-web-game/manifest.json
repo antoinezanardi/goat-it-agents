@@ -4,7 +4,7 @@
   "slug": "goat-it-web-game",
   "kind": "web",
   "family": "web",
-  "description": "Goat It web game — Goat Audit pack (20 categories, 1087 checks, 207 Core).",
+  "description": "Goat It web game — Goat Audit pack (20 categories, 1083 checks, 207 Core).",
   "files": {
     "audit/index.md": [
       "shared/audit/index.md",

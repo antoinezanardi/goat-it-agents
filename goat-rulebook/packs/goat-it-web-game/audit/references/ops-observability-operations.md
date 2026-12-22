@@ -78,8 +78,6 @@ The professional bar is an operation where every failure reaches a named owner w
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md` · Src: [3], [5], project: docs/operations.md
 - **[OPS-BURN-RATE-ALERTING] Burn-rate alerting** — When numeric SLOs exist, alerts fire on burn rate with a fast window and a slow window (multi-window), or a documented simpler equivalent.
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [4]
-- **[OPS-AIM-SLO-BURN-ALERTS-AUTOMATED] Automated multi-window SLO burn alerts** — Numeric SLOs are evaluated continuously from the measured SLIs and multi-window burn-rate alerts route to the owner channel with the runbook section attached.
-  Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [3], [4]
 
 ## 4. Uptime monitoring
 

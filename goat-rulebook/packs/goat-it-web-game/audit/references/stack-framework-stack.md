@@ -167,8 +167,6 @@ The professional bar is code and configuration that follow the documented contra
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/**/*.vue`, `app/composables/**` · Src: [10]
 - **[STACK-CLEAN-BUILD-DIAGNOSTICS] Build and dev start print no deprecation diagnostics** — A production build and a development start print no deprecation warning or diagnostic code from Nuxt, Nuxt modules, Vue or Pinia; each one is resolved or recorded as a decision (verified: nuxt 4.6, pinia 4.1).
   Evidence: `command` · Diff: ✗ · Severity: low · Src: [11], [28]
-- **[STACK-NO-EXPERIMENTAL-FLAGS] No experimental flag remains enabled** — The framework and module configuration sets no experimental flag, because experimental features can be removed or modified without a deprecation cycle (verified: nuxt 4.6).
-  Evidence: `static` · Diff: ✓ · Severity: low · Look: `nuxt.config.ts` · Src: [12]
 
 ## Sources
 

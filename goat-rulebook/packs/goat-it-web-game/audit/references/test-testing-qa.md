@@ -69,8 +69,6 @@ The professional bar is a suite where every risk has a named layer, every bug fi
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `**/*.spec.ts` · Src: [1], [12], project: docs/unit-testing.md §6.12
 - **[TEST-MUTATION-CRITICAL-MODULES] Mutation testing on critical modules** — Mutation testing targets the documented critical modules with an explicit break threshold, lists production files only and triages survivors; otherwise the testing guide records the deferral.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `package.json`, `docs/unit-testing.md` · Src: [12], [13], project: docs/unit-testing.md
-- **[TEST-MUTATION-SCORE-ENFORCED] Mutation score enforced in CI** — Mutation testing runs in CI on the documented critical modules and fails the run when the score drops below the documented break threshold.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `package.json`, `.github/workflows/build.yml` · Src: [12], [13], project: docs/unit-testing.md
 
 ## 4. Mocking discipline
 
