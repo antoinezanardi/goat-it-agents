@@ -1,6 +1,469 @@
 {
   "schemaVersion": 1,
   "checks": {
+    "AGENT-AGENTS-REFERENCE-SHARED-RULES": {
+      "look": [
+        "AGENTS.md",
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md"
+      ]
+    },
+    "AGENT-ARCHITECTURE-MANDATORY-READ-FIRST": {
+      "look": [
+        "AGENTS.md",
+        "docs/architecture.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §1"
+      ]
+    },
+    "AGENT-CATEGORY-INDEX-MATCHES-REFERENCES": {
+      "look": [
+        ".opencode/goat-rulebook/**"
+      ],
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §4.4",
+        ".opencode/goat-rulebook/audit/index.md §6"
+      ]
+    },
+    "AGENT-CITED-PATHS-SCRIPTS-EXIST": {
+      "look": [
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md",
+        "package.json"
+      ]
+    },
+    "AGENT-CODE-REVIEW-KNOWLEDGE-PATTERNS-RESOLVE": {
+      "look": [
+        ".coderabbit.yaml",
+        "AGENTS.md",
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "AGENT-COMMAND-ARGUMENTS-USAGE-DOCUMENTED": {
+      "look": [
+        ".opencode/commands/*.md",
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-COMMAND-BINDS-EXISTING-AGENT": {
+      "look": [
+        ".opencode/commands/*.md",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-COMMAND-DEFINITIONS-SELF-DESCRIBING": {
+      "look": [
+        ".opencode/commands/*.md"
+      ]
+    },
+    "AGENT-CROSS-REFERENCES-RESOLVE": {
+      "look": [
+        "AGENTS.md",
+        "opencode.json",
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md"
+      ]
+    },
+    "AGENT-DECLARED-MANAGED-LOCAL-SKILLS": {
+      "look": [
+        ".opencode/skills/**",
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-DEFINITION-DONE-CURRENT-CONDITIONAL": {
+      "look": [
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-DEFINITIONS-VALID-OPENCODE": {
+      "look": [
+        ".opencode/agents/*.md",
+        "opencode.json"
+      ]
+    },
+    "AGENT-EDIT-SCOPE-MATCHES-ROLE": {
+      "look": [
+        ".opencode/agents/*.md",
+        "opencode.json"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §10"
+      ]
+    },
+    "AGENT-FILE-CHANGERS-READ-ARCHITECTURE": {
+      "look": [
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md",
+        "docs/architecture.md"
+      ]
+    },
+    "AGENT-GLOBAL-SHELL-CATCHALL-PREVENTS-PERMISSIVE": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-GUIDE-LISTS-MATCH-INSTALLED": {
+      "look": [
+        "AGENTS.md",
+        ".opencode/skills/**",
+        ".opencode/commands/*.md",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-INSTALLED-COMMANDS-REACHABLE": {
+      "look": [
+        ".opencode/commands/*.md",
+        "package.json",
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-LANGUAGE-SERVERS-FORMATTING-INTENTIONAL": {
+      "look": [
+        "opencode.json",
+        "package.json"
+      ]
+    },
+    "AGENT-MODEL-DEFAULT-AGENT-CONFIG-RESOLVES": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-PERMISSIONS-LEAST-PRIVILEGE": {
+      "look": [
+        ".opencode/agents/*.md",
+        "opencode.json"
+      ]
+    },
+    "AGENT-PERMISSIONS-VALIDATED-AUTOMATICALLY": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-PLUGINS-PROVIDERS-INTENTIONAL-SECRET-FREE": {
+      "look": [
+        "opencode.json",
+        "package.json"
+      ]
+    },
+    "AGENT-REFERENCE-CHECK-FORMAT-SLUG-ID": {
+      "look": [
+        ".opencode/goat-rulebook/audit/references/**"
+      ],
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §4.1",
+        ".opencode/goat-rulebook/audit/index.md §4.2"
+      ]
+    },
+    "AGENT-RESTATED-FACTS-MATCH-REPO": {
+      "look": [
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md"
+      ]
+    },
+    "AGENT-ROOT-AGENT-GUIDE-CANONICAL-SECTIONS": {
+      "look": [
+        "AGENTS.md",
+        "README.md"
+      ]
+    },
+    "AGENT-RULE-TAG-FAMILIES-MATCH-LINT": {
+      "look": [
+        ".opencode/agents/*.md",
+        ".opencode/commands/lint-*-tests.md"
+      ]
+    },
+    "AGENT-RULEBOOK-TEMPLATES-DECISION-PROTOCOL": {
+      "look": [
+        ".opencode/goat-rulebook/**",
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md"
+      ],
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §7",
+        ".opencode/goat-rulebook/audit/index.md §11"
+      ]
+    },
+    "AGENT-RULES-MATCH-MAINTAINED-DOCS": {
+      "look": [
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md",
+        "docs/architecture.md",
+        "docs/unit-tests.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §1"
+      ]
+    },
+    "AGENT-RUNTIME-LIMITS-DELIBERATE-BOUNDED": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-SINGLE-ROOT-INSTRUCTION-FILE": {
+      "look": [
+        "AGENTS.md",
+        ".github/copilot-instructions.md",
+        ".coderabbit.yaml",
+        "README.md"
+      ]
+    },
+    "AGENT-SKILL-DESCRIPTIONS-STATE-TRIGGER": {
+      "look": [
+        ".opencode/skills/**"
+      ]
+    },
+    "AGENT-SKILL-FRONTMATTER-VALID": {
+      "look": [
+        ".opencode/skills/**"
+      ]
+    },
+    "AGENT-SKILL-INTERNAL-REFERENCES-RESOLVE": {
+      "look": [
+        ".opencode/skills/**"
+      ]
+    },
+    "AGENT-SKILL-SINGLE-DIRECTORY-ENTRYPOINT": {
+      "look": [
+        ".opencode/skills/**"
+      ]
+    },
+    "AGENT-SURFACES-SHARED-RULES-CONSISTENT": {
+      "look": [
+        "AGENTS.md",
+        ".github/copilot-instructions.md",
+        ".coderabbit.yaml",
+        ".opencode/skills/**"
+      ]
+    },
+    "AGENT-V2-AGENT-CONFIGURATION-EXCLUSIVE": {
+      "look": [
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-VCS-MUTATIONS-DENIED-NON-OPERATOR": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-VCS-MUTATIONS-RESERVED-OPERATOR": {
+      "look": [
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-VENDOR-INSTRUCTIONS-POINT-CANONICAL": {
+      "look": [
+        ".github/copilot-instructions.md",
+        "AGENTS.md",
+        "docs/architecture.md"
+      ]
+    },
+    "ARCH-ACCEPTANCE-ASSETS-FEATURES-SUPPORT-SPLIT": {
+      "look": [
+        "tests/acceptance/features/**",
+        "tests/acceptance/support/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §10"
+      ]
+    },
+    "ARCH-AIM-FITNESS-CHECKS-BLOCKING": {
+      "look": [
+        "src/contexts/**",
+        "src/shared/**",
+        "src/app/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §6.2",
+        "docs/architecture.md §12.3"
+      ]
+    },
+    "ARCH-ALIAS-IMPORTS-RELATIVE-FORBIDDEN": {
+      "look": [
+        "src/**",
+        "tests/**",
+        "packages/schemas/src/**",
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §9",
+        "docs/architecture.md §12"
+      ]
+    },
+    "ARCH-ALIAS-REGISTRIES-AGREE-TOOLING-CONFIGS": {
+      "look": [
+        "configs/swc/swc.config.json",
+        "configs/typescript/tsconfig.app.json",
+        "configs/typescript/tsconfig.spec.json",
+        "configs/typescript/tsconfig.acceptance.json",
+        "configs/vitest/vitest.config.ts",
+        "package.json",
+        "configs/stryker/stryker.config.mjs",
+        "configs/cucumber/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/unit-tests.md",
+        "docs/architecture.md §9",
+        "docs/architecture.md §9.1"
+      ]
+    },
+    "ARCH-ALIAS-VOCABULARY-MINIMAL": {
+      "look": [
+        "configs/swc/swc.config.json",
+        "configs/typescript/tsconfig.app.json"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §9"
+      ]
+    },
+    "ARCH-DEVIATIONS-RECORDED-AS-DECISIONS": {
+      "look": [
+        "src/**",
+        "docs/architecture.md"
+      ]
+    },
+    "ARCH-ENTRYPOINTS-STAY-THIN": {
+      "look": [
+        "src/main.ts",
+        "src/infrastructure/api/server/server.ts",
+        "src/contexts/*/*.module.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §2.2",
+        "docs/architecture.md §6.1"
+      ]
+    },
+    "ARCH-FILENAME-ENCODES-ARTIFACT-KIND": {
+      "look": [
+        "src/contexts/**",
+        "src/shared/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §8.1",
+        "docs/architecture.md §8.3"
+      ]
+    },
+    "ARCH-FOLDER-ARTIFACT-COMPOSITION-RULES": {
+      "look": [
+        "src/contexts/**",
+        "src/shared/**",
+        "src/app/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.2",
+        "docs/architecture.md §8.2"
+      ]
+    },
+    "ARCH-MOCK-CONTEXT-BOUNDARY-LAYOUT": {
+      "look": [
+        "tests/unit/utils/mocks/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §10"
+      ]
+    },
+    "ARCH-MODULE-IMPORT-GRAPH-ACYCLIC": {
+      "look": [
+        "src/contexts/**",
+        "src/shared/**",
+        "src/app/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §6.2",
+        "docs/architecture.md §12.3"
+      ]
+    },
+    "ARCH-NARROWEST-PRODUCTION-OWNER": {
+      "look": [
+        "src/**/*.constants.ts",
+        "src/**/*.types.ts"
+      ]
+    },
+    "ARCH-ONE-SOURCE-PER-DOMAIN-RULE": {
+      "look": [
+        "src/contexts/*/domain/constants/**",
+        "src/contexts/*/contracts/persistence/**",
+        "src/shared/domain/constants/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §5.4",
+        "docs/architecture.md §8.1"
+      ]
+    },
+    "ARCH-PLACEMENT-FOLLOWS-DECISION-TREE": {
+      "look": [
+        "src/contexts/**",
+        "src/shared/**",
+        "src/app/**",
+        "src/infrastructure/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §2.1",
+        "docs/architecture.md §2.2",
+        "docs/architecture.md §8.3"
+      ]
+    },
+    "ARCH-SCRIPT-PURPOSE-FOLDER-UNIT-CONVENTION": {
+      "look": [
+        "scripts/**"
+      ],
+      "projectDocs": [
+        "docs/scripts.md",
+        "scripts/README.md",
+        "docs/architecture.md §2.3"
+      ]
+    },
+    "ARCH-SPECS-COLOCATED-DATA-FILES-EXEMPT": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/unit/**",
+        "tests/shared/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §8.2",
+        "docs/architecture.md §10"
+      ]
+    },
+    "ARCH-TEST-DATA-FACTORY-LAYER-LAYOUT": {
+      "look": [
+        "tests/shared/utils/faketories/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §10"
+      ]
+    },
+    "ARCH-UNIT-SPECS-COLOCATED-SOURCE": {
+      "look": [
+        "src/**/*.spec.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §10"
+      ]
+    },
     "CICD-ARTIFACTS-RUN-SCOPED-SHORT-LIVED": {
       "look": [
         ".github/workflows/build.yml",
@@ -322,6 +785,1038 @@
         ".github/workflows/**"
       ]
     },
+    "CODE-ARTIFACT-SUFFIX-ROLE": {
+      "look": [
+        "src/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §8.1"
+      ]
+    },
+    "CODE-BOOLEAN-NAMES-ALLOWED-PREFIX": {
+      "look": [
+        "src/**/*.ts",
+        "configs/eslint/eslint.constants.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-BOUNDED-NESTING": {
+      "look": [
+        "src/**/*.ts",
+        "oxlint.config.jsonc",
+        "configs/eslint/**"
+      ]
+    },
+    "CODE-CASING-ARTIFACT-TYPE": {
+      "look": [
+        "src/**/*.ts",
+        "configs/eslint/eslint.constants.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-CAUGHT-VALUES-NARROWED": {
+      "look": [
+        "src/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-CLASS-FILE-SINGLE-CLASS": {
+      "look": [
+        "src/**/*.ts",
+        "oxlint.config.jsonc"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §4.2"
+      ]
+    },
+    "CODE-CLASS-MEMBER-ACCESSIBILITY-DECLARED": {
+      "look": [
+        "src/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-COMMENTED-UNREACHABLE-CODE-ABSENT": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-CONSTANT-CASING-UNIT-SUFFIX": {
+      "look": [
+        "src/**/*.constants.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §4.1"
+      ]
+    },
+    "CODE-DISABLE-DIRECTIVE-DENSITY": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "CODE-DISABLE-DIRECTIVE-RULE-FORMAT": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-DOMAIN-LITERALS-NAMED-CONSTANTS": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "CODE-DOMAIN-MEANING-NAMES": {
+      "look": [
+        "src/contexts/*/application/**",
+        "src/contexts/*/domain/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §4.1"
+      ]
+    },
+    "CODE-DUPLICATE-NAMESPACE-FREE-IMPORTS": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §9"
+      ]
+    },
+    "CODE-DUPLICATED-LITERALS-EXTRACTED": {
+      "look": [
+        "src/**/*.ts",
+        "scripts/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-EMPTY-PLACEHOLDER-FILES-ABSENT": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts",
+        "packages/schemas/src/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-ERROR-INSTANCES-EXCLUSIVELY-THROWN": {
+      "look": [
+        "src/**/*.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §7.4"
+      ]
+    },
+    "CODE-EXPLICIT-ANY-ABSENT": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts",
+        "oxlint.config.jsonc"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-FLOATING-PROMISES-ABSENT": {
+      "look": [
+        "src/**/*.ts",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts",
+        "oxlint.config.jsonc"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-FUNCTION-LENGTH-LIMITED": {
+      "look": [
+        "configs/eslint/eslint.constants.ts",
+        "oxlint.config.jsonc",
+        "src/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-FUNCTION-PARAMETER-BUDGET": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "CODE-FUNCTION-RETURN-TYPES-DECLARED": {
+      "look": [
+        "src/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-IMPORT-GROUP-ORDER": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §9"
+      ]
+    },
+    "CODE-LIMIT-DURATION-CONSTANTS": {
+      "look": [
+        "src/**/*.constants.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §4.1"
+      ]
+    },
+    "CODE-LINE-LENGTH-LIMITED": {
+      "look": [
+        "configs/eslint/eslint.constants.ts",
+        "configs/eslint/flat-configs/eslint-stylistic.flat-config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-LINT-LEVEL-COGNITIVE-COMPLEXITY": {
+      "look": [
+        "oxlint.config.jsonc",
+        "configs/eslint/**"
+      ]
+    },
+    "CODE-LINT-SCOPE-COMPLETE": {
+      "look": [
+        "oxlint.config.jsonc",
+        "configs/eslint/**"
+      ]
+    },
+    "CODE-LINT-TYPECHECK-GATES-GREEN": {
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-MAGIC-NUMBERS-ABSENT": {
+      "look": [
+        "configs/eslint/eslint.constants.ts",
+        "oxlint.config.jsonc",
+        "configs/eslint/flat-configs/eslint-global.flat-config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-NAMED-EXPORT-MODULES": {
+      "look": [
+        "src/**/*.ts",
+        "packages/schemas/src/**",
+        "configs/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §3.3",
+        "docs/architecture.md §8.3"
+      ]
+    },
+    "CODE-NO-CROSS-LINTER-DRIFT": {
+      "look": [
+        "eslint.config.ts",
+        "oxlint.config.jsonc",
+        "configs/eslint/flat-configs/eslint-boundaries.flat-config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-NON-NULL-ASSERTIONS-ABSENT": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-ONE-FAILURE-CONTRACT-PER-MODULE": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "CODE-ONE-IMPLEMENTATION-PER-CONCERN": {
+      "look": [
+        "src/shared/**",
+        "src/**/*.helpers.ts"
+      ]
+    },
+    "CODE-PLAIN-COMMENT-POLICY": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "CODE-PUBLIC-TSDOC-BLOCKS": {
+      "look": [
+        "src/contexts/*/application/use-cases/**",
+        "src/contexts/*/application/dto/**",
+        "src/contexts/*/contracts/dto/**",
+        "src/**/mappers/**",
+        "src/contexts/*/domain/repositories/**",
+        "src/contexts/*/domain/rules/**",
+        "src/shared/domain/rules/**",
+        "src/contexts/*/infrastructure/persistence/**",
+        "src/shared/**/*.ts",
+        "src/infrastructure/api/**",
+        "src/app/**",
+        "packages/schemas/src/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/jsdoc.md §1",
+        "docs/jsdoc.md §2"
+      ]
+    },
+    "CODE-SCRIPT-DESCRIPTION-HEADER": {
+      "look": [
+        "scripts/**/*.sh",
+        "scripts/**/*.ts"
+      ],
+      "projectDocs": [
+        "docs/scripts.md",
+        "scripts/README.md",
+        "AGENTS.md"
+      ]
+    },
+    "CODE-SIDE-EFFECT-IMPORTS-BOOTSTRAP": {
+      "look": [
+        "src/**/*.ts",
+        "configs/eslint/flat-configs/eslint-import.flat-config.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §6.1"
+      ]
+    },
+    "CODE-STRICT-COMPILER-ENABLED": {
+      "look": [
+        "configs/typescript/tsconfig.app.json",
+        "configs/typescript/tsconfig.spec.json",
+        "configs/typescript/tsconfig.acceptance.json",
+        "configs/typescript/tsconfig.eslint.json",
+        "tsconfig.json"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md"
+      ]
+    },
+    "CODE-SWITCH-STATEMENTS-ABSENT": {
+      "look": [
+        "configs/eslint/flat-configs/eslint-global.flat-config.ts",
+        "src/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-TERNARIES-PURE-VALUE": {
+      "look": [
+        "src/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-TRAILING-EXPORT-BLOCK": {
+      "look": [
+        "src/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §8.3"
+      ]
+    },
+    "CODE-TS7-READINESS": {
+      "look": [
+        "configs/typescript/tsconfig.app.json",
+        "configs/typescript/tsconfig.spec.json",
+        "tsconfig.json"
+      ]
+    },
+    "CODE-TYPE-ALIASES-PREFERRED": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-TYPE-AWARE-LINT-TIER": {
+      "look": [
+        "oxlint.config.jsonc",
+        "configs/eslint/**"
+      ]
+    },
+    "CODE-TYPE-ESCAPE-HATCHES-JUSTIFIED": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-TYPED-LOOKUP-MAPS-DISCRIMINANTS": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "CODE-UNFINISHED-WORK-MARKERS-ABSENT": {
+      "look": [
+        "src/**/*.ts",
+        "tests/**/*.ts",
+        "scripts/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-UNTRUSTED-VALUES-UNKNOWN-NARROWED": {
+      "look": [
+        "src/**/*.ts",
+        "src/infrastructure/api/config/**",
+        "src/app/filters/global-exception/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-UNUSED-CODE-CONFIG-ABSENT": {
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-VALIDATION-ERRORS-PROPAGATE": {
+      "look": [
+        "src/**/*.ts",
+        "packages/schemas/src/**"
+      ]
+    },
+    "DOCS-AIM-DECISION-INDEX-NAVIGABLE": {
+      "look": [
+        "docs/*.md",
+        ".github/CONTRIBUTING.md",
+        "docs/architecture.md"
+      ]
+    },
+    "DOCS-AIM-DOCS-ORGANIZED-BY-READER-NEED": {
+      "look": [
+        "README.md",
+        "docs/*.md"
+      ]
+    },
+    "DOCS-ARCHITECTURE-PLACEMENT-AUTHORITY": {
+      "look": [
+        "docs/*.md",
+        "AGENTS.md",
+        "README.md",
+        ".github/CONTRIBUTING.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md"
+      ]
+    },
+    "DOCS-BADGES-AND-LINKS-LIVE": {
+      "look": [
+        "README.md"
+      ]
+    },
+    "DOCS-BRANCH-PATTERN-EQUALS-VALIDATOR": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        "configs/validate-branch-name/**"
+      ]
+    },
+    "DOCS-CHANGELOG-STRUCTURE-STABLE": {
+      "look": [
+        "CHANGELOG.md",
+        "configs/semantic-release/**"
+      ]
+    },
+    "DOCS-COMMIT-RULES-EQUAL-ENFORCED": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        "configs/commitlint/**"
+      ]
+    },
+    "DOCS-CONTRIBUTION-FLOW-CONSISTENT": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        "README.md",
+        "scripts/**"
+      ],
+      "projectDocs": [
+        "docs/ci-cd.md"
+      ]
+    },
+    "DOCS-DECISION-RECORD-PROTOCOL": {
+      "look": [
+        "docs/*.md",
+        ".github/CONTRIBUTING.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-DECISION-RECORDS-SHOW-REASONING": {
+      "look": [
+        "docs/*.md",
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "DOCS-DECISIONS-AMENDED-CODE-CHANGE": {
+      "look": [
+        "docs/*.md",
+        ".github/CONTRIBUTING.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-DOCUMENTATION-BEHAVIOUR-SYNC": {
+      "look": [
+        "README.md",
+        ".github/CONTRIBUTING.md",
+        "scripts/README.md",
+        "docs/*.md",
+        "package.json"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-DOCUMENTED-GATES-ENFORCED-MATCH": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        "AGENTS.md",
+        "package.json"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-EDITORCONFIG-AGREES-WITH-LINTERS": {
+      "look": [
+        ".editorconfig",
+        "AGENTS.md",
+        "eslint.config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-ENV-VARIABLES-DOCUMENTED": {
+      "look": [
+        "env/.env.example",
+        "src/infrastructure/api/config/schemas/env.schema.ts"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "DOCS-GUIDE-STANDARD-STRUCTURE": {
+      "look": [
+        "docs/*.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md"
+      ]
+    },
+    "DOCS-HEALTH-CONTACTS-CONSISTENT": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        ".github/ISSUE_TEMPLATE/config.yml",
+        "CODE_OF_CONDUCT.md",
+        "README.md"
+      ]
+    },
+    "DOCS-HOOKS-MATCH-SCRIPTS": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        ".husky/pre-commit",
+        ".husky/commit-msg"
+      ],
+      "projectDocs": [
+        "docs/ci-cd.md"
+      ]
+    },
+    "DOCS-ISSUE-FORMS-STRUCTURED-REPORTS": {
+      "look": [
+        ".github/ISSUE_TEMPLATE/**"
+      ]
+    },
+    "DOCS-LICENSE-DECLARED-CONSISTENTLY": {
+      "look": [
+        "LICENSE",
+        "package.json",
+        "README.md",
+        "packages/schemas/LICENSE"
+      ]
+    },
+    "DOCS-MAINTAINED-DOCUMENTS-REGISTERED": {
+      "look": [
+        "AGENTS.md",
+        "docs/*.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-NAMES-HEADING-STRUCTURE-CONSISTENT": {
+      "look": [
+        "docs/*.md",
+        "README.md",
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "DOCS-NUMBERS-MATCH-SOURCE": {
+      "look": [
+        "README.md",
+        "docs/*.md",
+        "package.json"
+      ]
+    },
+    "DOCS-ONBOARDING-COMMANDS-RESOLVE": {
+      "look": [
+        "README.md",
+        "package.json"
+      ]
+    },
+    "DOCS-ONBOARDING-LINKS-INDEX-RESOLVE": {
+      "look": [
+        "README.md",
+        "docs/*.md",
+        "CHANGELOG.md"
+      ]
+    },
+    "DOCS-ONBOARDING-PREREQUISITES-TOOLCHAIN": {
+      "look": [
+        "README.md",
+        "package.json",
+        "configs/node/.node-version"
+      ]
+    },
+    "DOCS-ONBOARDING-PURPOSE-SETUP-ENTRYPOINTS": {
+      "look": [
+        "README.md"
+      ]
+    },
+    "DOCS-PATHS-AND-ANCHORS-RESOLVE": {
+      "look": [
+        "README.md",
+        "docs/*.md",
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "DOCS-PR-EXPECTATIONS-CONSISTENT": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        ".github/PULL_REQUEST_TEMPLATE.md"
+      ]
+    },
+    "DOCS-PULL-REQUEST-TEMPLATE-WORKFLOW": {
+      "look": [
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        ".github/CONTRIBUTING.md",
+        ".github/ISSUE_TEMPLATE/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-REPOSITORY-SCRIPTS-DOCUMENTED-DISCOVERABLE": {
+      "look": [
+        "package.json",
+        "README.md",
+        ".github/CONTRIBUTING.md",
+        "scripts/README.md",
+        "docs/*.md"
+      ]
+    },
+    "DOCS-SCRIPT-LAYOUT-HEADER-CONVENTIONS": {
+      "look": [
+        "scripts/README.md",
+        "docs/scripts.md",
+        "docs/architecture.md",
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "docs/scripts.md",
+        "scripts/README.md",
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-SPECIALIST-DOCS-LINKED-NOT-DUPLICATED": {
+      "look": [
+        "README.md",
+        "docs/*.md",
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "DOCS-WORKFLOW-ARTIFACTS-UNTRACKED-EXCLUDED": {
+      "look": [
+        "docs/architecture.md",
+        ".gitignore",
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "I18N-FALLBACK-LOCALE-CONFIGURED-VALIDATED": {
+      "look": [
+        "src/infrastructure/api/config/schemas/**",
+        "src/infrastructure/api/config/constants/**",
+        "env/**"
+      ]
+    },
+    "I18N-LOCALE-FALLBACK-RESOLUTION": {
+      "look": [
+        "src/shared/application/mappers/localization/**"
+      ]
+    },
+    "I18N-LOCALE-IN-CACHE-KEYS": {
+      "look": [
+        "src/infrastructure/api/server/cache/**",
+        "src/shared/infrastructure/helpers/response-headers/**"
+      ]
+    },
+    "I18N-LOCALE-MEMBERSHIP-SINGLE-RULE": {
+      "look": [
+        "src/shared/domain/value-objects/locale/**"
+      ]
+    },
+    "I18N-LOCALE-SET-SINGLE-SOURCE": {
+      "look": [
+        "src/shared/domain/value-objects/locale/**"
+      ]
+    },
+    "LOGIC-DOCUMENTED-ABSENCES-CONFIRMED": {
+      "look": [
+        "src/contexts/question/domain/constants/**",
+        "src/contexts/question-theme/domain/rules/**"
+      ]
+    },
+    "LOGIC-DOMAIN-CONTRACT-MATCHES-CODE": {
+      "look": [
+        "src/contexts/**/domain/**"
+      ]
+    },
+    "LOGIC-DOMAIN-VALUE-LISTS-SINGLE-SOURCE": {
+      "look": [
+        "src/contexts/question/domain/constants/**",
+        "src/contexts/question/infrastructure/persistence/mongoose/schemas/**"
+      ]
+    },
+    "OPS-APPLICATION-LOGS-STRUCTURED-LOGGER": {
+      "look": [
+        "oxlint.config.jsonc",
+        "configs/eslint/**",
+        "src/**",
+        "src/**/*.ts",
+        "tests/acceptance/support/helpers/setup/**"
+      ],
+      "projectDocs": [
+        "docs/operations.md",
+        "AGENTS.md"
+      ],
+      "references": [
+        "docs/privacy.md"
+      ]
+    },
+    "OPS-AUTO-ROLLBACK-ON-FAILURE": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/report-deployment/**",
+        "docs/operations.md"
+      ]
+    },
+    "OPS-DEPENDENCY-INVENTORY": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-DEPLOY-ROLLBACK-RUNBOOK": {
+      "look": [
+        "docs/operations.md",
+        "docs/migrations.md"
+      ]
+    },
+    "OPS-ERROR-LOGS-ATTRIBUTED-NO-RAW-MESSAGES": {
+      "look": [
+        "src/app/filters/global-exception/**",
+        "src/infrastructure/database/**"
+      ]
+    },
+    "OPS-ERROR-SAMPLE-RATE-DELIBERATE": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**"
+      ]
+    },
+    "OPS-EXPECTED-TRAFFIC-DROPPED": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**"
+      ]
+    },
+    "OPS-FAILED-READINESS-NO-INTERNAL-DETAIL": {
+      "look": [
+        "src/infrastructure/api/health/**"
+      ]
+    },
+    "OPS-FAILURE-MODE-TABLE": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-GATE-BOUNDED-STRICT": {
+      "look": [
+        "scripts/deploy/post-deploy-health-check.sh"
+      ]
+    },
+    "OPS-GOLDEN-SIGNALS-MEASURABLE": {
+      "look": [
+        "src/app/helpers/logger.helpers.ts",
+        "src/infrastructure/api/server/**"
+      ]
+    },
+    "OPS-HEAD-HEALTH-MIRRORS-GET": {
+      "look": [
+        "src/infrastructure/api/health/**"
+      ],
+      "verified": [
+        "fastify 5.12.8"
+      ]
+    },
+    "OPS-INCIDENT-CONTACTS": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-ISSUE-ALERTS-OWNED": {
+      "look": [
+        "package.json",
+        "src/app/app.module.ts",
+        "docs/security.md",
+        "docs/privacy.md"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "OPS-LOG-CLOSED-EVENT-NAMES": {
+      "look": [
+        "src/app/helpers/logger.helpers.ts",
+        "src/infrastructure/api/server/**"
+      ]
+    },
+    "OPS-LOG-LEVEL-DISCIPLINE": {
+      "look": [
+        "src/app/filters/global-exception/**",
+        "src/infrastructure/database/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "OPS-LOG-NDJSON-BASE-SCHEMA": {
+      "look": [
+        "src/app/helpers/**",
+        "src/infrastructure/api/server/**",
+        "src/app/helpers/logger.helpers.ts"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ],
+      "verified": [
+        "pino 10.3.1"
+      ]
+    },
+    "OPS-LOG-SENTRY-CORRELATION": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**",
+        "src/app/helpers/logger.helpers.ts",
+        "src/infrastructure/api/server/**"
+      ]
+    },
+    "OPS-LOGGING-NEVER-FAILS-REQUEST": {
+      "look": [
+        "src/app/filters/global-exception/**",
+        "src/app/helpers/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "OPS-MONITOR-INVENTORY": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-MONITOR-KEYWORD-ASSERTIONS": {
+      "look": [
+        "docs/operations.md",
+        "src/infrastructure/api/health/**"
+      ]
+    },
+    "OPS-POST-DEPLOY-GATE": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/health-check/**"
+      ],
+      "projectDocs": [
+        "docs/ci-cd.md"
+      ]
+    },
+    "OPS-POST-DEPLOY-GATE-LIVENESS-TARGET": {
+      "look": [
+        ".github/actions/health-check/**",
+        "docs/operations.md"
+      ]
+    },
+    "OPS-READINESS-PUBLIC-CONTRACT": {
+      "look": [
+        "src/infrastructure/api/health/**",
+        "src/app/controllers/**",
+        "src/infrastructure/api/auth/**"
+      ],
+      "projectDocs": [
+        "docs/operations.md",
+        "docs/api-contract.md"
+      ]
+    },
+    "OPS-READINESS-REQUIRED-DEPENDENCIES": {
+      "look": [
+        "src/infrastructure/api/health/**"
+      ]
+    },
+    "OPS-REQUEST-ID-LIFECYCLE": {
+      "look": [
+        "src/infrastructure/api/server/request-id/**"
+      ]
+    },
+    "OPS-REQUEST-LOG-REQUEST-CONTEXT": {
+      "look": [
+        "src/app/**",
+        "src/infrastructure/api/server/**",
+        "src/app/helpers/logger.helpers.ts"
+      ]
+    },
+    "OPS-RUNBOOK-COMMANDS-CURRENT": {
+      "look": [
+        "docs/operations.md",
+        "scripts/deploy/**"
+      ]
+    },
+    "OPS-SECRET-ROTATION-RUNBOOK": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-SENTRY-CONDITIONAL-INIT": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**"
+      ]
+    },
+    "OPS-SENTRY-EXPLICIT-ENVIRONMENT": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**"
+      ]
+    },
+    "OPS-SENTRY-RELEASE-TAG": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**",
+        ".github/workflows/deploy-*.yml"
+      ]
+    },
+    "OPS-SLI-SPECIFICATION": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-SLO-TARGETS-DEFINED": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-SMOKE-BEYOND-LIVENESS": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        "docs/operations.md"
+      ]
+    },
+    "OPS-SOURCE-MAP-STRATEGY": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**",
+        "docs/operations.md"
+      ]
+    },
+    "OPS-TEST-BUILD-NO-SENTRY": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**",
+        "configs/vitest/**",
+        "configs/cucumber/**"
+      ]
+    },
+    "OPS-TRACE-SAMPLING-EXCLUDES-PROBES": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**"
+      ]
+    },
+    "OPS-UPSTREAM-OUTAGE-RUNBOOK": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "PERF-CACHING-DOCUMENTED-BEFORE-INTRODUCTION": {
+      "look": [
+        "src/contexts/question/infrastructure/http/controllers/**",
+        "src/infrastructure/api/server/**"
+      ]
+    },
+    "PERF-IMMUTABLE-VERSIONED-URLS-ONLY": {
+      "look": [
+        "src/app/app.module.ts",
+        "public/**"
+      ]
+    },
+    "PERF-VARYING-RESPONSES-EXPLICIT-CACHE-POLICY": {
+      "look": [
+        "src/contexts/question/infrastructure/http/controllers/**",
+        "src/contexts/question-theme/infrastructure/http/controllers/**",
+        "src/infrastructure/api/server/**"
+      ]
+    },
     "PLAT-BASE-IMAGE-NOT-EOL": {
       "look": [
         "Dockerfile"
@@ -607,6 +2102,301 @@
         "Dockerfile",
         "env/.env.example",
         "src/infrastructure/api/server/**"
+      ]
+    },
+    "PRIV-BEFORE-SEND-ALLOW-LIST": {
+      "look": [
+        "src/**/*sentry*",
+        "src/**/*sentry*/**",
+        "src/main.ts",
+        "package.json"
+      ]
+    },
+    "PRIV-BREADCRUMBS-NO-CONSOLE-OR-QUERY": {
+      "look": [
+        "src/**/*sentry*",
+        "src/**/*sentry*/**",
+        "src/main.ts",
+        "package.json"
+      ]
+    },
+    "PRIV-DATA-COLLECTION-RESTRICTIVE-EXPLICIT": {
+      "look": [
+        "package.json",
+        "src/app/app.module.ts",
+        "src/app/helpers/logger.helpers.ts",
+        "src/infrastructure/api/server/**"
+      ]
+    },
+    "PRIV-EXAMPLE-DSN-REFLECTS-REGION": {
+      "look": [
+        "env/.env.example"
+      ]
+    },
+    "PRIV-GDPR-POSTURE-EXPLICIT-DATED": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "PRIV-INTERNATIONAL-TRANSFERS-CONCLUSION-DATED": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "PRIV-IP-HEADERS-DENIED-ON-REENABLE": {
+      "look": [
+        "src/**/*sentry*",
+        "src/**/*sentry*/**",
+        "src/main.ts",
+        "package.json"
+      ]
+    },
+    "PRIV-LOG-FIELDS-MINIMAL": {
+      "look": [
+        "src/app/helpers/logger.helpers.ts",
+        "src/app/app.module.ts",
+        "src/shared/infrastructure/http/middlewares/**"
+      ]
+    },
+    "PRIV-LOG-RETENTION-ROTATION-RECORDED": {
+      "look": [
+        "docs/*.md",
+        ".github/workflows/deploy-to-production.yml",
+        "docs/operations.md"
+      ],
+      "projectDocs": [
+        "docs/privacy.md",
+        "docs/operations.md"
+      ]
+    },
+    "PRIV-NO-PII-REENABLING-INTEGRATION": {
+      "look": [
+        "src/**/*sentry*",
+        "src/**/*sentry*/**",
+        "src/main.ts",
+        "package.json"
+      ]
+    },
+    "PRIV-NO-SESSION-REPLAY-OR-FEEDBACK": {
+      "look": [
+        "src/**/*sentry*",
+        "src/**/*sentry*/**",
+        "src/main.ts",
+        "package.json"
+      ]
+    },
+    "PRIV-ONLY-REVIEWED-PROCESSING-RECEIVES-DATA": {
+      "look": [
+        "package.json",
+        "src/**",
+        "pnpm-lock.yaml"
+      ]
+    },
+    "PRIV-PERSISTED-DATA-WITHIN-INVENTORY": {
+      "look": [
+        "src/contexts/**",
+        "src/infrastructure/database/**",
+        "src/contexts/question/contracts/persistence/**",
+        "src/contexts/question-theme/contracts/persistence/**"
+      ]
+    },
+    "PRIV-PERSONAL-DATA-TRIGGER-DELETION-EXPORT": {
+      "look": [
+        "docs/*.md",
+        "src/contexts/**"
+      ]
+    },
+    "PRIV-PRIVACY-RECORD-CHANGES-DATA-MODEL": {
+      "look": [
+        "docs/*.md",
+        "src/contexts/**/contracts/persistence/**",
+        "src/contexts/**/infrastructure/persistence/**"
+      ]
+    },
+    "PRIV-PRIVACY-RECORD-REGISTERED-NO-PENDING-ITEMS": {
+      "look": [
+        "AGENTS.md",
+        "docs/*.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "PRIV-PROCESSING-INVENTORY-DOCUMENTED": {
+      "look": [
+        "docs/*.md",
+        "src/contexts/question/infrastructure/persistence/mongoose/schemas/**",
+        "src/contexts/question-theme/infrastructure/persistence/mongoose/schemas/**"
+      ]
+    },
+    "PRIV-PROCESSOR-AGREEMENT-TRIGGER-RECORDED": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "PRIV-RATE-LIMITER-IP-INVENTORIED": {
+      "look": [
+        "src/**/*throttl*",
+        "src/**/*throttl*/**",
+        "src/app/app.module.ts"
+      ]
+    },
+    "PRIV-REQUEST-DATA-FLOW-MINIMIZATION": {
+      "look": [
+        "src/contexts/**/application/dto/**",
+        "src/app/filters/global-exception/**",
+        "docs/architecture.md"
+      ]
+    },
+    "PRIV-RETENTION-CONCLUSION-RECORDED-DATED": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "PRIV-RIGHTS-PROCEDURE-DOCUMENTED": {
+      "look": [
+        "docs/*.md",
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "PRIV-SENTRY-EVENT-FIELDS-INVENTORIED": {
+      "look": [
+        "src/**/*sentry*",
+        "src/**/*sentry*/**",
+        "src/main.ts",
+        "package.json"
+      ]
+    },
+    "REL-AIM-RETRY-BUDGET": {
+      "look": [
+        "src/infrastructure/**"
+      ]
+    },
+    "REL-BACKOFF-WITH-JITTER": {
+      "look": [
+        "src/infrastructure/database/constants/**"
+      ],
+      "projectDocs": [
+        "docs/data-model.md"
+      ]
+    },
+    "REL-DEGRADATION-MATRIX-DOCUMENTED": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "REL-FAILURE-NEVER-EMPTY-OR-SUCCESS": {
+      "look": [
+        "src/contexts/**"
+      ]
+    },
+    "REL-HEALTH-STATUS-CONTRACT-EXPLICIT": {
+      "look": [
+        "src/infrastructure/api/health/**",
+        "tests/acceptance/features/**"
+      ]
+    },
+    "REL-HOP-TIMEOUT-INVENTORY": {
+      "look": [
+        "src/infrastructure/api/server/**",
+        "src/infrastructure/database/**",
+        "docs/operations.md",
+        "src/infrastructure/api/health/**",
+        "src/infrastructure/api/server/server.ts"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "REL-IDEMPOTENT-ONLY-RETRIES": {
+      "look": [
+        "src/contexts/*/application/use-cases/**"
+      ]
+    },
+    "REL-KILL-SWITCH": {
+      "look": [
+        "src/infrastructure/api/config/**"
+      ]
+    },
+    "REL-LIST-PAGE-SIZES-BOUNDED": {
+      "look": [
+        "src/shared/application/dto/zod/validators/limit/**",
+        "docs/performance.md",
+        "src/contexts/question/infrastructure/http/controllers/**",
+        "src/contexts/question-theme/infrastructure/http/controllers/**",
+        "src/shared/domain/rules/limit/**",
+        "src/contexts/question/infrastructure/persistence/mongoose/repository/**"
+      ],
+      "projectDocs": [
+        "docs/performance.md"
+      ]
+    },
+    "REL-NO-RETRY-AFTER-ABORT": {
+      "look": [
+        "src/**"
+      ]
+    },
+    "REL-NO-RETRY-AMPLIFICATION": {
+      "look": [
+        "src/contexts/**"
+      ]
+    },
+    "REL-NO-SILENT-FALLBACKS-TRANSPORTED-DATA": {
+      "look": [
+        "src/**/dto/**",
+        "src/infrastructure/api/config/schemas/**",
+        "src/**/*.schema.ts",
+        "src/**/*.dto.ts",
+        "packages/schemas/src/**"
+      ]
+    },
+    "REL-NON-CRITICAL-DEPENDENCY-ISOLATION": {
+      "look": [
+        "src/infrastructure/api/observability/sentry/**"
+      ]
+    },
+    "REL-PERSISTENT-FAILURE-COOLDOWN": {
+      "look": [
+        "src/infrastructure/**"
+      ]
+    },
+    "REL-RATE-LIMIT-SIZED-FOR-USE": {
+      "look": [
+        "src/infrastructure/api/server/throttler/**",
+        "docs/security.md"
+      ]
+    },
+    "REL-RESPONSE-ARRAYS-BOUNDED": {
+      "look": [
+        "src/**/dto/**"
+      ]
+    },
+    "REL-RETRY-AFTER-PROPAGATION": {
+      "look": [
+        "src/infrastructure/api/server/throttler/**",
+        "src/app/filters/global-exception/**",
+        "src/infrastructure/api/server/**"
+      ],
+      "projectDocs": [
+        "docs/operations.md",
+        "docs/security.md"
+      ]
+    },
+    "REL-RETRY-PREDICATE-TRANSIENT-ONLY": {
+      "look": [
+        "src/**"
+      ]
+    },
+    "REL-SIGNALS-HANDLED-PLATFORM": {
+      "look": [
+        "src/**",
+        "Dockerfile"
+      ]
+    },
+    "REL-UNKNOWN-KEY-POLICY-DELIBERATE": {
+      "look": [
+        "src/**/dto/**",
+        "packages/schemas/**"
       ]
     },
     "SEC-ABUSE-LIMITER-STATE-SCOPE": {
@@ -968,6 +2758,48 @@
         "src/**/*.ts"
       ]
     },
+    "STACK-NO-DEPRECATED-ZOD-APIS": {
+      "look": [
+        "src/**/*.ts",
+        "packages/schemas/src/**"
+      ]
+    },
+    "STACK-NO-REMOVED-SENTRY-OPTIONS": {
+      "look": [
+        "src/infrastructure/api/observability/**"
+      ]
+    },
+    "STACK-RUNTIME-MAJOR-DEPENDENCY-ENGINE-MINIMUM": {
+      "look": [
+        "package.json",
+        "configs/node/.node-version"
+      ],
+      "references": [
+        "package.json"
+      ],
+      "verified": [
+        "node 26",
+        "nestjs 12",
+        "fastify 5",
+        "mongoose 9",
+        "nestjs-pino 5"
+      ]
+    },
+    "STACK-TYPECHECK-SCRIPT-DEFINED": {
+      "look": [
+        "package.json",
+        "configs/typescript/tsconfig.app.json"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "STACK-ZOD-COERCION-TRAPS": {
+      "look": [
+        "src/infrastructure/api/config/schemas/env.schema.ts",
+        "src/contexts/*/application/dto/**"
+      ]
+    },
     "SUP-AUDIT-FLAG-SILENT-SUCCESS-PREVENTION": {
       "look": [
         ".github/actions/**",
@@ -1188,6 +3020,498 @@
     "SUP-WORKSPACE-MANIFEST-INSTALL-POLICY": {
       "look": [
         "pnpm-workspace.yaml"
+      ]
+    },
+    "TEST-ACCEPTANCE-FAILURE-ARTIFACT-DIAGNOSABILITY": {
+      "look": [
+        "tests/acceptance/support/hooks.ts",
+        "tests/acceptance/support/helpers/setup/**",
+        "configs/cucumber/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-ACCEPTANCE-PRODUCTION-BUILD": {
+      "look": [
+        "package.json",
+        "docker/goat-it-api-acceptance-tests/**",
+        "tests/acceptance/support/helpers/setup/**"
+      ],
+      "projectDocs": [
+        "docs/ci-cd.md",
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-ACCEPTANCE-RUNNER-CONFIGURATION-MATCH": {
+      "look": [
+        "configs/cucumber/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-ACCEPTANCE-WORLD-HOOK-RUN-ISOLATION": {
+      "look": [
+        "tests/acceptance/support/hooks.ts",
+        "tests/acceptance/support/types/world.types.ts",
+        "tests/acceptance/support/helpers/setup/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-ASSERTION-GUARDS-ENFORCED": {
+      "look": [
+        "configs/eslint/flat-configs/eslint-unit-tests.flat-config.ts",
+        "oxlint.config.jsonc"
+      ]
+    },
+    "TEST-ASYNC-ASSERTIONS-AWAITED": {
+      "look": [
+        "src/**/*.spec.ts",
+        "oxlint.config.jsonc"
+      ]
+    },
+    "TEST-BUG-FIX-REGRESSION": {
+      "look": [
+        "src/**/*.ts",
+        "tests/acceptance/features/**/*.feature"
+      ]
+    },
+    "TEST-CHANGED-BEHAVIOUR-SPEC": {
+      "look": [
+        "src/**/*.spec.ts"
+      ]
+    },
+    "TEST-CONDITIONAL-DEFINITION-DONE-TASK-END": {
+      "look": [
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "TEST-CONTRACT-CHANGE-SPECS": {
+      "look": [
+        "src/**/*.spec.ts",
+        "packages/schemas/**"
+      ]
+    },
+    "TEST-COVERAGE-ALL-METRICS-GATED": {
+      "look": [
+        "configs/vitest/vitest.config.ts"
+      ]
+    },
+    "TEST-COVERAGE-EXCLUSIONS-NARROW": {
+      "look": [
+        "configs/vitest/vitest.config.ts",
+        "docs/unit-tests.md"
+      ],
+      "projectDocs": [
+        "docs/unit-tests.md",
+        "docs/architecture.md §10"
+      ]
+    },
+    "TEST-COVERAGE-IGNORE-HINT-ABSENCE": {
+      "look": [
+        "src/**/*.ts"
+      ]
+    },
+    "TEST-COVERAGE-INCLUDES-ALL-SOURCES": {
+      "look": [
+        "configs/vitest/vitest.config.ts"
+      ]
+    },
+    "TEST-COVERAGE-SCOPE-SPEC-INVENTORY-MATCH": {
+      "look": [
+        "src/**/*.ts",
+        "src/**/*.spec.ts",
+        "configs/vitest/vitest.config.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-tests.md",
+        "docs/architecture.md §10"
+      ]
+    },
+    "TEST-DETERMINISTIC-FIXTURES": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/shared/utils/faketories/**",
+        "tests/acceptance/support/fixtures/**"
+      ]
+    },
+    "TEST-DOCS-MATCH-DISK": {
+      "look": [
+        "docs/acceptance-tests.md",
+        "tests/acceptance/features/**/*.feature"
+      ]
+    },
+    "TEST-ERROR-ASSERTIONS-SPECIFIC": {
+      "look": [
+        "src/**/*.spec.ts"
+      ]
+    },
+    "TEST-EVERY-ROUTE-SCENARIO": {
+      "look": [
+        "src/**/*.controller.ts",
+        "tests/acceptance/features/**/*.feature",
+        "tests/acceptance/features/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md",
+        "docs/api-contract.md"
+      ]
+    },
+    "TEST-FAKETORY-OUTCOMES-DETERMINISTIC": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/shared/utils/faketories/**",
+        "tests/acceptance/support/fixtures/**"
+      ]
+    },
+    "TEST-FLAKY-QUARANTINE-POLICY": {
+      "look": [
+        "docs/unit-tests.md",
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-FOCUSED-SKIPPED-PLACEHOLDER-TEST-ABSENCE": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/acceptance/features/**/*.feature",
+        "configs/vitest/vitest.config.ts"
+      ]
+    },
+    "TEST-FRESH-STATE-PER-SCENARIO": {
+      "look": [
+        "tests/acceptance/support/hooks.ts",
+        "tests/acceptance/support/helpers/test-database.helpers.ts",
+        "tests/acceptance/features/**/*.feature"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-INLINE-ADHOC-MOCK-DATA-LITERAL-ABSENCE": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/unit/utils/mocks/**",
+        "tests/shared/utils/faketories/**"
+      ]
+    },
+    "TEST-LAYERED-STRATEGY-DOCUMENTED": {
+      "look": [
+        "docs/unit-tests.md",
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-MOCK-ISOLATION-FLAGS": {
+      "look": [
+        "configs/vitest/vitest.config.ts"
+      ]
+    },
+    "TEST-MOCK-ONLY-BOUNDARIES": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/unit/utils/mocks/**",
+        "tests/acceptance/**"
+      ],
+      "projectDocs": [
+        "docs/unit-tests.md",
+        "AGENTS.md",
+        "docs/architecture.md §10"
+      ]
+    },
+    "TEST-MOCKS-TYPED-REAL-CONTRACTS": {
+      "look": [
+        "tests/unit/utils/mocks/**",
+        "docs/mocks.md"
+      ],
+      "projectDocs": [
+        "docs/mocks.md",
+        "docs/unit-tests.md"
+      ]
+    },
+    "TEST-NEW-DOMAIN-ACCEPTANCE-INFRASTRUCTURE-UPDATE": {
+      "look": [
+        "tests/acceptance/support/types/world.types.ts",
+        "tests/acceptance/support/fixtures/**",
+        "tests/acceptance/support/payloads/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-NO-AMBIGUOUS-STEPS": {
+      "look": [
+        "tests/acceptance/features/step-definitions/**/*.ts"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-NO-FIXED-SLEEPS": {
+      "look": [
+        "tests/acceptance/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-NO-RETRY-MASKING": {
+      "look": [
+        "configs/cucumber/**",
+        ".github/actions/acceptance-tests/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-NO-TAUTOLOGICAL-ASSERTIONS": {
+      "look": [
+        "src/**/*.spec.ts"
+      ]
+    },
+    "TEST-NO-UNIT-NETWORK": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/unit/setup/**"
+      ]
+    },
+    "TEST-OBSERVABLE-BEHAVIOUR-ASSERTION": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/acceptance/features/**/*.feature"
+      ],
+      "projectDocs": [
+        "docs/unit-tests.md",
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-ONE-BEHAVIOUR-SCENARIO": {
+      "look": [
+        "tests/acceptance/features/**/*.feature"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-QUALITY-GATE-DOCUMENTED-ORDER": {
+      "look": [
+        "AGENTS.md",
+        "package.json",
+        "docs/ci-cd.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "TEST-REPORTS-UPLOADED-ON-FAILURE": {
+      "look": [
+        ".github/workflows/**",
+        ".github/actions/**"
+      ]
+    },
+    "TEST-SANDBOX-FAILS-LOUDLY": {
+      "look": [
+        "package.json",
+        "docker/goat-it-api-acceptance-tests/**",
+        "tests/acceptance/support/helpers/setup/**"
+      ],
+      "projectDocs": [
+        "docs/ci-cd.md",
+        "docs/acceptance-tests.md",
+        "docs/data-model.md"
+      ]
+    },
+    "TEST-SHARED-MOCK-FACTORY-CONTRACT": {
+      "look": [
+        "tests/unit/utils/mocks/**",
+        "docs/mocks.md"
+      ],
+      "projectDocs": [
+        "docs/mocks.md",
+        "docs/unit-tests.md"
+      ]
+    },
+    "TEST-SHARED-STATE-KEYED-SCENARIO": {
+      "look": [
+        "tests/acceptance/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "TEST-TEST-DATA-FACTORY-CONTRACT": {
+      "look": [
+        "tests/shared/utils/faketories/**",
+        "docs/faketories.md"
+      ],
+      "projectDocs": [
+        "docs/faketories.md",
+        "docs/unit-tests.md"
+      ]
+    },
+    "TEST-TEST-DATA-FACTORY-DOMAIN-CONSTANT-REUSE": {
+      "look": [
+        "tests/shared/utils/faketories/**",
+        "src/shared/domain/constants/**"
+      ],
+      "projectDocs": [
+        "docs/faketories.md",
+        "docs/unit-tests.md"
+      ]
+    },
+    "TEST-TEST-DATA-FACTORY-SOURCE-MIRROR": {
+      "look": [
+        "tests/shared/utils/faketories/**"
+      ],
+      "projectDocs": [
+        "docs/faketories.md",
+        "docs/unit-tests.md"
+      ]
+    },
+    "TEST-TEST-SCRIPT-ALIAS-CONFIG-SYNC": {
+      "look": [
+        "package.json",
+        "configs/vitest/vitest.config.ts",
+        "configs/stryker/stryker.config.mjs",
+        "configs/cucumber/**"
+      ],
+      "projectDocs": [
+        "docs/unit-tests.md",
+        "docs/architecture.md §9"
+      ]
+    },
+    "TEST-TIME-CONTROLLED-EXPLICITLY": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/shared/utils/faketories/**",
+        "tests/acceptance/support/fixtures/**"
+      ]
+    },
+    "TEST-UNHAPPY-PATHS-BOUNDARY": {
+      "look": [
+        "src/**/*.spec.ts",
+        "tests/acceptance/features/**/*.feature"
+      ]
+    },
+    "TEST-UNIT-SUITE-SHARED-CONFIGURATION": {
+      "look": [
+        "configs/vitest/vitest.config.ts",
+        "src/**/*.spec.ts",
+        "tests/unit/setup/**"
+      ]
+    },
+    "TEST-UNIT-TEST-NAME-CONVENTION": {
+      "look": [
+        "src/**/*.spec.ts"
+      ]
+    },
+    "TEST-UNIT-TEST-SINGLE-ASSERTION": {
+      "look": [
+        "src/**/*.spec.ts"
+      ]
+    },
+    "TEST-USER-BEHAVIOUR-SCENARIO": {
+      "look": [
+        "tests/acceptance/features/**/*.feature",
+        "src/contexts/**/*.controller.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/acceptance-tests.md"
+      ]
+    },
+    "CODE-LINT-RULE-INVENTORY-COMPLETE": {
+      "references": [
+        "scripts/checks/lint/check-oxlint-rules/check-oxlint-rules.ts"
+      ]
+    },
+    "DOCS-ONBOARDING-DEVELOPER-ENTRY-POINTS": {
+      "look": [
+        "README.md"
+      ]
+    },
+    "DOCS-FRESH-CLONE-REACHES-RUNNING-APP": {
+      "references": [
+        "README.md"
+      ],
+      "look": [
+        "README.md"
+      ]
+    },
+    "AGENT-LOOK-GLOB-RESOLVES-TRACKED-PATH": {
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §11"
+      ]
+    },
+    "AGENT-SOURCE-URL-RESOLVES": {
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §11"
+      ]
+    },
+    "PRIV-HOSTING-DPA-SIGNED": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "PRIV-TRANSFER-IMPACT-ASSESSED": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "PRIV-SENTRY-DPA-ACCEPTED": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "PRIV-SENTRY-REGION-MATCHES-TRANSFER": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "PRIV-ART-30-RECORD-DPIA-SCREENING": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "PRIV-BREACH-PROCEDURE-DOCUMENTED": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "PRIV-SENTRY-PROJECT-NO-IP-GEO": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "PRIV-CAPTURED-EVENTS-NO-PERSONAL-DATA": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "PRIV-SENTRY-RETENTION-MATCHES-POLICY": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "PRIV-ERASURE-OPERABLE": {
+      "look": [
+        "docs/privacy.md"
+      ]
+    },
+    "DOCS-SECURITY-FIXES-NAMED-IN-RELEASES": {
+      "look": [
+        "CHANGELOG.md"
+      ]
+    },
+    "DOCS-EXECUTABLE-INVOCATIONS-RUN": {
+      "look": [
+        "README.md",
+        ".github/CONTRIBUTING.md",
+        "docs/**"
       ]
     }
   }

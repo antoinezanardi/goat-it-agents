@@ -27,19 +27,15 @@ Internationalization of the Goat It API across its supported locales: the Accept
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/shared/infrastructure/http/middlewares/localization/**` · Src: [2], project: docs/i18n.md
 - **[I18N-RESOLVED-OPTIONS-REQUEST-ACCESSOR] Resolved options ride the request** — The resolved locale and fallback locale are attached to each request and consumed through the documented localization accessor on every game-facing localized endpoint.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/shared/infrastructure/http/types/fastify/**`, `src/contexts/question/infrastructure/http/controllers/**`, `src/contexts/question-theme/infrastructure/http/controllers/**` · Src: [5], [6], project: docs/i18n.md
-- **[I18N-FALLBACK-LOCALE-CONFIGURED-VALIDATED] Fallback locale configured and validated** — The fallback locale setting is validated against the supported locale set, defaults to the documented default value, and every tracked environment template sets it to the documented fallback value.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/config/schemas/**`, `src/infrastructure/api/config/constants/**`, `env/**` · Src: [7], project: docs/i18n.md
 - **[I18N-PARSING-CONTRACT-CONSISTENT] Parsing contract holds end to end** — Locale resolution on game endpoints follows the documented Accept-Language parsing contract end to end.
   Evidence: `runtime` · Diff: ✗ · Severity: high · Src: [2], [3], project: docs/i18n.md
 
 ## 2. Locale domain
 
-- **[I18N-LOCALE-SET-SINGLE-SOURCE] The locale set has one source** — The supported locale set is declared once, and every other locale definition derives from or references that single declaration.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/shared/domain/value-objects/locale/**` · Src: [4], project: docs/i18n.md
-- **[I18N-LOCALE-MEMBERSHIP-SINGLE-RULE] One locale membership rule** — The locale membership guard performs the same membership check against the single supported locale set as the middleware; no second locale list or divergent membership check exists.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/shared/domain/value-objects/locale/**` · Src: [4], project: docs/i18n.md
 - **[I18N-LOCALE-LABELS-EXAMPLES-COMPLETE] Locale labels and examples complete** — Every supported locale has a label and a sample string used for API documentation, with no locale missing from either mapping.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/shared/domain/value-objects/locale/**`, `src/shared/application/dto/zod/validators/localization/**` · Src: [4], project: docs/i18n.md
+- **[I18N-FALLBACK-TEMPLATES-SET-VALUE] Every environment template sets the fallback locale** — Every tracked environment template sets the fallback locale setting to the documented fallback value.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/config/schemas/**`, `src/infrastructure/api/config/constants/**`, `env/**` · Src: [7], project: docs/i18n.md
 
 ## 3. Per-locale content storage and retrieval
 
@@ -49,10 +45,10 @@ Internationalization of the Goat It API across its supported locales: the Accept
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/contexts/question/infrastructure/persistence/mongoose/schemas/question-content/**` · Src: [4], project: docs/i18n.md
 - **[I18N-THEME-CONTENT-LOCALIZATION-COMPLETE] Theme content localization is complete** — Every theme content field the domain marks localized is a mandatory localized subdocument.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/contexts/question-theme/infrastructure/persistence/mongoose/schemas/**` · Src: [4], project: docs/i18n.md
-- **[I18N-LOCALE-FALLBACK-RESOLUTION] Locale then fallback resolution** — Localized value resolution returns the requested-locale value when present and otherwise the fallback-locale value; the documented missing-translation warning is emitted only when both are missing.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/shared/application/mappers/localization/**` · Src: [4], project: docs/i18n.md
 - **[I18N-GAME-ADMIN-LOCALIZATION] Game vs admin localization** — Game responses expose text resolved to the request locale, while admin responses expose the full stored per-locale records and applicable locale set for editing.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/contexts/question/application/mappers/**`, `src/contexts/question-theme/contracts/dto/**` · Src: [4], project: docs/i18n.md
+- **[I18N-MISSING-TRANSLATION-WARNING-BOTH-ONLY] The missing-translation warning fires only when both are missing** — The documented missing-translation warning is emitted only when both the requested-locale and fallback-locale values are missing.
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/shared/application/mappers/localization/**` · Src: [4], project: docs/i18n.md
 
 ## 4. Translation completeness
 

@@ -1,6 +1,6 @@
 ## Pack overview (goat-it-web-game)
 
-This pack audits the Goat It web game, a public Nuxt PWA that talks to the Goat It API through a server-side proxy. It has 20 categories and 1,083 checks (13 critical, 379 high, 573 medium, 116 low, 2 info). 207 checks carry `Core: ✓`, about 19.11 % of the checks, within the migration tolerance of the Goat Audit authoring standard. The manifest `description` holds the same totals.
+This pack audits the Goat It web game, a public Nuxt PWA that talks to the Goat It API through a server-side proxy. Check and Core totals are not written here: the generated category index and `scripts/rulebook/compose.py` report them.
 
 ## Category index (goat-it-web-game)
 
@@ -28,6 +28,8 @@ Diff triggers live in `manifest.json`. A changed decision doc triggers every cat
 | PRIV | Privacy, compliance & legal | `references/priv-privacy-compliance.md` | `docs/privacy.md` | Doc to create — issue #840; also triggers on any diff line using `localStorage`, `sessionStorage`, `indexedDB` or `caches` |
 | DOCS | Documentation & developer experience | `references/docs-documentation-dx.md` | `.github/CONTRIBUTING.md` | |
 | AGENT | AI-agent tooling hygiene | `references/agent-agent-tooling.md` | `docs/architecture.md` | |
+
+`manifest.json` `decisionDocs` also lists the further documents shared checks cite; a change to any of them triggers the category.
 
 TEST decision doc: `docs/acceptance-testing.md` when the evidence is under `tests/acceptance/**` or concerns E2E, visual or load testing, else `docs/unit-testing.md`.
 
@@ -112,4 +114,4 @@ TEST in diff mode applies only its strategy checks: `[TEST-EVERY-ROUTE-SCENARIO]
 
 ## Coverage applicability (goat-it-web-game)
 
-Dimension to category: security → SEC; privacy → PRIV; supply chain → SUP; CI/CD → CICD; runtime → PLAT; operations → OPS; reliability → REL; domain correctness → LOGIC; performance → PERF; accessibility → A11Y; internationalization → I18N; UX → UX; architecture → ARCH; stack → STACK; code quality → CODE; testing → TEST; documentation → DOCS; agent tooling → AGENT. SEO and PWA apply fully because the web game is a public installable PWA. All 20 categories apply; none is declared not applicable. Slugs are unique within each category; the generated category index reports the check and Core counts and the manifest `description` holds the totals.
+Dimension to category: security → SEC; privacy → PRIV; supply chain → SUP; CI/CD → CICD; runtime → PLAT; operations → OPS; reliability → REL; domain correctness → LOGIC; performance → PERF; accessibility → A11Y; internationalization → I18N; UX → UX; architecture → ARCH; stack → STACK; code quality → CODE; testing → TEST; documentation → DOCS; agent tooling → AGENT. SEO and PWA apply fully because the web game is a public installable PWA. Every category applies; none is declared not applicable. Slugs are unique within each category; the generated category index reports the check and Core counts.

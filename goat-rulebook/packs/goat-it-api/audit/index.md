@@ -21,7 +21,7 @@
 | DOCS | Documentation & DX | `.github/CONTRIBUTING.md` |
 | AGENT | AI-agent tooling hygiene | `docs/architecture.md` |
 
-A changed data-model or migrations decision doc triggers DATA. Every category's first listed decision doc is its primary decision-note location; TEST uses the conditional mapping above.
+This table names each category's primary decision docs; `manifest.json` `decisionDocs` also lists the further documents its shared checks cite, and a change to any of them triggers the category. A changed data-model or migrations decision doc triggers DATA. Every category's first listed decision doc is its primary decision-note location; TEST uses the conditional mapping above.
 
 ## Category boundaries (goat-it-api)
 
@@ -58,13 +58,13 @@ Changed import lines additionally trigger ARCH during diff and plan modes.
 Existing documented decisions recorded in the mapped decision documents outside their `## GOAT audit decisions` sections are binding audit decisions in addition to the GOAT decision-note entries: auditors read each mapped decision doc in full and cite `file:line` with outcome `DECIDED` for a known limitation documented outside a GOAT section. A `## GOAT audit decisions` entry never yields `DECIDED`: it records a past decision history and, until its checklist amendment lands, a matching finding is reported as `FAIL` with `decision recorded, checklist not yet amended — <doc>:<line>` (`audit/index.md` §7).
 
 - `docs/security.md` — known limitations (rate limiting; `pino-http` request-metadata limitation; body-bearing handler deadline; missing `SECURITY.md`) and deliberate choices.
-- `docs/operations.md` — out-of-scope items (numeric SLOs, automatic rollback, remote log shipping, Kubernetes probes) and reliability targets.
+- `docs/operations.md` — out-of-scope items (automatic rollback, remote log shipping, Kubernetes probes; a numeric-SLO deferral is not honored, since numeric targets are required) and reliability targets.
 - `docs/architecture.md` — accepted exceptions, published-surface decisions and intentionally-500 write errors.
 - `docs/ci-cd.md` — documented branching, release, deployment and hook exceptions.
 - `docs/domain-logic.md` — known limitations and stated write-time/read-time enforcement.
-- `docs/performance.md` — known limitations (unindexed filter fields, completeness scans, read-after-write round trips, unbounded list limits).
+- `docs/performance.md` — known limitations (unindexed filter fields, completeness scans, read-after-write round trips; an unbounded list limit is not an accepted limitation).
 - `docs/i18n.md` — documented locale, fallback and applicability policy.
-- `docs/api-contract.md` — known limitations (versioning prefix, pagination, 500 error code, CORS header mismatch, unbounded filters).
+- `docs/api-contract.md` — known limitations (versioning prefix, pagination, 500 error code, CORS header mismatch; unbounded page sizes and arrays are not accepted limitations).
 - `docs/data-model.md` and `docs/migrations.md` — migrations and published persistence contracts.
 - `docs/privacy.md` — data inventory, retention and logging policy, including request-metadata limitation and log-retention ownership.
 - `docs/unit-tests.md` and `docs/acceptance-tests.md` — documented conventions and deliberate exceptions.
@@ -74,7 +74,7 @@ All mapped decision docs exist today. Creating a missing mapped doc uses the sha
 
 ## Diff-mode TEST strategy checks (goat-it-api)
 
-TEST in diff mode applies only its strategy checks: `[TEST-HTTP-ROUTE-ACCEPTANCE-SCENARIO]`, `[TEST-NEW-API-BEHAVIOUR-SUCCESS-FAILURE-SCENARIO]` and `[TEST-BUG-FIX-REGRESSION-TEST]`. Per-file unit-test and acceptance-test conventions stay with `audit/unit-tests.md` / `audit/acceptance-tests.md` and the final-reviewer conventions.
+TEST in diff mode applies only its strategy checks: `[TEST-EVERY-ROUTE-SCENARIO]`, `[TEST-USER-BEHAVIOUR-SCENARIO]`, `[TEST-BUG-FIX-REGRESSION]`, `[TEST-UNHAPPY-PATHS-BOUNDARY]`, `[TEST-CONTRACT-CHANGE-SPECS]` and `[TEST-CHANGED-BEHAVIOUR-SPEC]`. Per-file unit-test and acceptance-test conventions stay with `audit/unit-tests.md` / `audit/acceptance-tests.md` and the final-reviewer conventions.
 
 ## Canonical-harness Look globs pending consumer migration (goat-it-api)
 
@@ -82,4 +82,4 @@ Some `Look` globs and `project:` citations name canonical-harness surfaces that 
 
 ## Coverage applicability (goat-it-api)
 
-All 18 categories apply to this repository; none is declared not applicable. The pack meets the strict Goat Audit authoring standard: criteria are outcome-based and reference the mapped decision docs; checks carry unique stable slugs; counts, severities and Core marks are preserved.
+All 18 categories apply to this repository; none is declared not applicable. The pack meets the strict Goat Audit authoring standard: criteria are outcome-based and reference the mapped decision docs; checks carry unique stable slugs, and `scripts/rulebook/compose.py` reports check and Core totals.

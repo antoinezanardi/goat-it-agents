@@ -17,7 +17,6 @@ The professional bar is a browser-facing product that enforces its security deci
 - [7. Input validation and injection](#7-input-validation-and-injection)
 - [8. Error handling and information leakage](#8-error-handling-and-information-leakage)
 - [9. Security logging](#9-security-logging)
-- [10. Abuse, DoS and cost amplification](#10-abuse-dos-and-cost-amplification)
 - [Sources](#sources)
 
 ## 1. Content Security Policy
@@ -90,11 +89,6 @@ The professional bar is a browser-facing product that enforces its security deci
 
 - **[SEC-LOGGING-NAMED-SECURITY-EVENTS] Named security events are logged** — Rate-limit rejections, body-guard rejections, validation failures, upstream authentication failures, refused redirects and schema drift each emit a named server log event, aggregated or sampled when noisy.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/utils/logging/**`, `server/middleware/**`, `server/utils/goat-it-api/**` · Src: [18], [19], [12]
-
-## 10. Abuse, DoS and cost amplification
-
-- **[SEC-ABUSE-RATE-LIMIT-429-CONTRACT] 429 contract** — Throttled responses answer `429` with `Retry-After` in seconds and the documented rate-limited error code.
-  Evidence: `static` · Diff: ✓ · Severity: low · Look: `server/middleware/**` · Src: [12], [9], project: docs/security.md
 
 ## Sources
 

@@ -4,7 +4,7 @@
   "slug": "goat-it-api",
   "kind": "api",
   "family": "api",
-  "description": "Goat It HTTP API — Goat Audit pack (18 categories, 691 checks, 140 Core).",
+  "description": "Goat It HTTP API — Goat Audit pack.",
   "files": {
     "audit/index.md": [
       "shared/audit/index.md",
@@ -25,7 +25,7 @@
     ]
   },
   "audit": {
-    "modules": ["core", "github", "ci-cd", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "testing"],
+    "modules": ["core", "github", "ci-cd", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "i18n", "testing", "zod", "sentry", "docs", "agent-tooling"],
     "categories": [
       {
         "code": "SEC",
@@ -101,7 +101,7 @@
         "code": "OPS",
         "name": "Observability & operations",
         "reference": "packs/goat-it-api/audit/references/ops-observability-operations.md",
-        "decisionDocs": ["docs/operations.md"],
+        "decisionDocs": ["docs/operations.md", "docs/api-contract.md", "docs/performance.md", "docs/security.md", "docs/ci-cd.md", "AGENTS.md"],
         "diffTriggers": [
           "src/infrastructure/api/health/**",
           "src/infrastructure/api/server/**",
@@ -116,7 +116,7 @@
         "code": "REL",
         "name": "Reliability & resilience",
         "reference": "packs/goat-it-api/audit/references/rel-reliability-resilience.md",
-        "decisionDocs": ["docs/operations.md"],
+        "decisionDocs": ["docs/operations.md", "docs/data-model.md", "docs/security.md", "docs/architecture.md", "docs/performance.md"],
         "diffTriggers": [
           "src/infrastructure/**",
           "src/contexts/**/infrastructure/**",
@@ -211,7 +211,7 @@
         "code": "ARCH",
         "name": "Architecture & design",
         "reference": "packs/goat-it-api/audit/references/arch-architecture.md",
-        "decisionDocs": ["docs/architecture.md"],
+        "decisionDocs": ["docs/architecture.md", "AGENTS.md", "docs/unit-tests.md", "docs/scripts.md", "scripts/README.md"],
         "diffTriggers": [
           "src/**",
           "tests/**",
@@ -224,7 +224,7 @@
         "code": "STACK",
         "name": "Framework & stack correctness",
         "reference": "packs/goat-it-api/audit/references/stack-framework-stack.md",
-        "decisionDocs": ["docs/architecture.md"],
+        "decisionDocs": ["docs/architecture.md", "AGENTS.md"],
         "diffTriggers": [
           "src/**",
           "package.json",
@@ -237,7 +237,7 @@
         "code": "CODE",
         "name": "Code quality & conventions",
         "reference": "packs/goat-it-api/audit/references/code-code-quality.md",
-        "decisionDocs": ["docs/architecture.md"],
+        "decisionDocs": ["docs/architecture.md", "AGENTS.md", "docs/jsdoc.md", "docs/scripts.md", "scripts/README.md"],
         "diffTriggers": [
           "**/*.ts",
           "scripts/**/*.sh",
@@ -252,7 +252,7 @@
         "code": "TEST",
         "name": "Testing & QA",
         "reference": "packs/goat-it-api/audit/references/test-testing-qa.md",
-        "decisionDocs": ["docs/unit-tests.md", "docs/acceptance-tests.md"],
+        "decisionDocs": ["docs/unit-tests.md", "docs/acceptance-tests.md", "AGENTS.md", "docs/architecture.md", "docs/mocks.md", "docs/faketories.md", "docs/ci-cd.md", "docs/data-model.md", "docs/api-contract.md"],
         "diffTriggers": [
           "**/*.spec.ts",
           "tests/**",
@@ -265,7 +265,7 @@
         "code": "PRIV",
         "name": "Privacy & compliance",
         "reference": "packs/goat-it-api/audit/references/priv-privacy-compliance.md",
-        "decisionDocs": ["docs/privacy.md"],
+        "decisionDocs": ["docs/privacy.md", "AGENTS.md", "docs/operations.md"],
         "diffTriggers": [
           "src/**/logging/**",
           "src/app/helpers/logger.helpers.ts",
@@ -280,7 +280,7 @@
         "code": "DOCS",
         "name": "Documentation & DX",
         "reference": "packs/goat-it-api/audit/references/docs-documentation-dx.md",
-        "decisionDocs": [".github/CONTRIBUTING.md"],
+        "decisionDocs": [".github/CONTRIBUTING.md", "AGENTS.md", "docs/architecture.md", "docs/ci-cd.md", "docs/dependencies.md", "docs/operations.md", "docs/scripts.md", "scripts/README.md"],
         "diffTriggers": [
           "docs/**",
           "README.md",
@@ -300,7 +300,7 @@
         "code": "AGENT",
         "name": "AI-agent tooling hygiene",
         "reference": "packs/goat-it-api/audit/references/agent-agent-tooling.md",
-        "decisionDocs": ["docs/architecture.md"],
+        "decisionDocs": ["docs/architecture.md", "AGENTS.md"],
         "diffTriggers": [
           "AGENTS.md",
           ".opencode/**",
