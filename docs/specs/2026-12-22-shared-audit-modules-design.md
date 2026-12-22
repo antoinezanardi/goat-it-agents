@@ -4,7 +4,9 @@ Closes #29. Refs #24, #26, #27, #28.
 
 ## Goal
 
-Every check is defined once. API and web-game packs, and later infra, web-admin and meta packs, reuse shared checks. One PR. No plan document.
+Every check is defined once. API and web-game packs, and later infra, web-admin and meta packs, reuse shared checks. No plan document.
+
+Delivery: three stacked PRs, each under 100 files (CodeRabbit review limit) and each passing the quality gate: (1) tooling, schemas and contract docs; (2) SEC, SUP, CICD, PLAT migration; (3) all remaining categories. Only the third closes #29.
 
 ## Settled decisions
 
@@ -42,10 +44,12 @@ scripts/rulebook/compose.py                              # stdlib only
 | `nuxt` | is built with Nuxt (includes Vue) |
 | `web-ui` | renders a browser user interface |
 | `a11y` | has a user interface that must be accessible |
+| `web-i18n` | renders a browser UI and localises it |
 | `i18n` | localises user-facing content |
 | `testing` | has automated unit and acceptance tests in Node.js (Vitest, Cucumber, Playwright when used) |
 | `zod` | validates data with Zod |
 | `sentry` | reports errors to Sentry |
+| `scripts` | keeps maintained automation scripts in a root `scripts/` folder, in any language |
 | `docs` | maintains human documentation |
 | `agent-tooling` | is developed with AI agents |
 
@@ -76,7 +80,7 @@ Approved by the maintainer. Every module has a one-line applicability rule in `g
 
 - `manifest.json` gains `audit.modules` (ordered, unique, required, may be empty).
 - A module fragment is included for a category when its code equals a pack category code. A fragment of a used module whose code has no pack category is a validation error unless listed in `audit.moduleExclusions` (`{ "<module>": ["<CODE>"] }`), so nothing is dropped silently. `core` and `docs` use only category codes common to every kind.
-- `pointers.json` (strict schema `schemas/goat-rulebook-pointers.schema.json`): `{ "schemaVersion": 1, "checks": { "<CHECK-ID>": { "look": ["glob"], "projectDocs": ["path.md"] } } }`. Only IDs of shared checks included in the pack are allowed. `projectDocs` defaults to the category's first `decisionDocs` entry.
+- `pointers.json` (strict schema `schemas/goat-rulebook-pointers.schema.json`): `{ "schemaVersion": 1, "checks": { "<CHECK-ID>": { "look": ["glob"], "projectDocs": ["path.md §x"], "references": ["path §x"], "verified": ["library x.y"] } } }`. Only IDs of shared checks included in the pack are allowed. `projectDocs` defaults to the category's first `decisionDocs` entry; `references` adds non-decision `project:` sources; `verified` adds pack-only version tags.
 - A decision doc cited by a shared check is added to the category's `decisionDocs` when it differs from the listed ones, and obeys the AUTHORING §5 existence-or-tracked rule.
 
 ## Composition
