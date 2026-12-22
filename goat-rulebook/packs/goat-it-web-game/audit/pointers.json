@@ -1,4 +1,1447 @@
 {
   "schemaVersion": 1,
-  "checks": {}
+  "checks": {
+    "CICD-ARTIFACTS-RUN-SCOPED-SHORT-LIVED": {
+      "look": [
+        ".github/workflows/build.yml",
+        ".github/workflows/docker-build-and-push.yml"
+      ]
+    },
+    "CICD-AUTOMATION-REFERENCED-SCRIPT-EXISTS": {
+      "look": [
+        ".github/actions/*/action.yml",
+        ".github/workflows/*.yml",
+        ".husky/*",
+        "package.json"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CICD-AUTOMATION-TRUST-ACTOR-SPOOF-GUARD": {
+      "look": [
+        ".github/workflows/build.yml"
+      ]
+    },
+    "CICD-BROKER-DISPATCH-INPUTS-PASSED-SAFELY": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        "scripts/dispatch-service-deploy.sh"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "CICD-BUILD-PROVENANCE-SLSA-L3": {
+      "look": [
+        ".github/workflows/docker-build-and-push.yml",
+        ".github/workflows/deploy-*.yml"
+      ]
+    },
+    "CICD-CHECKOUT-CREDENTIALS-NOT-PERSISTED": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "CICD-COMMIT-MESSAGE-HOOK-VALIDATION": {
+      "look": [
+        ".husky/*",
+        "configs/commitlint/**",
+        ".husky/**",
+        "package.json"
+      ],
+      "verified": [
+        "@commitlint/config-conventional 21.2"
+      ]
+    },
+    "CICD-COMMIT-TYPE-ENFORCEMENT-PARITY": {
+      "look": [
+        "configs/commitlint/**",
+        "configs/validate-branch-name/**",
+        "configs/semantic-release/**",
+        ".github/workflows/lint-pr-name-into-develop.yml",
+        ".coderabbit.yaml"
+      ],
+      "verified": [
+        "@commitlint/config-conventional 21.2"
+      ]
+    },
+    "CICD-COMMIT-TYPE-SEMVER-INCREMENT-POLICY": {
+      "look": [
+        "configs/semantic-release/**"
+      ]
+    },
+    "CICD-DEPLOY-APP-KEY-MATERIAL-CONTAINED": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/create-shepherd-token/action.yml"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "CICD-DEPLOY-BROKER-ONLY-NO-HOST-CREDENTIALS": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/create-shepherd-token/**",
+        "scripts/dispatch-service-deploy.sh",
+        "docs/operations.md"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "CICD-DEPLOY-BY-IMMUTABLE-DIGEST": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        "scripts/dispatch-service-deploy.sh",
+        ".github/actions/report-deployment/**",
+        "docs/operations.md"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "CICD-DEPLOY-IDENTITY-RESTRICTED": {
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "CICD-DEPLOY-JOBS-USE-ENVIRONMENTS": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        "scripts/dispatch-service-deploy.sh",
+        "docs/operations.md"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "CICD-ENVIRONMENT-ADMIN-BYPASS-DISABLED": {
+      "projectDocs": [
+        "docs/ci-cd.md"
+      ]
+    },
+    "CICD-ENVIRONMENT-APPROVAL-RULE": {
+      "projectDocs": [
+        "docs/ci-cd.md"
+      ]
+    },
+    "CICD-ENVIRONMENT-PROTECTION-RULES": {
+      "projectDocs": [
+        "docs/ci-cd.md"
+      ]
+    },
+    "CICD-HOOK-INSTALL-OUTSIDE-CI-PROTECTED": {
+      "look": [
+        "scripts/post-install-prepare.sh",
+        "package.json",
+        "AGENTS.md",
+        ".husky/**",
+        ".husky/*",
+        "configs/lint-staged/**"
+      ],
+      "projectDocs": [
+        ".github/CONTRIBUTING.md",
+        "AGENTS.md"
+      ]
+    },
+    "CICD-JOB-BOUNDED-TIMEOUT": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "CICD-NO-DUPLICATE-CI-RUNS": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "CICD-PIPELINE-LOGIC-DELEGATES-REPOSITORY-SCRIPTS": {
+      "look": [
+        ".github/workflows/*.yml",
+        ".github/actions/*/action.yml",
+        "scripts/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md"
+      ]
+    },
+    "CICD-PR-TITLES-LINTED-ALL-TARGETS": {
+      "look": [
+        ".github/workflows/lint-pr-name-into-develop.yml"
+      ],
+      "verified": [
+        "@commitlint/config-conventional 21.2"
+      ]
+    },
+    "CICD-PRECOMMIT-HOOK-LOCAL-GATES": {
+      "look": [
+        ".husky/*",
+        "configs/lint-staged/**",
+        "package.json",
+        ".husky/**"
+      ],
+      "projectDocs": [
+        ".github/CONTRIBUTING.md",
+        "docs/unit-testing.md"
+      ]
+    },
+    "CICD-PRIVILEGED-WORKFLOW-TRIGGER-FORBIDDEN": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "CICD-PROVENANCE-VERIFIED-BEFORE-DEPLOY": {
+      "look": [
+        ".github/workflows/deploy-*.yml"
+      ]
+    },
+    "CICD-PULL-REQUEST-CI-HOOK-RULES": {
+      "look": [
+        ".github/workflows/*.yml",
+        "configs/validate-branch-name/**"
+      ],
+      "projectDocs": [
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "CICD-PULL-REQUEST-CI-QUALITY-GATES": {
+      "look": [
+        ".github/workflows/build.yml",
+        ".github/actions/*/action.yml",
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CICD-PULL-REQUEST-PRODUCTION-CREDENTIAL-FREE": {
+      "look": [
+        ".github/workflows/build.yml"
+      ]
+    },
+    "CICD-QUALITY-GATE-SILENT-FAIL-FORBIDDEN": {
+      "look": [
+        ".github/actions/*/action.yml",
+        ".github/workflows/*.yml"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CICD-RELEASE-AUTOMATION-BRANCH-WORKFLOW-MATCH": {
+      "look": [
+        "configs/semantic-release/**",
+        ".github/workflows/release-creation.yml",
+        ".github/workflows/upsert-pr-release.yml"
+      ],
+      "verified": [
+        "semantic-release 25.0"
+      ]
+    },
+    "CICD-RELEASE-BRANCH-SOURCE-INTEGRATION-ENFORCED": {
+      "look": [
+        ".github/workflows/protect-main-branch.yml"
+      ]
+    },
+    "CICD-RELEASE-BRANCH-SYNCED-BACK": {
+      "look": [
+        ".github/workflows/release-creation.yml"
+      ],
+      "projectDocs": [
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "CICD-RELEASE-CONTENT-CACHE-ISOLATED": {
+      "look": [
+        ".github/workflows/upsert-pr-release.yml",
+        ".github/workflows/release-creation.yml"
+      ]
+    },
+    "CICD-RELEASE-DEPLOY-SERIALIZED": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/workflows/release-creation.yml",
+        ".github/workflows/upsert-pr-release.yml"
+      ]
+    },
+    "CICD-RELEASE-GATED-BY-GATES": {
+      "look": [
+        ".github/workflows/release-creation.yml"
+      ]
+    },
+    "CICD-RELEASE-PROCESS-DOCUMENTED": {
+      "look": [
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "CICD-RELEASE-PUBLICATION-BRANCH-SCOPED": {
+      "look": [
+        ".github/workflows/release-creation.yml"
+      ]
+    },
+    "CICD-RELEASE-VERSION-CHANGELOG-PRETAG-COMMIT": {
+      "look": [
+        "configs/semantic-release/**",
+        ".github/workflows/release-creation.yml",
+        ".github/workflows/upsert-pr-release.yml",
+        ".github/workflows/prepare-release.yml",
+        "scripts/prepare-release-commit.sh",
+        "CHANGELOG.md"
+      ]
+    },
+    "CICD-REMOTE-ACTION-SHA-PINNING": {
+      "look": [
+        ".github/workflows/*.yml",
+        ".github/actions/*/action.yml"
+      ]
+    },
+    "CICD-RENOVATE-PIN-DIGEST-RELEASE-AGE-FLOOR": {
+      "look": [
+        ".github/renovate.json"
+      ]
+    },
+    "CICD-SCHEDULED-CI-RUN": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "CICD-SCRIPT-CONVENTION-LINT-PRECOMMIT-ENFORCEMENT": {
+      "look": [
+        "package.json",
+        ".husky/pre-commit",
+        "scripts/**",
+        ".github/actions/lint/action.yml"
+      ],
+      "projectDocs": [
+        "docs/architecture.md",
+        "AGENTS.md"
+      ]
+    },
+    "CICD-SENSITIVE-PATHS-OWNED": {
+      "look": [
+        ".github/CODEOWNERS"
+      ]
+    },
+    "CICD-SHELL-SCRIPT-LINT-CI-SCOPED-SUPPRESSIONS": {
+      "look": [
+        "scripts/**/*.sh",
+        ".github/actions/lint/action.yml",
+        "package.json"
+      ],
+      "projectDocs": [
+        "docs/architecture.md"
+      ]
+    },
+    "CICD-SONAR-SAME-COMMIT-COVERAGE": {
+      "look": [
+        ".github/actions/sonarcloud/action.yml",
+        "sonar-project.properties"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CICD-STATIC-SECURITY-ANALYSIS-PULL-REQUEST-RELEASE": {
+      "look": [
+        ".github/workflows/build.yml",
+        ".github/workflows/release-creation.yml",
+        ".github/actions/code-ql/action.yml"
+      ]
+    },
+    "CICD-STEP-SCOPED-SECRET-INJECTION": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "CICD-SUPERSEDED-PULL-REQUEST-CONCURRENCY-CANCEL": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "CICD-TAG-EQUALS-MANIFEST-VERSION": {
+      "verified": [
+        "semantic-release 25.0"
+      ]
+    },
+    "CICD-TOP-LEVEL-PERMISSIONS-READ-ONLY": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "CICD-WORKFLOW-EXPRESSION-INJECTION-GUARD": {
+      "look": [
+        ".github/workflows/*.yml",
+        ".github/actions/*/action.yml"
+      ]
+    },
+    "CICD-WORKFLOW-LINT-SECURITY-AUDIT": {
+      "look": [
+        ".github/workflows/build.yml"
+      ]
+    },
+    "CICD-WRITE-SCOPES-JOB-LEVEL": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "PLAT-ACCEPTANCE-DATABASE-PINNED-HEALTHCHECK-AWAITED": {
+      "look": [
+        "docker/goat-it-api-sandbox/**"
+      ]
+    },
+    "PLAT-BASE-IMAGE-NOT-EOL": {
+      "look": [
+        "Dockerfile"
+      ]
+    },
+    "PLAT-BASE-IMAGES-PINNED-VERSION-DIGEST": {
+      "look": [
+        "Dockerfile"
+      ]
+    },
+    "PLAT-BLOCKING-IMAGE-SCAN": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "PLAT-BOOT-ENV-SCHEMA-COVERS-VARIABLES": {
+      "look": [
+        "server/plugins/env-validation/**",
+        "server/utils/env/**",
+        "server/utils/runtime-config/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md",
+        "docs/security.md"
+      ]
+    },
+    "PLAT-BUILD-ARGS-ENV-NO-CREDENTIALS": {
+      "look": [
+        "Dockerfile",
+        ".github/workflows/deploy-*.yml"
+      ]
+    },
+    "PLAT-BUILD-CONTEXT-EXCLUDES-ARTIFACTS-CREDENTIALS": {
+      "look": [
+        ".dockerignore"
+      ]
+    },
+    "PLAT-BUILD-OUTPUT-NEVER-COMMITTED": {
+      "look": [
+        ".gitignore",
+        ".github/workflows/*.yml"
+      ]
+    },
+    "PLAT-BUILD-RUNTIME-VALUES-CONSISTENT": {
+      "look": [
+        "Dockerfile",
+        ".github/workflows/deploy-*.yml"
+      ]
+    },
+    "PLAT-CONTAINER-HEALTHCHECK-LIVENESS-NOT-READINESS": {
+      "look": [
+        "Dockerfile"
+      ]
+    },
+    "PLAT-CONTAINER-STARTS-RUNTIME-EXEC-FORM": {
+      "look": [
+        "Dockerfile"
+      ]
+    },
+    "PLAT-CONTAINER-SUPERVISION-DOCUMENTED": {
+      "look": [
+        "docs/operations.md"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "PLAT-DEPENDENCY-INSTALLATION-CACHED-INDEPENDENTLY": {
+      "look": [
+        "Dockerfile"
+      ]
+    },
+    "PLAT-ENV-FILE-SELECTION-RUNTIME-MODE": {
+      "look": [
+        "package.json",
+        "nuxt.config.ts",
+        "Dockerfile"
+      ]
+    },
+    "PLAT-ENV-TEMPLATE-MATCHES-SCHEMA-KEYS": {
+      "look": [
+        "envs/.env.example",
+        "nuxt.config.ts",
+        "Dockerfile"
+      ]
+    },
+    "PLAT-GRACEFUL-SHUTDOWN-ENABLED": {
+      "look": [
+        "Dockerfile",
+        "envs/.env.example",
+        "docs/operations.md",
+        "nuxt.config.ts",
+        "server/plugins/**"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ],
+      "verified": [
+        "nitropack 2.13"
+      ]
+    },
+    "PLAT-IMAGE-SETS-SERVER-HOST-PORT": {
+      "look": [
+        "Dockerfile",
+        "docs/operations.md"
+      ],
+      "verified": [
+        "nitropack 2.13"
+      ]
+    },
+    "PLAT-IN-PROCESS-STATE-SINGLE-INSTANCE": {
+      "look": [
+        "server/utils/rate-limit/**",
+        "docs/security.md"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "PLAT-INVALID-CONFIG-FAILS-FAST-BOOT": {
+      "look": [
+        "server/utils/env/**",
+        "server/plugins/env-validation/**"
+      ],
+      "projectDocs": [
+        "docs/operations.md",
+        "docs/security.md"
+      ]
+    },
+    "PLAT-LIVENESS-NO-DEPENDENCIES": {
+      "look": [
+        "server/routes/healthz/**"
+      ]
+    },
+    "PLAT-NO-CONTAINER-RUNTIME-SOCKET-MOUNT": {
+      "look": [
+        "docker/**",
+        ".github/**"
+      ]
+    },
+    "PLAT-NO-WRITES-OUTSIDE-TMPFS": {
+      "verified": [
+        "@nuxt/content 3.16"
+      ]
+    },
+    "PLAT-PACKAGE-MANAGER-VERSION-ALIGNMENT": {
+      "look": [
+        "configs/node/.node-version",
+        "package.json",
+        "Dockerfile",
+        ".github/actions/install-project/**",
+        ".github/actions/install-project/action.yml",
+        "configs/node/**"
+      ]
+    },
+    "PLAT-PROBES-BYPASS-RATE-LIMITER": {
+      "look": [
+        "server/middleware/**"
+      ]
+    },
+    "PLAT-PROBES-UNCACHEABLE-STATUS-ONLY": {
+      "look": [
+        "server/routes/**",
+        "server/routes/healthz/**",
+        "server/routes/readyz/**"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "PLAT-PRODUCTION-STAGE-OUTPUT-ONLY": {
+      "look": [
+        "Dockerfile"
+      ]
+    },
+    "PLAT-PROXY-BODY-TIMEOUTS-FIT": {
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "PLAT-PROXY-CONTRACT-DOCUMENTED": {
+      "look": [
+        "docs/operations.md",
+        "docs/security.md"
+      ]
+    },
+    "PLAT-READINESS-BOUNDED-DEPENDENCY-PROBE": {
+      "look": [
+        "server/routes/readyz/**",
+        "server/routes/healthz/**"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "PLAT-READINESS-CACHE-SINGLE-FLIGHT": {
+      "look": [
+        "server/routes/readyz/**"
+      ]
+    },
+    "PLAT-READINESS-SINGLE-KEYLESS-PROBE": {
+      "look": [
+        "server/routes/readyz/**"
+      ]
+    },
+    "PLAT-RELEASE-VERSION-TAGS-IMMUTABLE": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/workflows/docker-build-and-push.yml"
+      ]
+    },
+    "PLAT-RUNTIME-CONTAINER-NON-ROOT-USER": {
+      "look": [
+        "Dockerfile"
+      ]
+    },
+    "PLAT-RUNTIME-INIT-PROCESS-SIGTERM-SIGNAL": {
+      "look": [
+        "Dockerfile",
+        "docs/operations.md"
+      ]
+    },
+    "PLAT-RUNTIME-OVERRIDABLE-KEYS-DECLARED": {
+      "look": [
+        "nuxt.config.ts"
+      ],
+      "verified": [
+        "nuxt 4.6"
+      ]
+    },
+    "PLAT-RUNTIME-STAGE-PRODUCTION-MODE": {
+      "look": [
+        "Dockerfile"
+      ]
+    },
+    "PLAT-RUNTIME-VERSION-SINGLE-EFFECTIVE-VALUE": {
+      "look": [
+        "configs/node/.node-version",
+        "package.json",
+        "Dockerfile",
+        ".github/actions/install-project/**",
+        ".github/actions/install-project/action.yml",
+        "configs/node/**"
+      ]
+    },
+    "PLAT-SCAN-WAIVERS-EXPIRE": {
+      "look": [
+        ".github/workflows/*.yml"
+      ]
+    },
+    "PLAT-SECURE-CONFIG-DEFAULTS": {
+      "look": [
+        "nuxt.config.ts",
+        "envs/.env.example"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "PLAT-SECURE-DEFAULTS-CSP-RATE-LIMIT": {
+      "look": [
+        "nuxt.config.ts",
+        "envs/.env.example"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "PLAT-SERVER-BINDS-VALIDATED-HOST-PORT": {
+      "look": [
+        "Dockerfile",
+        "docs/operations.md"
+      ],
+      "verified": [
+        "nitropack 2.13"
+      ]
+    },
+    "PLAT-SIGTERM-DRAINS-IN-FLIGHT": {
+      "look": [
+        "nuxt.config.ts",
+        "Dockerfile",
+        "server/plugins/**"
+      ],
+      "projectDocs": [
+        "docs/operations.md"
+      ]
+    },
+    "PLAT-STAGING-PRODUCTION-SHARED-BUILD-DEFINITION": {
+      "look": [
+        ".github/workflows/deploy-*.yml"
+      ]
+    },
+    "PLAT-STOP-GRACE-EXCEEDS-SHUTDOWN": {
+      "verified": [
+        "nitropack 2.13"
+      ]
+    },
+    "PLAT-STRING-SETTINGS-DESTR-CASTING": {
+      "look": [
+        "server/utils/env/**",
+        "envs/.env.example"
+      ],
+      "verified": [
+        "nuxt 4.6"
+      ]
+    },
+    "PLAT-TEST-CONTAINERS-UNPRIVILEGED-NO-HOST-MOUNTS": {
+      "look": [
+        "docker/**"
+      ]
+    },
+    "PLAT-TEST-ENV-NO-PRODUCTION-VALUES": {
+      "look": [
+        "envs/.env.example",
+        "configs/cucumber/**",
+        "tests/**",
+        "envs/**"
+      ]
+    },
+    "PLAT-TLS-TERMINATES-AT-PROXY": {
+      "look": [
+        "Dockerfile",
+        "envs/.env.example"
+      ],
+      "verified": [
+        "nitropack 2.13"
+      ]
+    },
+    "SEC-ABUSE-LIMITER-STATE-SCOPE": {
+      "look": [
+        "server/utils/rate-limit/**"
+      ]
+    },
+    "SEC-ABUSE-NO-UPSTREAM-FAN-OUT": {
+      "look": [
+        "server/api/**",
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-AIM-TRUSTED-TYPES-ENFORCED": {
+      "look": [
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-BASELINE-SECURITY-HEADER-COVERAGE": {
+      "look": [
+        "server/middleware/**",
+        "tests/acceptance/features/security/**"
+      ]
+    },
+    "SEC-BODY-ROUTE-JSON-ACCEPTANCE": {
+      "look": [
+        "server/middleware/**",
+        "server/utils/security/**"
+      ],
+      "verified": [
+        "h3 1.15"
+      ]
+    },
+    "SEC-BUSINESS-ROUTE-RATE-LIMIT": {
+      "look": [
+        "server/middleware/**",
+        "server/utils/rate-limit/**"
+      ]
+    },
+    "SEC-CLIENT-IP-PROXY-TRUST-EXPLICIT": {
+      "look": [
+        "server/utils/rate-limit/**"
+      ],
+      "verified": [
+        "h3 1.15"
+      ]
+    },
+    "SEC-CONFIG-VALIDATION-ERROR-VALUE-ECHO-PREVENTION": {
+      "look": [
+        "server/utils/env/**",
+        "server/plugins/env-validation/**"
+      ]
+    },
+    "SEC-COOKIES-EXPLICIT-SAMESITE": {
+      "look": [
+        "shared/constants/**",
+        "shared/enums/**",
+        "app/composables/**"
+      ]
+    },
+    "SEC-COOKIES-LEAST-PRIVILEGE-SCOPE": {
+      "look": [
+        "shared/constants/**",
+        "app/composables/**"
+      ]
+    },
+    "SEC-COOKIES-NO-SECRETS-IN-CLIENT-STORAGE": {
+      "look": [
+        "app/**/*.ts"
+      ]
+    },
+    "SEC-COOKIES-SECURE-FLAG": {
+      "look": [
+        "shared/constants/**",
+        "app/composables/**"
+      ]
+    },
+    "SEC-COOKIES-VALUES-VALIDATED-ON-READ": {
+      "look": [
+        "app/composables/**",
+        "server/utils/goat-it-api/**",
+        "server/plugins/locale-detector/**"
+      ]
+    },
+    "SEC-CROSS-ORIGIN-ISOLATION-POLICIES": {
+      "look": [
+        "server/utils/security/**",
+        "server/middleware/**"
+      ]
+    },
+    "SEC-CSP-BASELINE-DIRECTIVES": {
+      "look": [
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-CSP-ENFORCE-MODE-DEPLOYED": {
+      "look": [
+        "envs/**",
+        "server/utils/env/**",
+        "nuxt.config.ts"
+      ]
+    },
+    "SEC-CSP-ENFORCED-ON-HTML": {
+      "look": [
+        "tests/acceptance/features/security/**"
+      ]
+    },
+    "SEC-CSP-MINIMAL-FETCH-DIRECTIVES": {
+      "look": [
+        "server/utils/security/**",
+        "shared/utils/helpers/sentry/**"
+      ]
+    },
+    "SEC-CSP-NO-EVAL-ALLOWANCES": {
+      "look": [
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-CSP-STYLE-SRC-SCOPE": {
+      "look": [
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-CSP-VIOLATION-REPORTING": {
+      "look": [
+        "server/utils/security/**",
+        "server/routes/**"
+      ]
+    },
+    "SEC-ERROR-RESPONSE-SHARED-ERROR-SHAPE": {
+      "look": [
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-ERRORS-CLIENT-VISIBLE-FIELDS-SAFE": {
+      "look": [
+        "server/**"
+      ],
+      "verified": [
+        "h3 1.15"
+      ]
+    },
+    "SEC-HSTS-HTTPS-SCOPE-REVIEW": {
+      "look": [
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-INPUT-METHOD-ALLOWLIST": {
+      "look": [
+        "server/api/**",
+        "server/routes/**"
+      ]
+    },
+    "SEC-INPUT-SIZE-COLLECTION-BOUNDS": {
+      "look": [
+        "server/api/**",
+        "server/utils/goat-it-api/**",
+        "shared/constants/**",
+        "server/api/goat-it-api/**",
+        "server/utils/goat-it-api/helpers/goat-it-api-validation/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "SEC-LEGACY-FRAMING-FALLBACK": {
+      "look": [
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-LOG-SENSITIVE-REQUEST-DATA-EXCLUSION": {
+      "look": [
+        "server/utils/logging/**",
+        "server/plugins/error-logging/**",
+        "server/**"
+      ],
+      "projectDocs": [
+        "docs/security.md",
+        "docs/privacy.md"
+      ]
+    },
+    "SEC-LOGGER-REDACTION-CREDENTIAL-PATHS": {
+      "look": [
+        "server/utils/logging/**",
+        "docs/*.md"
+      ],
+      "projectDocs": [
+        "docs/security.md",
+        "docs/privacy.md"
+      ]
+    },
+    "SEC-LOGGING-INJECTION-SAFE": {
+      "look": [
+        "server/utils/logging/**",
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-MINIMAL-HEALTH-OUTPUT": {
+      "look": [
+        "server/routes/**",
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-NOSNIFF-ON-EVERY-RESPONSE": {
+      "look": [
+        "server/middleware/**",
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-OUTBOUND-ENCODED-PATH-SEGMENTS": {
+      "look": [
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-OUTBOUND-FAILURES-NOT-REFLECTED": {
+      "look": [
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-OUTBOUND-FIXED-DESTINATION": {
+      "look": [
+        "server/api/**",
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-OUTBOUND-HEADER-ALLOWLIST": {
+      "look": [
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-OUTBOUND-REDIRECTS-REFUSED": {
+      "look": [
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-OUTBOUND-RESPONSE-SIZE-CAPPED": {
+      "look": [
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-OUTBOUND-RESPONSES-VALIDATED": {
+      "look": [
+        "server/utils/goat-it-api/**",
+        "server/api/**"
+      ]
+    },
+    "SEC-OUTBOUND-VALIDATED-BASE-URL": {
+      "look": [
+        "server/utils/env/**",
+        "server/plugins/env-validation/**"
+      ]
+    },
+    "SEC-PATH-IDENTIFIER-PRE-PERSISTENCE-VALIDATION": {
+      "look": [
+        "server/api/**"
+      ]
+    },
+    "SEC-PERMISSIONS-POLICY-DENY-UNUSED": {
+      "look": [
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-PRODUCTION-404-500-INTERNAL-LEAKAGE-ABSENCE": {
+      "look": [
+        "tests/acceptance/features/security/**"
+      ]
+    },
+    "SEC-PRODUCTION-BUILD-SECRET-SCAN": {
+      "look": [
+        ".github/workflows/**",
+        "Dockerfile",
+        "package.json",
+        "scripts/check-secrets-in-built-output.sh",
+        ".github/actions/build/action.yml"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "SEC-REFERRER-POLICY-STRICT": {
+      "look": [
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-REPEATED-QUERY-PARAMETER-HANDLING": {
+      "look": [
+        "server/api/**"
+      ],
+      "verified": [
+        "h3 1.15"
+      ]
+    },
+    "SEC-REQUEST-BODY-SIZE-LIMIT": {
+      "look": [
+        "server/middleware/**",
+        "server/utils/security/**"
+      ],
+      "verified": [
+        "h3 1.15"
+      ]
+    },
+    "SEC-REQUEST-PAYLOAD-SCHEMA-VALIDATION": {
+      "look": [
+        "server/api/**",
+        "server/utils/goat-it-api/**"
+      ],
+      "verified": [
+        "h3 1.15"
+      ]
+    },
+    "SEC-REQUEST-PROTOTYPE-CONFIG-POLLUTION-BARRIER": {
+      "look": [
+        "server/**",
+        "app/stores/**",
+        "shared/utils/**"
+      ]
+    },
+    "SEC-REQUEST-REGEX-CATASTROPHIC-BACKTRACKING-GUARD": {
+      "look": [
+        "server/utils/**",
+        "shared/utils/**"
+      ]
+    },
+    "SEC-REQUEST-UNKNOWN-KEY-STRIP-REJECT": {
+      "look": [
+        "server/api/**",
+        "shared/schemas/**"
+      ],
+      "verified": [
+        "zod 4.6"
+      ]
+    },
+    "SEC-SECRET-DEFAULT-VALUE-ABSENCE": {
+      "look": [
+        "nuxt.config.ts",
+        "server/utils/env/**",
+        "envs/.env*"
+      ]
+    },
+    "SEC-SECRETS-SERVER-ONLY-CONFIG": {
+      "look": [
+        "nuxt.config.ts",
+        "server/utils/runtime-config/**",
+        "envs/**"
+      ]
+    },
+    "SEC-SECRETS-SOURCE-MAPS-CONFIG": {
+      "look": [
+        "nuxt.config.ts"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "SEC-SECURITY-EVENT-STRUCTURED-LOGGING": {
+      "look": [
+        "server/utils/logging/**",
+        "server/middleware/**",
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-SECURITY-POLICY-VERSIONS-CHANNEL-RESPONSE-TIME": {
+      "look": [
+        "README.md",
+        ".github/**"
+      ]
+    },
+    "SEC-SENSITIVE-RESPONSE-NONCACHEABLE": {
+      "look": [
+        "server/middleware/**",
+        "server/utils/security/**"
+      ]
+    },
+    "SEC-STRICT-RESPONSE-SCHEMAS": {
+      "look": [
+        "server/api/**",
+        "shared/schemas/**"
+      ]
+    },
+    "SEC-THIRD-PARTY-ORIGIN-INVENTORY": {
+      "look": [
+        "docs/security.md",
+        "nuxt.config.ts",
+        "public/**"
+      ]
+    },
+    "SEC-THIRD-PARTY-SDK-BUNDLED-FIRST-PARTY": {
+      "look": [
+        "sentry.*.config.ts",
+        "shared/utils/helpers/sentry/**"
+      ]
+    },
+    "SEC-THIRD-PARTY-SRI-EXTERNAL-ASSETS": {
+      "look": [
+        "nuxt.config.ts",
+        "app/**/*.vue"
+      ]
+    },
+    "SEC-UNEXPECTED-ERROR-GENERIC-500": {
+      "look": [
+        "server/utils/goat-it-api/**",
+        "server/plugins/error-logging/**",
+        "server/api/**",
+        "server/utils/**"
+      ],
+      "projectDocs": [
+        "docs/security.md",
+        "docs/operations.md"
+      ],
+      "verified": [
+        "h3 1.15"
+      ]
+    },
+    "SEC-URL-HTTP-HTTPS-ALLOWLIST": {
+      "look": [
+        "shared/schemas/**",
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-VALIDATION-FAILURE-HTTP-400": {
+      "look": [
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "SEC-WEB-CSRF-POSTURE": {
+      "look": [
+        "server/middleware/**",
+        "server/api/**"
+      ],
+      "verified": [
+        "h3 1.15"
+      ]
+    },
+    "SEC-WEB-HOST-HEADER-TRUST": {
+      "look": [
+        "server/**",
+        "nuxt.config.ts"
+      ],
+      "verified": [
+        "h3 1.15"
+      ]
+    },
+    "SEC-WEB-NO-CORS-HEADERS": {
+      "look": [
+        "nuxt.config.ts",
+        "server/**"
+      ]
+    },
+    "SEC-WEB-NO-OPEN-REDIRECT": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**"
+      ]
+    },
+    "SEC-XSS-CONSTRAINED-STYLE-BINDINGS": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "SEC-XSS-NO-DANGEROUS-DOM-SINKS": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "shared/**/*.ts"
+      ]
+    },
+    "SEC-XSS-NO-RUNTIME-TEMPLATE-COMPILATION": {
+      "look": [
+        "app/**/*.vue",
+        "app/**/*.ts",
+        "nuxt.config.ts"
+      ]
+    },
+    "SEC-XSS-NO-STRING-EVALUATED-CODE": {
+      "look": [
+        "app/**/*.ts",
+        "server/**",
+        "shared/**/*.ts"
+      ]
+    },
+    "SEC-XSS-NO-VHTML-UNTRUSTED": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "SEC-XSS-PLAIN-TEXT-LOCALE-MESSAGES": {
+      "look": [
+        "app/i18n/locales/**",
+        "app/**/*.vue"
+      ]
+    },
+    "SEC-XSS-SAFE-EXTERNAL-LINKS": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "SEC-XSS-URL-SCHEME-ALLOWLIST": {
+      "look": [
+        "shared/schemas/**",
+        "shared/utils/helpers/question/**",
+        "app/**/*.vue"
+      ],
+      "verified": [
+        "zod 4.6",
+        "vue 3.5"
+      ]
+    },
+    "SUP-AUDIT-FLAG-SILENT-SUCCESS-PREVENTION": {
+      "look": [
+        ".github/actions/**",
+        ".github/workflows/**",
+        "package.json"
+      ]
+    },
+    "SUP-AUDIT-IGNORE-OWNER-EXPIRY": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-AUDIT-NOT-LIMITED-TO-PROD": {
+      "look": [
+        ".github/actions/audit-dependencies/**",
+        "package.json"
+      ]
+    },
+    "SUP-AUTOMERGE-RELEASE-AGE-CHECK-GATE": {
+      "look": [
+        ".github/renovate.json"
+      ]
+    },
+    "SUP-BUILD-APPROVALS-PINNED-PER-VERSION": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-BUILD-PROVENANCE-ATTESTATION": {
+      "look": [
+        ".github/workflows/docker-build-and-push.yml",
+        ".github/actions/docker-build/**"
+      ]
+    },
+    "SUP-BUILD-STAGE-SBOM-COVERAGE": {
+      "look": [
+        "Dockerfile"
+      ]
+    },
+    "SUP-CI-LICENCE-ALLOWLIST-ENFORCEMENT": {
+      "look": [
+        ".github/workflows/**",
+        ".github/actions/**"
+      ]
+    },
+    "SUP-COMMITTED-CURRENT-LOCKFILE": {
+      "look": [
+        "pnpm-lock.yaml",
+        "package.json"
+      ]
+    },
+    "SUP-DEPENDENCY-REVIEW-ON-PULL-REQUESTS": {
+      "look": [
+        ".github/workflows/**"
+      ]
+    },
+    "SUP-ENVIRONMENT-FILE-GIT-IGNORE": {
+      "look": [
+        ".gitignore"
+      ]
+    },
+    "SUP-EXOTIC-SUBDEPENDENCIES-BLOCKED": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-FROZEN-PIPELINE-INSTALL": {
+      "look": [
+        ".github/actions/install-project/**",
+        ".github/workflows/**",
+        "Dockerfile",
+        ".github/actions/install-project/action.yml",
+        "configs/node/.node-version"
+      ]
+    },
+    "SUP-HTTPS-REGISTRY-RESOLUTION": {
+      "look": [
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml"
+      ]
+    },
+    "SUP-JUSTIFIED-TIME-BOUNDED-OVERRIDE": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-LOCKFILE-EXOTIC-RESOLUTION-ABSENCE": {
+      "look": [
+        "pnpm-lock.yaml"
+      ]
+    },
+    "SUP-MISSING-PUBLISH-TIME-FAILS-CLOSED": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-NO-BLANKET-BUILD-APPROVAL": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-NO-DEPRECATED-PACKAGES": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-NO-PHANTOM-DEPENDENCIES": {
+      "look": [
+        "package.json",
+        "app/**",
+        "server/**",
+        "shared/**",
+        "modules/**"
+      ]
+    },
+    "SUP-OFF-MANIFEST-VERSION-AUTOMATIC-TRACKING": {
+      "look": [
+        ".github/renovate.json",
+        "Dockerfile"
+      ]
+    },
+    "SUP-OSV-VULNERABILITY-ALERTS": {
+      "look": [
+        ".github/renovate.json"
+      ]
+    },
+    "SUP-PRERELEASE-HYGIENE": {
+      "look": [
+        "pnpm-lock.yaml"
+      ]
+    },
+    "SUP-PULL-REQUEST-DEPENDENCY-AUDIT": {
+      "look": [
+        ".github/workflows/build.yml",
+        ".github/actions/audit-dependencies/**"
+      ]
+    },
+    "SUP-REGISTRY-SIGNATURES-VERIFIED": {
+      "look": [
+        ".github/actions/**",
+        ".github/workflows/**"
+      ]
+    },
+    "SUP-RELEASE-AGE-EXCLUSION-HYGIENE": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-RELEASE-AGE-FLOOR": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-RUNTIME-DEV-CLASSIFICATION-EXPLICIT": {
+      "look": [
+        "package.json"
+      ]
+    },
+    "SUP-SBOM-ATTESTATION-ATTACHED": {
+      "look": [
+        ".github/workflows/docker-build-and-push.yml",
+        ".github/actions/docker-build/**"
+      ]
+    },
+    "SUP-SCHEDULED-AUDIT-NEW-ADVISORY-DETECTION": {
+      "look": [
+        ".github/workflows/**"
+      ]
+    },
+    "SUP-SCORECARD-WIRED": {
+      "look": [
+        ".github/workflows/**"
+      ]
+    },
+    "SUP-SHIPPED-DEPENDENCY-AUDIT-HIGH-CLEAN": {
+      "look": [
+        "package.json"
+      ]
+    },
+    "SUP-STRICT-DEP-BUILDS-KEPT": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-STRICT-RELEASE-AGE-ENFORCEMENT": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-TRACKED-ENV-FILE-LIVE-CREDENTIAL-ABSENCE": {
+      "look": [
+        "envs/.env*"
+      ]
+    },
+    "SUP-TRACKED-ENVIRONMENT-FILE-ABSENCE": {
+      "look": [
+        "envs/.env*"
+      ]
+    },
+    "SUP-TRUST-POLICY-ENABLED": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "SUP-UPDATE-AUTOMATION-HARDENED-PRESET-DIGEST-PIN": {
+      "look": [
+        ".github/renovate.json"
+      ]
+    },
+    "SUP-UPDATE-AUTOMATION-VULNERABILITY-ALERTS": {
+      "look": [
+        ".github/renovate.json"
+      ]
+    },
+    "SUP-WORKSPACE-MANIFEST-INSTALL-POLICY": {
+      "look": [
+        "pnpm-workspace.yaml"
+      ]
+    }
+  }
 }

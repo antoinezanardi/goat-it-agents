@@ -141,7 +141,7 @@
       "title": "Shared audit module name",
       "description": "One of the topic modules listed in goat-rulebook/README.md.",
       "type": "string",
-      "enum": ["core", "github", "ci-cd", "node-pnpm", "typescript", "container-image", "http-server", "nuxt", "web-ui", "web-i18n", "a11y", "i18n", "testing", "zod", "sentry", "docs", "agent-tooling", "scripts"]
+      "enum": ["core", "github", "ci-cd", "node-pnpm", "typescript", "container-image", "http-server", "nuxt", "web-ui", "web-i18n", "a11y", "i18n", "testing", "zod", "sentry", "docs", "agent-tooling", "scripts", "broker", "sonarcloud"]
     },
     "layerList": {
       "title": "Ordered source layers",

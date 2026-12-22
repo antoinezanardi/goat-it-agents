@@ -1,6 +1,6 @@
 ## Pack overview (goat-it-web-game)
 
-This pack audits the Goat It web game, a public Nuxt PWA that talks to the Goat It API through a server-side proxy. It has 20 categories and 1,083 checks (13 critical, 379 high, 573 medium, 116 low, 2 info). 207 checks carry `Core: ✓`, about 19.11 % of the checks, within the migration tolerance of the Goat Audit authoring standard. The manifest `description` holds the same totals.
+This pack audits the Goat It web game, a public Nuxt PWA that talks to the Goat It API through a server-side proxy. It has 20 categories; check and Core totals are reported by `scripts/rulebook/compose_audit_packs.py verify` and the generated category index.
 
 ## Category index (goat-it-web-game)
 
@@ -112,4 +112,4 @@ TEST in diff mode applies only its strategy checks: `[TEST-EVERY-ROUTE-SCENARIO]
 
 ## Coverage applicability (goat-it-web-game)
 
-Dimension to category: security → SEC; privacy → PRIV; supply chain → SUP; CI/CD → CICD; runtime → PLAT; operations → OPS; reliability → REL; domain correctness → LOGIC; performance → PERF; accessibility → A11Y; internationalization → I18N; UX → UX; architecture → ARCH; stack → STACK; code quality → CODE; testing → TEST; documentation → DOCS; agent tooling → AGENT. SEO and PWA apply fully because the web game is a public installable PWA. All 20 categories apply; none is declared not applicable. Slugs are unique within each category; the generated category index reports the check and Core counts and the manifest `description` holds the totals.
+Dimension to category: security → SEC; privacy → PRIV; supply chain → SUP; CI/CD → CICD; runtime → PLAT; operations → OPS; reliability → REL; domain correctness → LOGIC; performance → PERF; accessibility → A11Y; internationalization → I18N; UX → UX; architecture → ARCH; stack → STACK; code quality → CODE; testing → TEST; documentation → DOCS; agent tooling → AGENT. SEO and PWA apply fully because the web game is a public installable PWA. All 20 categories apply; none is declared not applicable. Slugs are unique within each category; the generated category index reports the check and Core counts.

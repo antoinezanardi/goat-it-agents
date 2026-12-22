@@ -30,6 +30,7 @@ PACKS_DIR = f"{RULEBOOK}/packs"
 MODULES = (
     "core", "github", "ci-cd", "node-pnpm", "typescript", "container-image", "http-server", "nuxt",
     "web-ui", "web-i18n", "a11y", "i18n", "testing", "zod", "sentry", "docs", "agent-tooling", "scripts",
+    "broker", "sonarcloud",
 )
 # Modules that apply to every repository kind: their category codes must exist in every pack.
 UNIVERSAL_MODULES = ("core", "docs")
