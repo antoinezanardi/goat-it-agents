@@ -10,10 +10,7 @@ The professional bar is a supply chain whose every shipped package is inventorie
 
 - **[SUP-CI-LICENCE-GATE-UNKNOWN-COPYLEFT] The licence gate fails on unknown or copyleft licences** — A CI step checks the shipped package licences against a licence allowlist and fails on an unknown or copyleft licence.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/**`, `.github/actions/**` · Src: [1]
-- **[SUP-PROJECT-LICENSE-CONSISTENT] Project license consistent** — The license declared in the package manifest matches the root license file.
-  Evidence: `static` · Diff: ✓ · Severity: low · Look: `package.json`, `LICENSE` · Src: [1], [2]
 
 ## Sources
 
 [1] pnpm licenses — https://pnpm.io/cli/licenses — fetched 2026-10-31 (pnpm 12 docs; installed pnpm 12.16)
-[2] OpenSSF Best Practices: Passing criteria — https://www.bestpractices.dev/en/criteria/0 — fetched 2026-10-31 (accessed 2026-10-31)

@@ -25,8 +25,6 @@ The bar is that the game never shows a wrong, stale, duplicated or hollow state,
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `content/*/rules.md` · Src: [9], project: content/fr/rules.md
 - **[LOGIC-RELEASE-NOTE-CLAIMS-IMPLEMENTED] Release-note claims are implemented** — Each behavior promised in the latest release notes' improvement and fix entries maps to an implementing domain code path; a claim with no implementing code path is a finding.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `content/*/changelog/*.md`, `CHANGELOG.md`, `app/composables/domain/**` · Src: project: content/fr/changelog/1.10.0.md, project: CHANGELOG.md
-- **[LOGIC-DOMAIN-CONTRACT-MATCHES-CODE] Documented domain contract matches the code** — The documented game-state contract equals the implementation, and a change to any of its documented values updates the documentation in the same change.
-  Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/composables/domain/useGame/**`, `app/composables/domain/useGameQuestionFeed/**` · Src: project: docs/jsdoc.md, project: docs/architecture.md §4.2, project: docs/game-logic.md
 - **[LOGIC-FILTER-PERSISTENCE-END-TO-END] Filter persistence holds end to end** — After filters are applied and the page reloads, the filters surface shows the same selections and the first question request sends the same filters; the game state resets to defaults only when the stored value is invalid.
   Evidence: `runtime` · Diff: ✗ · Severity: medium · Src: [10], project: content/fr/changelog/1.10.0.md
 
@@ -38,8 +36,6 @@ The bar is that the game never shows a wrong, stale, duplicated or hollow state,
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/composables/domain/useGameQuestionFeed/**`, `app/composables/domain/useGame/**` · Src: [3], [7], project: docs/architecture.md §4.3
 - **[LOGIC-UPSTREAM-FAILURE-RENDERS-ERROR] Upstream failure renders the error state** — With the random-questions route forced to fail (server error, timeout or malformed payload), the game shows the error state and never the game-over or empty-filters screens; a forced empty success with default settings shows game over.
   Evidence: `runtime` · Diff: ✗ · Core: ✓ · Severity: high · Src: [3], [7], [8]
-- **[LOGIC-SUPERSEDED-RESULTS-NO-STATE-WRITE] Superseded results leave game state untouched** — Every game consumer of a superseded async result returns before any flag write, state write or toast, and a superseded batch never sets a fetch-error, exhaustion or no-matching-filters flag.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/composables/domain/**`, `app/App.vue`, `shared/types/async-result.types.ts` · Src: [1], project: docs/architecture.md §4.3
 - **[LOGIC-NO-STUCK-OR-HOLLOW-STATE] No stuck or hollow state** — No flag combination yields the loading state while nothing is pending after the first fetch has settled, none yields the playing state without a current question, and an index past the buffer with no pending fetch resolves to a terminal state.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/composables/domain/useGame/**`, `app/composables/domain/useGameQuestionFeed/**` · Src: [6], [7]
 - **[LOGIC-TERMINAL-STATES-EXIT-TRANSITIONS] Terminal states have exit transitions** — Every terminal state offers the documented recovery transition, each recovery clears the terminal flags before it refetches, and a successful non-empty batch returns the state to playing.
@@ -59,8 +55,6 @@ The bar is that the game never shows a wrong, stale, duplicated or hollow state,
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/composables/domain/useGameSettingsSync/**`, `app/composables/domain/useGameFetchFilters/**` · Src: [1]
 - **[LOGIC-PREFETCH-ONCE-PER-THRESHOLD] Prefetch fires once per threshold crossing** — The prefetch sends at most one batch each time the current index crosses the documented prefetch threshold, is skipped while a batch is pending, after exhaustion and while the no-matching-filters flag is set, and resets its guard only when the pending batch settles.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/composables/domain/useGameQuestionFeed/**` · Src: [1]
-- **[LOGIC-NO-DOUBLE-SUBMIT-GAME-ACTIONS] No double submit on game actions** — Every game action that triggers a restart or refetch exposes a pending state that disables its control, so two rapid activations produce one effective restart or refetch.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/composables/domain/useGameFiltersModal/**`, `app/composables/domain/useGame/**`, `app/components/domain/game/GameQuestionsFiltersModal/**` · Src: [1], [4]
 - **[LOGIC-TRANSLATION-KEEPS-APPENDED-QUESTIONS] Translation never drops appended questions** — Re-translating on a locale switch replaces only the questions matching the translation result in snapshot order, and questions appended after the snapshot are kept, either because the append is prevented or because the result is merged into the current buffer.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `app/composables/domain/useGameQuestionTranslation/**`, `app/stores/domain/game/**` · Src: [1], project: content/fr/changelog/1.10.0.md
 - **[LOGIC-TRANSLATION-NEVER-RESTORES-TRUNCATED] Translation never restores truncated questions** — A translation result that settles after a restart has truncated the buffer cannot bring back the dropped upcoming questions, because the restart supersedes the translation or the replacement applies only to questions still in the buffer.
@@ -87,29 +81,19 @@ The bar is that the game never shows a wrong, stale, duplicated or hollow state,
 
 ## 5. Persisted-state evolution
 
-- **[LOGIC-COOKIE-READS-NEVER-THROW] Cookie reads never throw** — Every preference cookie is read as untrusted input and validated before use, so malformed, truncated or wrongly typed values produce defaults and never throw during SSR, hydration or store setup.
-  Evidence: `static` · Diff: ✓ · Severity: high · Look: `shared/enums/cookie.enums.ts`, `app/composables/domain/useGameSettingsCookie/**`, `app/composables/domain/useChangelogCookie/**`, `app/composables/domain/useGameTutorialInvitation/**`, `shared/utils/helpers/locale/**` · Src: [5]
-- **[LOGIC-INVALID-FIELDS-REPAIRED-INDIVIDUALLY] Invalid fields are repaired one by one** — The settings schema repairs each field independently, so one invalid field resets only that field; the repair is reported once and acknowledging it rewrites the normalized value to the cookie (verified: zod 4.6).
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/stores/domain/game-settings/**`, `app/composables/domain/useGameSettingsCookie/**` · Src: [5]
 - **[LOGIC-CORRUPTED-SETTINGS-COOKIE-SURVIVES] Corrupted settings cookie survives a request** — A request to the game page with a corrupted settings cookie (invalid JSON, wrong types or unknown enum values) succeeds and renders the game with default settings, shows the settings-reset notice exactly once, and shows no notice after a reload.
   Evidence: `runtime` · Diff: ✗ · Severity: medium · Src: [5], [10]
-- **[LOGIC-PERSISTED-SHAPE-VERSIONING-POLICY] Persisted-shape versioning policy** — Persisted cookie objects carry an explicit version field, or the documented game logic states the unversioned forward-compatible policy and the migration path for a breaking shape change.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/stores/domain/game-settings/**`, `app/composables/domain/useChangelogCookie/**` · Src: [5], project: docs/game-logic.md
 - **[LOGIC-PERSISTED-PAYLOADS-BOUNDED] Persisted payloads stay bounded** — Preference cookies store only preferences, never question identifiers, history or answers, and the largest possible serialized settings value stays under the documented size limit.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/stores/domain/game-settings/**`, `app/composables/domain/useGameSettingsCookie/**` · Src: [5], project: docs/game-logic.md
 - **[LOGIC-CHANGELOG-STATE-ANNOUNCED-ONCE] Changelog state is announced once and stays monotonic** — The changelog state is set to the latest version without a notification on a first visit, each new version is announced once, the unread indicator stays until the changelog is opened, and an invalid stored state is treated as a first visit.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/composables/domain/useChangelog/**`, `app/composables/domain/useChangelogCookie/**` · Src: project: content/fr/changelog/1.10.0.md
-- **[LOGIC-PERSISTED-SHAPES-EXPLICITLY-VERSIONED] Persisted shapes are validated by version** — Every persisted preference object is validated by a schema that discriminates on its explicit version, so every earlier version still parses and migrates to the current shape (verified: zod 4.6).
-  Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/stores/domain/game-settings/**`, `app/composables/domain/useChangelogCookie/**` · Src: [5], project: docs/game-logic.md
 
 ## 6. Client/server agreement
 
-- **[LOGIC-REQUEST-SIZES-FIT-UPSTREAM-CONTRACT] Request sizes fit the upstream contract** — Every client-sent limit stays within the matching bound of the upstream schema package, read from the installed package, so a request never fails upstream validation on size.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/composables/domain/useGameQuestionFeed/**`, `app/composables/domain/useGameQuestionTranslation/**`, `shared/constants/goat-it-api.constants.ts` · Src: [5]
+- **[LOGIC-REQUEST-SIZES-FIT-UPSTREAM-CONTRACT] Request sizes fit the upstream contract** — Every client-sent limit and every proxy page-size cap stays within the matching bound of the upstream schema package, read from the installed package, so a clamped or client request never fails upstream validation on size.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/composables/domain/useGameQuestionFeed/**`, `app/composables/domain/useGameQuestionTranslation/**`, `shared/constants/goat-it-api.constants.ts` · Src: [5], [11]
 - **[LOGIC-ONE-QUESTION-SHAPE-BOTH-SIDES] One question shape on both sides** — The server mapper output satisfies the shared question schema that client repositories parse, with the same date conversion and unsafe-source filtering rule on both sides, so a field added to the mapper is added to the shared schema in the same change.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `server/utils/goat-it-api/mappers/**`, `shared/schemas/question/**`, `shared/utils/helpers/question/source/**`, `app/repositories/goat-it-api/**` · Src: project: docs/architecture.md §5
-- **[LOGIC-DOMAIN-VALUE-LISTS-SINGLE-SOURCE] Domain value lists come from one source** — Every domain value list the upstream schema package exports is consumed from that package in app, shared and server code, and no hand-written copy of such a list exists in the repository.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/stores/domain/game-settings/**`, `app/utils/domain/game/helpers/game-questions-filters/**`, `app/stores/domain/question-theme/**`, `shared/utils/helpers/locale/**` · Src: [5], project: docs/architecture.md §5
 
 ## 7. Locale and settings changes mid-flow
 
@@ -134,3 +118,4 @@ The bar is that the game never shows a wrong, stale, duplicated or hollow state,
 [8] Indicators, Validations, and Notifications: Pick the Correct Communication Option (NN/g) — https://www.nngroup.com/articles/indicators-validations-notifications/ — fetched 2026-10-31 (2024-01-17)
 [9] 10 Usability Heuristics Applied to Video Games (NN/g) — https://www.nngroup.com/articles/usability-heuristics-applied-video-games/ — fetched 2026-10-31 (2019-05-19)
 [10] Game Accessibility Guidelines — Full list — https://gameaccessibilityguidelines.com/full-list/ — fetched 2026-10-31 (accessed 2026-10-31)
+[11] Zod — Defining schemas (objects, `.extend()`, `.catch()`) — https://github.com/colinhacks/zod/blob/v4.6.5/packages/docs/content/api.mdx — fetched 2026-10-31 (docs v4.6, library zod 4.6)

@@ -1,6 +1,868 @@
 {
   "schemaVersion": 1,
   "checks": {
+    "A11Y-ACTIVATION-ON-UP-EVENT": {
+      "look": [
+        "app/**/*.vue",
+        "app/composables/**"
+      ]
+    },
+    "A11Y-AUTOMATED-SCAN-EVERY-ROUTE": {
+      "look": [
+        "tests/acceptance/features/**/*accessibility*.feature",
+        "app/pages/**"
+      ]
+    },
+    "A11Y-AUTOMATED-SCAN-EVERY-STATE": {
+      "look": [
+        "tests/acceptance/features/**/*accessibility*.feature"
+      ]
+    },
+    "A11Y-CHARACTER-KEY-SHORTCUTS-CONFORM": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/composables/**"
+      ]
+    },
+    "A11Y-COLOUR-NEVER-ONLY-CUE": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/config/**"
+      ]
+    },
+    "A11Y-COMBOBOX-ATTRIBUTES-VALID": {
+      "look": [
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-CONSISTENT-NAVIGATION-IDENTIFICATION": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/layouts/**"
+      ]
+    },
+    "A11Y-CONTROLS-PROGRAMMATIC-LABEL": {
+      "look": [
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-CORE-TASKS-KEYBOARD-ONLY": {
+      "projectDocs": [
+        "docs/accessibility.md"
+      ]
+    },
+    "A11Y-CSS-MOTION-REDUCED-MOTION-OVERRIDE": {
+      "look": [
+        "app/assets/css/**",
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-CURRENT-LOCATION-EXPOSED": {
+      "look": [
+        "app/components/docs/**",
+        "app/components/domain/game/GameTutorial/**"
+      ]
+    },
+    "A11Y-DIALOGS-HAVE-ACCESSIBLE-NAME": {
+      "look": [
+        "app/components/**/*.vue"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "A11Y-DOM-ORDER-MATCHES-VISUAL": {
+      "look": [
+        "app/**/*.vue",
+        "app/assets/css/**"
+      ]
+    },
+    "A11Y-ERROR-PAGES-REAL-PAGES": {
+      "look": [
+        "app/pages/offline/**",
+        "app/pages/**"
+      ]
+    },
+    "A11Y-ERRORS-TEXT-ASSOCIATED": {
+      "look": [
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-FETCH-ERRORS-PERCEIVABLE": {
+      "look": [
+        "app/components/domain/game/GameFetchError/**",
+        "app/components/domain/game/GameStateRenderer/**"
+      ]
+    },
+    "A11Y-FOCUS-INDICATOR-NEVER-REMOVED": {
+      "look": [
+        "app/**/*.vue",
+        "app/config/**",
+        "app/assets/css/**",
+        "app/app.config.ts"
+      ]
+    },
+    "A11Y-FORCED-COLORS-FOCUS-FALLBACK": {
+      "look": [
+        "app/assets/css/**",
+        "app/config/**",
+        "app/**/*.vue"
+      ]
+    },
+    "A11Y-ICON-ONLY-CONTROLS-NAMED": {
+      "look": [
+        "app/**/*.vue"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "A11Y-IDS-INSTANCE-UNIQUE-RENDER-STABLE": {
+      "look": [
+        "app/components/**/*.vue"
+      ],
+      "verified": [
+        "vue 3.5"
+      ]
+    },
+    "A11Y-IMAGES-APPROPRIATE-ALTERNATIVES": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "A11Y-INLINE-LINKS-DISTINGUISHABLE": {
+      "look": [
+        "app/assets/css/**",
+        "app/components/docs/**",
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-INTERACTIVE-POPOVERS-NAMED": {
+      "look": [
+        "app/components/domain/game/GameTutorial/**",
+        "app/components/domain/game/GameQuestionCard/**"
+      ]
+    },
+    "A11Y-KEY-HANDLERS-IGNORE-EDITABLE-TARGETS": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/composables/**",
+        "app/utils/core/element/**"
+      ]
+    },
+    "A11Y-LABEL-IN-NAME": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "A11Y-LANDMARKS-COMPLETE-UNIQUE": {
+      "look": [
+        "app/App.vue",
+        "app/layouts/**",
+        "app/pages/**",
+        "app/components/**/*.vue"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "A11Y-LINK-PURPOSE-CLEAR": {
+      "look": [
+        "app/**/*.vue",
+        "app/i18n/locales/**"
+      ]
+    },
+    "A11Y-LIVE-REGIONS-PRE-EXIST": {
+      "look": [
+        "app/components/shared/ui/OfflineStatusIndicator/**",
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-LOADING-STATES-ANNOUNCED": {
+      "look": [
+        "app/components/domain/game/GameLoading/**",
+        "app/components/shared/ui/LoadingSpinner/**"
+      ]
+    },
+    "A11Y-LOOPING-MOTION-STOPPABLE": {
+      "look": [
+        "app/assets/css/**",
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-MANUAL-PROTOCOL-DEFINED": {
+      "projectDocs": [
+        "docs/accessibility.md"
+      ]
+    },
+    "A11Y-MANUAL-PROTOCOL-EXECUTED-PER-RELEASE": {
+      "projectDocs": [
+        "docs/accessibility.md"
+      ]
+    },
+    "A11Y-MODIFIER-SHORTCUT-FIRES-ONCE": {
+      "look": [
+        "app/components/shared/ui/modal/**"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "A11Y-MULTI-SELECT-SUPPORTED-PATTERN": {
+      "look": [
+        "app/components/domain/game/GameQuestionsFiltersModalContent/**",
+        "app/components/domain/game/GameSettingsModal/**"
+      ]
+    },
+    "A11Y-NATIVE-BUTTON-LINK-SEMANTICS": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "A11Y-NO-FIXED-HEIGHT-TEXT-CONTAINERS": {
+      "look": [
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-NO-HOVER-ONLY-FUNCTIONALITY": {
+      "look": [
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-NO-NESTED-INTERACTIVE-ELEMENTS": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "A11Y-NO-POSITIVE-TABINDEX": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "A11Y-ONE-DESCRIPTIVE-H1-PER-PAGE": {
+      "look": [
+        "app/pages/**",
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-ORIENTATION-NOT-LOCKED": {
+      "look": [
+        "nuxt.config.ts",
+        "app/assets/css/**"
+      ]
+    },
+    "A11Y-OVERLAY-DISMISSAL-KEEPS-WORKING": {
+      "look": [
+        "app/components/**/*.vue"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "A11Y-REDUCED-MOTION-KEEPS-ESSENTIAL-FEEDBACK": {
+      "look": [
+        "app/components/domain/game/GamePlaying/**",
+        "app/composables/domain/useQuestionCardHighlight/**"
+      ]
+    },
+    "A11Y-RELATED-CONTROLS-GROUPED": {
+      "look": [
+        "app/components/domain/game/GameQuestionsFiltersModalContent/**",
+        "app/components/domain/game/GameSettingsModal/**"
+      ]
+    },
+    "A11Y-ROUTE-ANNOUNCER-MOUNTED": {
+      "look": [
+        "app/App.vue",
+        "app/layouts/**"
+      ]
+    },
+    "A11Y-SCAN-AFTER-SETTLE": {
+      "look": [
+        "tests/acceptance/features/step-definitions/accessibility/**"
+      ]
+    },
+    "A11Y-SCAN-DESKTOP-MOBILE-VIEWPORTS": {
+      "look": [
+        "tests/acceptance/features/**/*accessibility*.feature",
+        "tests/acceptance/features/step-definitions/accessibility/**"
+      ]
+    },
+    "A11Y-SCAN-DOCUMENTED-RULE-SET": {
+      "look": [
+        "tests/acceptance/features/step-definitions/accessibility/**"
+      ]
+    },
+    "A11Y-SCAN-EXCLUSIONS-JUSTIFIED": {
+      "look": [
+        "tests/acceptance/features/step-definitions/accessibility/**"
+      ]
+    },
+    "A11Y-SCAN-INCOMPLETE-RESULTS-SURFACED": {
+      "look": [
+        "tests/acceptance/features/step-definitions/accessibility/**"
+      ]
+    },
+    "A11Y-SCAN-PORTALLED-CONTENT-IN-SCOPE": {
+      "look": [
+        "tests/acceptance/features/step-definitions/accessibility/**"
+      ]
+    },
+    "A11Y-SCAN-TARGET-SIZE-ENABLED": {
+      "look": [
+        "tests/acceptance/features/step-definitions/accessibility/**"
+      ],
+      "verified": [
+        "axe-core 4.14"
+      ]
+    },
+    "A11Y-SCANS-RUN-IN-CI": {
+      "look": [
+        ".github/workflows/**",
+        "configs/cucumber/**"
+      ]
+    },
+    "A11Y-SCRIPTED-ANIMATION-HONOURS-REDUCED-MOTION": {
+      "look": [
+        "app/components/domain/game/GamePlaying/**",
+        "app/composables/domain/useQuestionCardHighlight/**"
+      ],
+      "verified": [
+        "@vueuse/core 15.0"
+      ]
+    },
+    "A11Y-SEMANTIC-LISTS-GROUPED-ITEMS": {
+      "look": [
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-SEVERITY-MAPS-TO-POLITENESS": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/composables/**"
+      ]
+    },
+    "A11Y-SHORTCUTS-DISCOVERABLE": {
+      "look": [
+        "app/components/shared/ui/modal/**"
+      ]
+    },
+    "A11Y-SHORTCUTS-IGNORE-TYPING-CONTEXT": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/composables/**"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "A11Y-SKIP-LINK-TO-MAIN": {
+      "look": [
+        "app/App.vue",
+        "app/layouts/**"
+      ]
+    },
+    "A11Y-STATEMENT-LINKED-COMPLETE": {
+      "look": [
+        "app/components/domain/home/HomeFooter/**",
+        "app/pages/**"
+      ]
+    },
+    "A11Y-SWITCH-LABEL-STABLE": {
+      "look": [
+        "app/components/domain/game/GameSettingsModal/**"
+      ]
+    },
+    "A11Y-TARGET-SIZE-ENHANCED-44-PX": {
+      "look": [
+        "app/components/domain/home/**",
+        "app/components/domain/game/**",
+        "app/utils/ui/**"
+      ]
+    },
+    "A11Y-TARGET-STANDARD-DECLARED": {
+      "projectDocs": [
+        "docs/accessibility.md"
+      ]
+    },
+    "A11Y-TOASTS-ANNOUNCED-ONCE": {
+      "projectDocs": [
+        "docs/accessibility.md"
+      ]
+    },
+    "A11Y-TOKEN-PAIRS-MEET-CONTRAST": {
+      "look": [
+        "app/assets/css/**",
+        "app/app.config.ts",
+        "app/config/**"
+      ]
+    },
+    "A11Y-TOOLTIP-NEVER-ONLY-NAME": {
+      "look": [
+        "app/components/**/*.vue"
+      ]
+    },
+    "A11Y-VIEWPORT-ALLOWS-ZOOM": {
+      "look": [
+        "nuxt.config.ts"
+      ]
+    },
+    "AGENT-AGENTS-REFERENCE-SHARED-RULES": {
+      "look": [
+        "AGENTS.md",
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md"
+      ]
+    },
+    "AGENT-ARCHITECTURE-MANDATORY-READ-FIRST": {
+      "look": [
+        "AGENTS.md",
+        "docs/architecture.md"
+      ]
+    },
+    "AGENT-CITED-PATHS-SCRIPTS-EXIST": {
+      "look": [
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md",
+        "package.json"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-CODE-REVIEW-KNOWLEDGE-PATTERNS-RESOLVE": {
+      "look": [
+        "AGENTS.md",
+        ".github/copilot-instructions.md",
+        ".opencode/commands/*.md",
+        "docs/unit-testing.md",
+        "docs/acceptance-testing.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §10"
+      ]
+    },
+    "AGENT-COMMAND-ARGUMENTS-USAGE-DOCUMENTED": {
+      "look": [
+        ".opencode/commands/*.md",
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-COMMAND-BINDS-EXISTING-AGENT": {
+      "look": [
+        ".opencode/commands/*.md",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-COMMAND-DEFINITIONS-SELF-DESCRIBING": {
+      "look": [
+        ".opencode/commands/*.md"
+      ]
+    },
+    "AGENT-CROSS-REFERENCES-RESOLVE": {
+      "look": [
+        "AGENTS.md",
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md",
+        "opencode.json"
+      ]
+    },
+    "AGENT-DECLARED-MANAGED-LOCAL-SKILLS": {
+      "look": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-DEFINITION-DONE-CURRENT-CONDITIONAL": {
+      "look": [
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-DEFINITIONS-VALID-OPENCODE": {
+      "look": [
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-EDIT-SCOPE-MATCHES-ROLE": {
+      "look": [
+        ".opencode/agents/*.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §10"
+      ]
+    },
+    "AGENT-FILE-CHANGERS-READ-ARCHITECTURE": {
+      "look": [
+        ".opencode/agents/*.md",
+        ".opencode/commands/*.md",
+        "docs/architecture.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §10"
+      ]
+    },
+    "AGENT-GLOBAL-SHELL-CATCHALL-PREVENTS-PERMISSIVE": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-GUIDE-LISTS-MATCH-INSTALLED": {
+      "look": [
+        "AGENTS.md",
+        ".opencode/commands/*.md",
+        ".opencode/agents/*.md",
+        ".opencode/skills/**"
+      ]
+    },
+    "AGENT-INSTALLED-COMMANDS-REACHABLE": {
+      "look": [
+        ".opencode/commands/*.md",
+        "package.json",
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-LANGUAGE-SERVERS-FORMATTING-INTENTIONAL": {
+      "look": [
+        "opencode.json",
+        "package.json"
+      ]
+    },
+    "AGENT-MODEL-DEFAULT-AGENT-CONFIG-RESOLVES": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-PERMISSIONS-LEAST-PRIVILEGE": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-PERMISSIONS-VALIDATED-AUTOMATICALLY": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-PLUGINS-PROVIDERS-INTENTIONAL-SECRET-FREE": {
+      "look": [
+        "opencode.json",
+        "package.json"
+      ]
+    },
+    "AGENT-RESTATED-FACTS-MATCH-REPO": {
+      "look": [
+        ".opencode/commands/*.md",
+        ".opencode/agents/final-reviewer.md",
+        "configs/vitest/vitest.config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/unit-testing.md"
+      ]
+    },
+    "AGENT-ROOT-AGENT-GUIDE-CANONICAL-SECTIONS": {
+      "look": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-RULE-TAG-FAMILIES-MATCH-LINT": {
+      "look": [
+        ".opencode/agents/final-reviewer.md",
+        ".opencode/agents/orchestrator.md",
+        ".opencode/agents/plan-writer.md",
+        ".opencode/commands/lint-*-tests.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-RULES-MATCH-MAINTAINED-DOCS": {
+      "look": [
+        "AGENTS.md",
+        ".github/copilot-instructions.md",
+        ".opencode/commands/*.md",
+        "docs/unit-testing.md",
+        "docs/acceptance-testing.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §10"
+      ]
+    },
+    "AGENT-RUNTIME-LIMITS-DELIBERATE-BOUNDED": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-SINGLE-ROOT-INSTRUCTION-FILE": {
+      "look": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-SKILL-DESCRIPTIONS-STATE-TRIGGER": {
+      "look": [
+        ".opencode/skills/**"
+      ]
+    },
+    "AGENT-SKILL-FRONTMATTER-VALID": {
+      "look": [
+        ".opencode/skills/**"
+      ]
+    },
+    "AGENT-SURFACES-SHARED-RULES-CONSISTENT": {
+      "look": [
+        "AGENTS.md",
+        ".github/copilot-instructions.md",
+        ".opencode/agents/gatekeeper.md",
+        ".opencode/agents/orchestrator.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "AGENT-V2-AGENT-CONFIGURATION-EXCLUSIVE": {
+      "look": [
+        ".opencode/agents/*.md"
+      ]
+    },
+    "AGENT-VCS-MUTATIONS-DENIED-NON-OPERATOR": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §10"
+      ]
+    },
+    "AGENT-VCS-MUTATIONS-RESERVED-OPERATOR": {
+      "look": [
+        "opencode.json",
+        ".opencode/agents/*.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §10"
+      ]
+    },
+    "AGENT-VENDOR-INSTRUCTIONS-POINT-CANONICAL": {
+      "look": [
+        "AGENTS.md",
+        ".github/copilot-instructions.md",
+        ".opencode/commands/*.md",
+        "docs/unit-testing.md",
+        "docs/acceptance-testing.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §10"
+      ]
+    },
+    "ARCH-ACCEPTANCE-ASSETS-FEATURES-SUPPORT-SPLIT": {
+      "look": [
+        "tests/acceptance/features/**"
+      ]
+    },
+    "ARCH-AIM-FITNESS-CHECKS-BLOCKING": {
+      "look": [
+        ".github/workflows/**",
+        "configs/**",
+        "package.json"
+      ]
+    },
+    "ARCH-ALIAS-IMPORTS-RELATIVE-FORBIDDEN": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §7"
+      ]
+    },
+    "ARCH-ALIAS-REGISTRIES-AGREE-TOOLING-CONFIGS": {
+      "look": [
+        "nuxt.config.ts",
+        "tsconfig.json",
+        "scripts/tsconfig.json",
+        "configs/vitest/**"
+      ]
+    },
+    "ARCH-ALIAS-VOCABULARY-MINIMAL": {
+      "look": [
+        "nuxt.config.ts",
+        "tsconfig.json",
+        "configs/vitest/**"
+      ]
+    },
+    "ARCH-CONTRACT-COMPONENTS-TYPES-COMPANION": {
+      "look": [
+        "app/components/**/*.types.ts",
+        "app/components/**/*.vue"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.1",
+        "docs/architecture.md §8.1"
+      ]
+    },
+    "ARCH-DEVIATIONS-RECORDED-AS-DECISIONS": {
+      "look": [
+        "app/layouts/**",
+        "app/i18n/specs/**",
+        "docs/architecture.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.5",
+        "docs/architecture.md §4.6",
+        "docs/architecture.md §8.1"
+      ]
+    },
+    "ARCH-ENTRYPOINTS-STAY-THIN": {
+      "look": [
+        "server/api/**",
+        "server/routes/**",
+        "server/plugins/**",
+        "server/middleware/**",
+        "app/plugins/**",
+        "sentry.*.config.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §6.1",
+        "docs/architecture.md §6.3",
+        "docs/architecture.md §4.7",
+        "docs/architecture.md §5"
+      ]
+    },
+    "ARCH-FILENAME-ENCODES-ARTIFACT-KIND": {
+      "look": [
+        "app/**",
+        "server/utils/**",
+        "shared/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §3"
+      ]
+    },
+    "ARCH-FOLDER-ARTIFACT-COMPOSITION-RULES": {
+      "look": [
+        "app/**",
+        "server/**",
+        "shared/**"
+      ]
+    },
+    "ARCH-LAYER-CATEGORY-MATCHES-RESPONSIBILITY": {
+      "look": [
+        "app/composables/**",
+        "app/utils/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.2",
+        "docs/architecture.md §4.5"
+      ]
+    },
+    "ARCH-MOCK-CONTEXT-BOUNDARY-LAYOUT": {
+      "look": [
+        "tests/unit/utils/mocks/**"
+      ]
+    },
+    "ARCH-MODULE-IMPORT-GRAPH-ACYCLIC": {
+      "look": [
+        "app/**",
+        "server/**",
+        "shared/**"
+      ]
+    },
+    "ARCH-NARROWEST-PRODUCTION-OWNER": {
+      "look": [
+        "app/**/*.constants.ts",
+        "app/**/*.types.ts",
+        "shared/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §1",
+        "docs/architecture.md §3.1",
+        "docs/architecture.md §5"
+      ]
+    },
+    "ARCH-NO-UI-LEAKAGE-ACROSS-LAYERS": {
+      "look": [
+        "app/utils/ui/**",
+        "shared/**",
+        "app/utils/domain/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §3.1",
+        "docs/architecture.md §5"
+      ]
+    },
+    "ARCH-ONE-SOURCE-PER-DOMAIN-RULE": {
+      "look": [
+        "shared/schemas/**",
+        "shared/utils/helpers/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §2",
+        "docs/architecture.md §5"
+      ]
+    },
+    "ARCH-PLACEMENT-FOLLOWS-DECISION-TREE": {
+      "look": [
+        "app/**",
+        "server/**",
+        "shared/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §1",
+        "docs/architecture.md §2"
+      ]
+    },
+    "ARCH-PRESENTATION-CHILDREN-PROPS-EMITS": {
+      "look": [
+        "app/components/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.1"
+      ]
+    },
+    "ARCH-RUNTIME-BOUNDARIES-ENFORCED": {
+      "look": [
+        "app/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §2"
+      ]
+    },
+    "ARCH-SCRIPT-PURPOSE-FOLDER-UNIT-CONVENTION": {
+      "look": [
+        "scripts/**"
+      ]
+    },
+    "ARCH-SPECS-COLOCATED-DATA-FILES-EXEMPT": {
+      "look": [
+        "**/*.spec.ts",
+        "tests/unit/**"
+      ]
+    },
+    "ARCH-TEST-DATA-FACTORY-LAYER-LAYOUT": {
+      "look": [
+        "tests/unit/utils/faketories/**"
+      ]
+    },
+    "ARCH-UNIT-SIZE-BUDGETS": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/pages/**/*.vue"
+      ]
+    },
+    "ARCH-UNIT-SPECS-COLOCATED-SOURCE": {
+      "look": [
+        "**/*.spec.ts"
+      ]
+    },
     "CICD-ARTIFACTS-RUN-SCOPED-SHORT-LIVED": {
       "look": [
         ".github/workflows/build.yml",
@@ -298,6 +1160,1616 @@
         ".github/workflows/*.yml"
       ]
     },
+    "CODE-ARTIFACT-SUFFIX-ROLE": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-BOOLEAN-NAMES-ALLOWED-PREFIX": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-BOUNDED-NESTING": {
+      "look": [
+        "app/**/*.vue",
+        "app/**/*.ts",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-CASING-ARTIFACT-TYPE": {
+      "look": [
+        "configs/eslint/eslint.constants.ts",
+        "configs/eslint/flat-configs/**"
+      ],
+      "references": [
+        "configs/eslint/eslint.constants.ts"
+      ]
+    },
+    "CODE-CAUGHT-VALUES-NARROWED": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-CLASS-FILE-SINGLE-CLASS": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-CLASS-MEMBER-ACCESSIBILITY-DECLARED": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-COMMENTED-UNREACHABLE-CODE-ABSENT": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-COMPOSABLE-RETURN-CONTRACT": {
+      "look": [
+        "app/composables/**/use*.ts",
+        "app/composables/**/use-*.types.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.2"
+      ]
+    },
+    "CODE-CONSTANT-CASING-UNIT-SUFFIX": {
+      "look": [
+        "oxlint.config.jsonc",
+        "configs/eslint/flat-configs/eslint-global.flat-config.ts",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts"
+      ]
+    },
+    "CODE-DISABLE-DIRECTIVE-DENSITY": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts",
+        "scripts/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-DISABLE-DIRECTIVE-RULE-FORMAT": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts",
+        "scripts/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-DOMAIN-LITERALS-NAMED-CONSTANTS": {
+      "look": [
+        "oxlint.config.jsonc",
+        "configs/eslint/flat-configs/eslint-global.flat-config.ts",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts"
+      ]
+    },
+    "CODE-DOMAIN-MEANING-NAMES": {
+      "look": [
+        "configs/eslint/eslint.constants.ts",
+        "configs/eslint/flat-configs/**"
+      ],
+      "references": [
+        "configs/eslint/eslint.constants.ts"
+      ]
+    },
+    "CODE-DUPLICATE-NAMESPACE-FREE-IMPORTS": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-DUPLICATED-LITERALS-EXTRACTED": {
+      "look": [
+        "app/**/*.ts",
+        "server/**/*.ts",
+        "shared/constants/**"
+      ]
+    },
+    "CODE-EMPTY-PLACEHOLDER-FILES-ABSENT": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-ERROR-INSTANCES-EXCLUSIVELY-THROWN": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-EXPLICIT-ANY-ABSENT": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-FLOATING-PROMISES-ABSENT": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts"
+      ]
+    },
+    "CODE-FUNCTION-LENGTH-LIMITED": {
+      "look": [
+        "configs/eslint/eslint.constants.ts",
+        "configs/eslint/flat-configs/**",
+        "oxlint.config.jsonc"
+      ],
+      "references": [
+        "configs/eslint/eslint.constants.ts"
+      ]
+    },
+    "CODE-FUNCTION-PARAMETER-BUDGET": {
+      "look": [
+        "configs/eslint/eslint.constants.ts",
+        "configs/eslint/flat-configs/**",
+        "oxlint.config.jsonc"
+      ],
+      "references": [
+        "configs/eslint/eslint.constants.ts"
+      ]
+    },
+    "CODE-FUNCTION-RETURN-TYPES-DECLARED": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-IMPORT-GROUP-ORDER": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-LIMIT-DURATION-CONSTANTS": {
+      "look": [
+        "app/**/*.constants.ts",
+        "server/**/*.constants.ts",
+        "shared/constants/**"
+      ]
+    },
+    "CODE-LINE-LENGTH-LIMITED": {
+      "look": [
+        "oxlint.config.jsonc",
+        "configs/eslint/**"
+      ]
+    },
+    "CODE-LINT-LEVEL-COGNITIVE-COMPLEXITY": {
+      "look": [
+        "configs/eslint/**",
+        "oxlint.config.jsonc"
+      ]
+    },
+    "CODE-LINT-SCOPE-COMPLETE": {
+      "look": [
+        "configs/eslint/eslint.constants.ts",
+        "oxlint.config.jsonc"
+      ]
+    },
+    "CODE-LINT-TYPECHECK-GATES-GREEN": {
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-MAGIC-NUMBERS-ABSENT": {
+      "look": [
+        "oxlint.config.jsonc",
+        "configs/eslint/flat-configs/eslint-global.flat-config.ts",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts"
+      ]
+    },
+    "CODE-NAMED-EXPORT-MODULES": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §7"
+      ]
+    },
+    "CODE-NO-CROSS-LINTER-DRIFT": {
+      "look": [
+        "configs/eslint/**",
+        "oxlint.config.jsonc"
+      ],
+      "verified": [
+        "eslint-plugin-oxlint 1.89"
+      ]
+    },
+    "CODE-NO-UNUSED-COMPONENT-CSS": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/assets/css/**"
+      ]
+    },
+    "CODE-NON-NULL-ASSERTIONS-ABSENT": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-ONE-FAILURE-CONTRACT-PER-MODULE": {
+      "look": [
+        "app/repositories/**",
+        "app/stores/**",
+        "server/utils/**",
+        "server/api/**",
+        "shared/types/async-result.types.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.3"
+      ]
+    },
+    "CODE-ONE-IMPLEMENTATION-PER-CONCERN": {
+      "look": [
+        "app/composables/core/useAsyncAction/**",
+        "app/composables/ui/useAppToast/**",
+        "shared/utils/helpers/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.2"
+      ]
+    },
+    "CODE-PLAIN-COMMENT-POLICY": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts",
+        "scripts/**/*.ts"
+      ],
+      "projectDocs": [
+        "docs/jsdoc.md §4"
+      ]
+    },
+    "CODE-PUBLIC-TSDOC-BLOCKS": {
+      "look": [
+        "app/composables/**",
+        "app/stores/**",
+        "app/repositories/**",
+        "server/utils/**",
+        "shared/utils/**",
+        "shared/types/**"
+      ],
+      "projectDocs": [
+        "docs/jsdoc.md §1"
+      ]
+    },
+    "CODE-SCRIPT-DESCRIPTION-HEADER": {
+      "look": [
+        "scripts/**/*.sh",
+        "scripts/**/*.ts"
+      ]
+    },
+    "CODE-SFC-STRUCTURE-IDENTITY": {
+      "look": [
+        "app/**/*.vue",
+        "configs/eslint/flat-configs/eslint-vue.flat-config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md",
+        "docs/architecture.md §4.1"
+      ]
+    },
+    "CODE-SIDE-EFFECT-IMPORTS-BOOTSTRAP": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-STABLE-V-FOR-KEYS": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "CODE-STRICT-COMPILER-ENABLED": {
+      "look": [
+        "nuxt.config.ts",
+        "tsconfig.json",
+        "scripts/tsconfig.json"
+      ]
+    },
+    "CODE-SWITCH-STATEMENTS-ABSENT": {
+      "look": [
+        "app/utils/**",
+        "shared/utils/**",
+        "configs/eslint/flat-configs/eslint-global.flat-config.ts"
+      ],
+      "references": [
+        "configs/eslint/flat-configs/eslint-global.flat-config.ts"
+      ]
+    },
+    "CODE-TERNARIES-PURE-VALUE": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-TRAILING-EXPORT-BLOCK": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-TS7-READINESS": {
+      "look": [
+        "tsconfig.json",
+        "scripts/tsconfig.json",
+        "nuxt.config.ts"
+      ]
+    },
+    "CODE-TYPE-ALIASES-PREFERRED": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-TYPE-AWARE-LINT-TIER": {
+      "look": [
+        "nuxt.config.ts",
+        "oxlint.config.jsonc",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts",
+        "package.json"
+      ]
+    },
+    "CODE-TYPE-ESCAPE-HATCHES-JUSTIFIED": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts",
+        "configs/eslint/flat-configs/eslint-typescript.flat-config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "CODE-TYPED-COMPONENT-CONTRACT": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/components/**/*.types.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.1"
+      ]
+    },
+    "CODE-TYPED-LOOKUP-MAPS-DISCRIMINANTS": {
+      "look": [
+        "app/utils/**",
+        "shared/utils/**",
+        "configs/eslint/flat-configs/eslint-global.flat-config.ts"
+      ],
+      "references": [
+        "configs/eslint/flat-configs/eslint-global.flat-config.ts"
+      ]
+    },
+    "CODE-UNFINISHED-WORK-MARKERS-ABSENT": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts",
+        "scripts/**/*.ts"
+      ],
+      "projectDocs": [
+        "docs/jsdoc.md §4"
+      ]
+    },
+    "CODE-UNTRUSTED-VALUES-UNKNOWN-NARROWED": {
+      "look": [
+        "app/**/*.ts",
+        "app/**/*.vue",
+        "server/**/*.ts",
+        "shared/**/*.ts"
+      ]
+    },
+    "CODE-UNUSED-CODE-CONFIG-ABSENT": {
+      "look": [
+        "app/**",
+        "server/**",
+        "shared/**"
+      ]
+    },
+    "CODE-VALIDATION-ERRORS-PROPAGATE": {
+      "look": [
+        "app/repositories/**",
+        "server/**/*.ts",
+        "shared/schemas/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-AIM-DECISION-INDEX-NAVIGABLE": {
+      "look": [
+        "docs/*.md",
+        ".github/CONTRIBUTING.md",
+        "docs/architecture.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md"
+      ]
+    },
+    "DOCS-AIM-DOCS-ORGANIZED-BY-READER-NEED": {
+      "look": [
+        "docs/*.md",
+        "README.md"
+      ]
+    },
+    "DOCS-ARCHITECTURE-PLACEMENT-AUTHORITY": {
+      "look": [
+        "docs/*.md",
+        "AGENTS.md",
+        "README.md",
+        ".github/CONTRIBUTING.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md"
+      ]
+    },
+    "DOCS-BRANCH-PATTERN-EQUALS-VALIDATOR": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        "configs/validate-branch-name/**"
+      ]
+    },
+    "DOCS-CHANGELOG-STRUCTURE-STABLE": {
+      "look": [
+        "CHANGELOG.md"
+      ]
+    },
+    "DOCS-COMMIT-RULES-EQUAL-ENFORCED": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        "configs/commitlint/**"
+      ]
+    },
+    "DOCS-CONTRIBUTION-FLOW-CONSISTENT": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        "README.md",
+        "scripts/create-pull-request.sh"
+      ]
+    },
+    "DOCS-DECISION-RECORD-PROTOCOL": {
+      "look": [
+        "docs/*.md",
+        ".github/CONTRIBUTING.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-DECISION-RECORDS-SHOW-REASONING": {
+      "look": [
+        "docs/*.md",
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "DOCS-DECISIONS-AMENDED-CODE-CHANGE": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "DOCS-DOCUMENTATION-BEHAVIOUR-SYNC": {
+      "look": [
+        "README.md",
+        ".github/CONTRIBUTING.md",
+        "docs/*.md"
+      ],
+      "projectDocs": [
+        ".github/CONTRIBUTING.md",
+        ".github/PULL_REQUEST_TEMPLATE.md"
+      ]
+    },
+    "DOCS-DOCUMENTED-GATES-ENFORCED-MATCH": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        "configs/commitlint/**"
+      ]
+    },
+    "DOCS-EDITORCONFIG-AGREES-WITH-LINTERS": {
+      "look": [
+        ".editorconfig",
+        "eslint.config.ts",
+        "oxlint.config.jsonc"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-ENV-VARIABLES-DOCUMENTED": {
+      "look": [
+        "envs/.env.example",
+        "docs/security.md",
+        "README.md"
+      ]
+    },
+    "DOCS-GUIDE-STANDARD-STRUCTURE": {
+      "look": [
+        "docs/*.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md"
+      ]
+    },
+    "DOCS-HEALTH-CONTACTS-CONSISTENT": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        ".github/ISSUE_TEMPLATE/config.yml",
+        "README.md"
+      ]
+    },
+    "DOCS-HOOKS-MATCH-SCRIPTS": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        "configs/commitlint/**"
+      ]
+    },
+    "DOCS-ISSUE-FORMS-STRUCTURED-REPORTS": {
+      "look": [
+        ".github/ISSUE_TEMPLATE/config.yml"
+      ]
+    },
+    "DOCS-LICENSE-DECLARED-CONSISTENTLY": {
+      "look": [
+        "LICENSE",
+        "package.json",
+        "README.md"
+      ]
+    },
+    "DOCS-MAINTAINED-DOCUMENTS-REGISTERED": {
+      "look": [
+        "README.md",
+        ".github/CONTRIBUTING.md",
+        "docs/*.md"
+      ]
+    },
+    "DOCS-NAMES-HEADING-STRUCTURE-CONSISTENT": {
+      "look": [
+        "docs/*.md",
+        "README.md",
+        ".github/CONTRIBUTING.md"
+      ]
+    },
+    "DOCS-NUMBERS-MATCH-SOURCE": {
+      "look": [
+        "README.md",
+        "docs/*.md",
+        "package.json"
+      ]
+    },
+    "DOCS-ONBOARDING-COMMANDS-RESOLVE": {
+      "look": [
+        "README.md",
+        ".github/CONTRIBUTING.md",
+        "docs/*.md",
+        "package.json"
+      ]
+    },
+    "DOCS-ONBOARDING-LINKS-INDEX-RESOLVE": {
+      "look": [
+        "README.md",
+        "docs/*.md",
+        "CHANGELOG.md"
+      ]
+    },
+    "DOCS-ONBOARDING-PREREQUISITES-TOOLCHAIN": {
+      "look": [
+        "README.md",
+        "package.json",
+        "configs/node/.node-version"
+      ]
+    },
+    "DOCS-ONBOARDING-PURPOSE-SETUP-ENTRYPOINTS": {
+      "look": [
+        "README.md"
+      ]
+    },
+    "DOCS-PATHS-AND-ANCHORS-RESOLVE": {
+      "look": [
+        "README.md",
+        ".github/CONTRIBUTING.md",
+        "docs/*.md"
+      ]
+    },
+    "DOCS-PR-EXPECTATIONS-CONSISTENT": {
+      "look": [
+        ".github/CONTRIBUTING.md",
+        ".github/PULL_REQUEST_TEMPLATE.md"
+      ]
+    },
+    "DOCS-PULL-REQUEST-TEMPLATE-WORKFLOW": {
+      "look": [
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        ".github/ISSUE_TEMPLATE/**",
+        ".github/CONTRIBUTING.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "DOCS-REPOSITORY-SCRIPTS-DOCUMENTED-DISCOVERABLE": {
+      "look": [
+        "README.md",
+        ".github/CONTRIBUTING.md",
+        "docs/*.md",
+        "package.json"
+      ]
+    },
+    "DOCS-SCRIPT-LAYOUT-HEADER-CONVENTIONS": {
+      "look": [
+        "docs/architecture.md",
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md"
+      ]
+    },
+    "DOCS-SPECIALIST-DOCS-LINKED-NOT-DUPLICATED": {
+      "look": [
+        "README.md",
+        ".github/CONTRIBUTING.md",
+        "docs/*.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md"
+      ]
+    },
+    "DOCS-WORKFLOW-ARTIFACTS-UNTRACKED-EXCLUDED": {
+      "look": [
+        "docs/architecture.md",
+        ".gitignore",
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "I18N-AIM-PLURAL-CATEGORY-TESTS": {
+      "look": [
+        "app/i18n/specs/*.translations.spec.ts"
+      ]
+    },
+    "I18N-AIM-PSEUDO-LOCALE-CHECK": {
+      "look": [
+        "tests/acceptance/**",
+        "configs/**"
+      ]
+    },
+    "I18N-CALLSITES-SUPPLY-PLACEHOLDERS": {
+      "look": [
+        "app/**/*.vue",
+        "app/composables/**/*.ts"
+      ]
+    },
+    "I18N-COMPONENT-INTERPOLATION-MARKUP": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "I18N-CONTAINERS-SIZE-FROM-CONTENT": {
+      "look": [
+        "app/**/*.vue",
+        "app/config/**",
+        "app/**/*.constants.ts"
+      ]
+    },
+    "I18N-DATES-LOCALE-AWARE": {
+      "look": [
+        "app/**/*.vue",
+        "app/utils/**/*.ts"
+      ]
+    },
+    "I18N-DIRECTION-FROM-CONFIG": {
+      "look": [
+        "app/assets/css/**",
+        "nuxt.config.ts"
+      ]
+    },
+    "I18N-ENDONYMS-CARRY-LANG": {
+      "look": [
+        "app/components/shared/core/localization/**",
+        "app/components/domain/game/GameSettingsModal/**"
+      ]
+    },
+    "I18N-FALLBACK-LOCALE-CONFIGURED-VALIDATED": {
+      "look": [
+        "nuxt.config.ts",
+        "server/utils/env/**",
+        "envs/**"
+      ]
+    },
+    "I18N-FONT-COVERS-GLYPHS": {
+      "look": [
+        "app/assets/css/fonts.css",
+        "public/fonts/**",
+        "app/i18n/locales/**"
+      ]
+    },
+    "I18N-KEY-SET-PARITY": {
+      "look": [
+        "app/i18n/locales/**",
+        "app/i18n/specs/*.translations.spec.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §6.11"
+      ]
+    },
+    "I18N-LOCALE-AWARE-COLLATION": {
+      "look": [
+        "app/stores/**",
+        "app/utils/**/*.ts",
+        "app/components/**/*.vue"
+      ]
+    },
+    "I18N-LOCALE-CHOICE-PERSISTED": {
+      "look": [
+        "app/components/shared/core/localization/**",
+        "app/composables/ui/useLocaleSuggestion/**",
+        "app/app.constants.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.7"
+      ],
+      "verified": [
+        "@nuxtjs/i18n 10.6"
+      ]
+    },
+    "I18N-LOCALE-DATA-REFETCHED": {
+      "look": [
+        "app/App.vue",
+        "app/pages/**/*.vue",
+        "app/components/domain/**/*.vue",
+        "app/stores/**"
+      ],
+      "projectDocs": [
+        "docs/pwa.md"
+      ]
+    },
+    "I18N-LOCALE-FALLBACK-RESOLUTION": {
+      "look": [
+        "nuxt.config.ts",
+        "app/i18n/**",
+        "app/pages/**/*.vue"
+      ],
+      "verified": [
+        "@nuxtjs/i18n 10.6"
+      ]
+    },
+    "I18N-LOCALE-IN-CACHE-KEYS": {
+      "look": [
+        "app/pages/**/*.vue",
+        "app/components/**/*.vue",
+        "app/stores/**"
+      ]
+    },
+    "I18N-LOCALE-MEMBERSHIP-SINGLE-RULE": {
+      "look": [
+        "shared/utils/helpers/locale/**",
+        "server/plugins/locale-detector/**"
+      ]
+    },
+    "I18N-LOCALE-SET-SINGLE-SOURCE": {
+      "look": [
+        "shared/constants/locale.constants.ts",
+        "shared/utils/helpers/locale/**",
+        "nuxt.config.ts"
+      ]
+    },
+    "I18N-NO-EMPTY-VALUES": {
+      "look": [
+        "app/i18n/locales/**"
+      ]
+    },
+    "I18N-NO-HARDCODED-TEXT": {
+      "look": [
+        "app/**/*.vue",
+        "app/App.vue"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "I18N-NO-SENTENCE-ASSEMBLY": {
+      "look": [
+        "app/**/*.vue",
+        "app/composables/**/*.ts"
+      ]
+    },
+    "I18N-NO-UNTRANSLATED-COPIES": {
+      "look": [
+        "app/i18n/locales/**"
+      ]
+    },
+    "I18N-NUMBERS-LISTS-INTL": {
+      "look": [
+        "app/**/*.vue",
+        "app/utils/**/*.ts"
+      ]
+    },
+    "I18N-PARITY-SPECS-DEEP": {
+      "look": [
+        "app/i18n/specs/*.translations.spec.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §6.11"
+      ]
+    },
+    "I18N-PARITY-SPECS-GATE-CI": {
+      "look": [
+        "configs/vitest/**",
+        "app/i18n/specs/*.translations.spec.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §6.11"
+      ]
+    },
+    "I18N-PLACEHOLDER-PARITY": {
+      "look": [
+        "app/i18n/locales/**"
+      ]
+    },
+    "I18N-PLURAL-CLDR-FORMS": {
+      "look": [
+        "app/i18n/locales/**",
+        "nuxt.config.ts"
+      ],
+      "verified": [
+        "vue-i18n 11.4"
+      ]
+    },
+    "I18N-REFERENCED-KEYS-EXIST": {
+      "look": [
+        "configs/vitest/**",
+        "tests/unit/setup/nuxt/use-i18n.nuxt.unit-setup.ts"
+      ]
+    },
+    "I18N-REGISTER-TERMS-CONSISTENT": {
+      "projectDocs": [
+        "docs/i18n.md"
+      ]
+    },
+    "I18N-SCRIPT-COPY-KEYED": {
+      "look": [
+        "app/composables/**/*.ts",
+        "app/utils/**/*.ts",
+        "app/**/*.constants.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "I18N-SERVER-ERRORS-KEYED": {
+      "look": [
+        "server/utils/goat-it-api/helpers/goat-it-api-error/**",
+        "app/i18n/locales/*/errors.json",
+        "app/composables/**/*.ts"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "I18N-SWITCH-FAILURE-HANDLED": {
+      "look": [
+        "app/components/shared/core/localization/**",
+        "app/composables/ui/useLocaleSuggestion/**"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "I18N-SWITCHER-ENDONYM-LABELS": {
+      "look": [
+        "nuxt.config.ts",
+        "app/components/shared/core/localization/**"
+      ],
+      "verified": [
+        "@nuxtjs/i18n 10.6"
+      ]
+    },
+    "I18N-SWITCHER-EVERY-LAYOUT": {
+      "look": [
+        "app/layouts/**",
+        "app/pages/**/*.vue",
+        "app/components/domain/game/GameSidebar/**",
+        "app/components/domain/game/GameSettingsModal/**"
+      ]
+    },
+    "I18N-TEXT-EXPANSION-TOLERATED": {
+      "projectDocs": [
+        "docs/i18n.md"
+      ]
+    },
+    "I18N-UI-LIBRARY-FOLLOWS-LOCALE": {
+      "look": [
+        "app/App.vue"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "LOGIC-DOCUMENTED-ABSENCES-CONFIRMED": {
+      "look": [
+        "app/composables/domain/**",
+        "app/stores/**",
+        "server/utils/**"
+      ]
+    },
+    "LOGIC-DOMAIN-CONTRACT-MATCHES-CODE": {
+      "look": [
+        "app/composables/domain/useGame/**",
+        "app/composables/domain/useGameQuestionFeed/**"
+      ],
+      "projectDocs": [
+        "docs/jsdoc.md",
+        "docs/game-logic.md",
+        "docs/architecture.md §4.2"
+      ]
+    },
+    "LOGIC-DOMAIN-VALUE-LISTS-SINGLE-SOURCE": {
+      "look": [
+        "app/stores/domain/game-settings/**",
+        "app/utils/domain/game/helpers/game-questions-filters/**",
+        "app/stores/domain/question-theme/**",
+        "shared/utils/helpers/locale/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §5"
+      ]
+    },
+    "LOGIC-INVALID-FIELDS-REPAIRED-INDIVIDUALLY": {
+      "look": [
+        "app/stores/domain/game-settings/**",
+        "app/composables/domain/useGameSettingsCookie/**"
+      ],
+      "verified": [
+        "zod 4.6"
+      ]
+    },
+    "LOGIC-NO-DOUBLE-SUBMIT-ACTIONS": {
+      "look": [
+        "app/composables/domain/useGameFiltersModal/**",
+        "app/composables/domain/useGame/**",
+        "app/components/domain/game/GameQuestionsFiltersModal/**"
+      ]
+    },
+    "LOGIC-PERSISTED-READS-NEVER-THROW": {
+      "look": [
+        "shared/enums/cookie.enums.ts",
+        "app/composables/domain/useGameSettingsCookie/**",
+        "app/composables/domain/useChangelogCookie/**",
+        "app/composables/domain/useGameTutorialInvitation/**",
+        "shared/utils/helpers/locale/**"
+      ]
+    },
+    "LOGIC-PERSISTED-SHAPE-VERSIONING-POLICY": {
+      "look": [
+        "app/stores/domain/game-settings/**",
+        "app/composables/domain/useChangelogCookie/**"
+      ],
+      "verified": [
+        "zod 4.6"
+      ]
+    },
+    "OPS-APPLICATION-LOGS-STRUCTURED-LOGGER": {
+      "look": [
+        "configs/eslint/**",
+        "oxlint.config.jsonc"
+      ],
+      "references": [
+        "AGENTS.md"
+      ]
+    },
+    "OPS-AUTO-ROLLBACK-ON-FAILURE": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/report-deployment/**",
+        "scripts/report-deployment.sh",
+        "docs/operations.md"
+      ]
+    },
+    "OPS-DEPENDENCY-INVENTORY": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-DEPLOY-ROLLBACK-RUNBOOK": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-ERROR-LOGS-ATTRIBUTED-NO-RAW-MESSAGES": {
+      "look": [
+        "server/utils/logging/**",
+        "server/plugins/error-logging/**"
+      ]
+    },
+    "OPS-ERROR-SAMPLE-RATE-DELIBERATE": {
+      "look": [
+        "sentry.*.config.ts",
+        "shared/utils/helpers/sentry/**"
+      ]
+    },
+    "OPS-EXPECTED-TRAFFIC-DROPPED": {
+      "look": [
+        "shared/utils/helpers/sentry/**",
+        "sentry.*.config.ts"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "OPS-FAILED-READINESS-NO-INTERNAL-DETAIL": {
+      "look": [
+        "server/routes/healthz/**",
+        "server/routes/readyz/**"
+      ]
+    },
+    "OPS-FAILURE-MODE-TABLE": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-GATE-BOUNDED-STRICT": {
+      "look": [
+        "scripts/post-deploy-health-check.sh",
+        ".github/actions/health-check/**"
+      ]
+    },
+    "OPS-GOLDEN-SIGNALS-MEASURABLE": {
+      "look": [
+        "server/utils/logging/**",
+        "server/middleware/**"
+      ]
+    },
+    "OPS-HEAD-HEALTH-MIRRORS-GET": {
+      "look": [
+        "server/routes/healthz/**",
+        "server/routes/readyz/**"
+      ]
+    },
+    "OPS-INCIDENT-CONTACTS": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-LOG-CLOSED-EVENT-NAMES": {
+      "look": [
+        "server/utils/logging/**",
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "OPS-LOG-LEVEL-DISCIPLINE": {
+      "look": [
+        "server/utils/logging/**",
+        "server/plugins/error-logging/**"
+      ]
+    },
+    "OPS-LOG-NDJSON-BASE-SCHEMA": {
+      "look": [
+        "server/utils/logging/**"
+      ]
+    },
+    "OPS-LOG-SENTRY-CORRELATION": {
+      "look": [
+        "server/utils/logging/**",
+        "sentry.*.config.ts"
+      ]
+    },
+    "OPS-LOGGING-NEVER-FAILS-REQUEST": {
+      "look": [
+        "server/utils/logging/**",
+        "server/plugins/error-logging/**"
+      ]
+    },
+    "OPS-MONITOR-INVENTORY": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-MONITOR-KEYWORD-ASSERTIONS": {
+      "look": [
+        "docs/operations.md",
+        "server/routes/**"
+      ]
+    },
+    "OPS-POST-DEPLOY-GATE": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/health-check/**"
+      ]
+    },
+    "OPS-POST-DEPLOY-GATE-LIVENESS-TARGET": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/health-check/**",
+        "docs/operations.md"
+      ]
+    },
+    "OPS-READINESS-PUBLIC-CONTRACT": {
+      "look": [
+        "server/routes/healthz/**",
+        "server/routes/readyz/**"
+      ]
+    },
+    "OPS-READINESS-REQUIRED-DEPENDENCIES": {
+      "look": [
+        "server/routes/healthz/**",
+        "server/routes/readyz/**"
+      ]
+    },
+    "OPS-REQUEST-ID-LIFECYCLE": {
+      "look": [
+        "server/middleware/**",
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "OPS-REQUEST-LOG-REQUEST-CONTEXT": {
+      "look": [
+        "server/utils/logging/**",
+        "server/plugins/error-logging/**",
+        "server/middleware/**"
+      ]
+    },
+    "OPS-RUNBOOK-COMMANDS-CURRENT": {
+      "look": [
+        "docs/operations.md",
+        "scripts/**",
+        "server/utils/logging/**"
+      ]
+    },
+    "OPS-SECRET-ROTATION-RUNBOOK": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-SENTRY-CONDITIONAL-INIT": {
+      "look": [
+        "sentry.*.config.ts",
+        "shared/utils/helpers/sentry/**"
+      ]
+    },
+    "OPS-SENTRY-EXPLICIT-ENVIRONMENT": {
+      "look": [
+        "sentry.*.config.ts",
+        "shared/utils/helpers/sentry/**",
+        "nuxt.config.ts"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "OPS-SENTRY-RELEASE-TAG": {
+      "look": [
+        "sentry.*.config.ts",
+        "nuxt.config.ts",
+        ".github/workflows/deploy-*.yml"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "OPS-SLI-SPECIFICATION": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-SLO-TARGETS-DEFINED": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "OPS-SMOKE-BEYOND-LIVENESS": {
+      "look": [
+        ".github/workflows/deploy-*.yml",
+        ".github/actions/health-check/**"
+      ]
+    },
+    "OPS-SOURCE-MAP-STRATEGY": {
+      "look": [
+        "nuxt.config.ts",
+        "docs/operations.md"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "OPS-TEST-BUILD-NO-SENTRY": {
+      "look": [
+        "nuxt.config.ts",
+        "envs/.env.test"
+      ]
+    },
+    "OPS-TRACE-SAMPLING-EXCLUDES-PROBES": {
+      "look": [
+        "sentry.*.config.ts",
+        "shared/utils/helpers/sentry/**"
+      ]
+    },
+    "OPS-UPSTREAM-OUTAGE-RUNBOOK": {
+      "look": [
+        "docs/operations.md"
+      ]
+    },
+    "PERF-ANIMATION-SERVES-TASK": {
+      "look": [
+        "app/assets/css/**",
+        "app/components/**"
+      ]
+    },
+    "PERF-ANIMATIONS-REVERTED-UNMOUNT": {
+      "look": [
+        "app/components/**",
+        "app/composables/**"
+      ]
+    },
+    "PERF-BACKGROUND-LCP-PRELOADED": {
+      "look": [
+        "app/pages/**",
+        "public/img/**"
+      ]
+    },
+    "PERF-BASE-COMMIT-REGRESSION": {
+      "look": [
+        ".github/actions/bundle-size/**",
+        "scripts/bundle-size/**"
+      ]
+    },
+    "PERF-BEFOREUNLOAD-CONDITIONAL": {
+      "look": [
+        "app/composables/**",
+        "app/components/**"
+      ]
+    },
+    "PERF-BELOW-FOLD-MEDIA-LAZY": {
+      "look": [
+        "app/components/**"
+      ]
+    },
+    "PERF-BULK-WORK-YIELDS": {
+      "look": [
+        "app/composables/**",
+        "app/utils/**"
+      ]
+    },
+    "PERF-BUNDLE-BUDGETS-JS-CSS": {
+      "look": [
+        "configs/size-limit/**",
+        "package.json"
+      ]
+    },
+    "PERF-CACHING-DOCUMENTED-BEFORE-INTRODUCTION": {
+      "look": [
+        "nuxt.config.ts",
+        "server/**"
+      ]
+    },
+    "PERF-CLIENT-ONLY-OFF-LCP-PATH": {
+      "look": [
+        "app/pages/**",
+        "app/layouts/**",
+        "app/App.vue"
+      ]
+    },
+    "PERF-CLIENT-PLUGINS-CHEAP": {
+      "look": [
+        "app/plugins/**"
+      ]
+    },
+    "PERF-COMPOSITED-ANIMATIONS-ONLY": {
+      "look": [
+        "app/assets/css/**",
+        "app/components/**"
+      ]
+    },
+    "PERF-DOCUMENTS-REVALIDATE-NO-STORE": {
+      "look": [
+        "server/middleware/**",
+        "server/utils/security/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "PERF-FIELD-INP-ATTRIBUTION": {
+      "look": [
+        "app/plugins/**",
+        "nuxt.config.ts"
+      ]
+    },
+    "PERF-FONT-DISPLAY-EXPLICIT": {
+      "look": [
+        "app/assets/css/**"
+      ]
+    },
+    "PERF-FONT-FALLBACK-METRICS": {
+      "look": [
+        "app/assets/css/**"
+      ]
+    },
+    "PERF-FONTS-LIMITED-SUBSET": {
+      "look": [
+        "app/assets/css/**",
+        "public/fonts/**"
+      ]
+    },
+    "PERF-FONTS-WOFF2-ONLY": {
+      "look": [
+        "app/assets/css/**",
+        "public/fonts/**"
+      ]
+    },
+    "PERF-HANDLERS-PAINT-FIRST": {
+      "look": [
+        "app/components/**",
+        "app/composables/**"
+      ]
+    },
+    "PERF-HTML-CACHE-RESPECTS-VARIANCE": {
+      "look": [
+        "nuxt.config.ts"
+      ],
+      "projectDocs": [
+        "docs/security.md",
+        "docs/pwa.md"
+      ]
+    },
+    "PERF-HYDRATION-STRATEGY-USABLE": {
+      "look": [
+        "app/components/**",
+        "app/pages/**"
+      ]
+    },
+    "PERF-IMAGE-DIMENSIONS-RESERVED": {
+      "look": [
+        "app/pages/**",
+        "app/components/**"
+      ]
+    },
+    "PERF-IMMUTABLE-VERSIONED-URLS-ONLY": {
+      "look": [
+        "nuxt.config.ts",
+        "public/**"
+      ],
+      "verified": [
+        "nitropack 2.13"
+      ]
+    },
+    "PERF-LARGE-LISTS-VIRTUALIZED": {
+      "look": [
+        "app/components/**"
+      ]
+    },
+    "PERF-LCP-IMAGE-DISCOVERABLE-PRIORITY": {
+      "look": [
+        "app/pages/**"
+      ]
+    },
+    "PERF-LCP-IMAGE-NOT-LAZY": {
+      "look": [
+        "app/pages/**",
+        "app/components/**"
+      ]
+    },
+    "PERF-LIGHTHOUSE-CI-ASSERTIONS": {
+      "look": [
+        ".github/workflows/**",
+        ".github/actions/**"
+      ]
+    },
+    "PERF-MODERN-IMAGE-FORMATS": {
+      "look": [
+        "public/img/**",
+        "app/components/**"
+      ]
+    },
+    "PERF-NO-DELAYED-HYDRATION-ATF": {
+      "look": [
+        "app/pages/**",
+        "app/components/**"
+      ]
+    },
+    "PERF-NO-GLOBAL-COMPONENTS": {
+      "look": [
+        "nuxt.config.ts",
+        "app/components/**"
+      ]
+    },
+    "PERF-NO-ICON-FONTS-RUNTIME-IMPORTS": {
+      "look": [
+        "app/assets/css/**",
+        "nuxt.config.ts"
+      ]
+    },
+    "PERF-NO-LAYOUT-THRASHING": {
+      "look": [
+        "app/components/**",
+        "app/composables/**",
+        "app/utils/**"
+      ]
+    },
+    "PERF-NO-LEGACY-JAVASCRIPT": {
+      "projectDocs": [
+        "docs/pwa.md"
+      ]
+    },
+    "PERF-NO-UNLOAD-LISTENERS": {
+      "look": [
+        "app/**"
+      ]
+    },
+    "PERF-OFF-CRITICAL-LAZY": {
+      "look": [
+        "app/components/**",
+        "app/composables/ui/useLazyModal/**"
+      ]
+    },
+    "PERF-PAGE-TYPE-JS-BUDGET": {
+      "look": [
+        "configs/size-limit/**"
+      ]
+    },
+    "PERF-PAGE-WEIGHT-TRACKED-TREND": {
+      "look": [
+        ".github/workflows/**",
+        "scripts/bundle-size/**"
+      ]
+    },
+    "PERF-PRELOADS-WELL-FORMED": {
+      "look": [
+        "app/App.vue",
+        "app/pages/**"
+      ]
+    },
+    "PERF-PUBLIC-ASSETS-PRECOMPRESSED": {
+      "look": [
+        "nuxt.config.ts"
+      ]
+    },
+    "PERF-RESOURCE-HINTS-JUSTIFIED": {
+      "look": [
+        "app/App.vue",
+        "nuxt.config.ts"
+      ]
+    },
+    "PERF-RESTORE-REFRESHES-STALE-STATE": {
+      "look": [
+        "app/composables/**",
+        "app/plugins/**"
+      ]
+    },
+    "PERF-RUM-COLLECTION-ONCE": {
+      "look": [
+        "app/plugins/**",
+        "nuxt.config.ts"
+      ]
+    },
+    "PERF-SHALLOW-REACTIVITY-LARGE-DATA": {
+      "look": [
+        "app/stores/**",
+        "app/composables/**"
+      ]
+    },
+    "PERF-SRCSET-PAIRED-SIZES": {
+      "look": [
+        "app/pages/**",
+        "app/components/**"
+      ]
+    },
+    "PERF-SSR-AWAITS-RENDERED-DATA": {
+      "look": [
+        "app/pages/**",
+        "app/stores/**",
+        "app/composables/**"
+      ]
+    },
+    "PERF-STABLE-PROPS-IN-LISTS": {
+      "look": [
+        "app/components/**"
+      ]
+    },
+    "PERF-STATIC-ROUTES-PRERENDERED": {
+      "look": [
+        "nuxt.config.ts"
+      ],
+      "projectDocs": [
+        "docs/pwa.md §3"
+      ]
+    },
+    "PERF-TEARDOWN-LISTENERS-OBSERVERS-TIMERS": {
+      "look": [
+        "app/components/**",
+        "app/composables/**"
+      ]
+    },
+    "PERF-THIRD-PARTY-SDK-DEFERRED": {
+      "look": [
+        "app/plugins/**",
+        "nuxt.config.ts"
+      ]
+    },
+    "PERF-V-MEMO-CORRECT-USE": {
+      "look": [
+        "app/components/**",
+        "app/pages/**"
+      ]
+    },
+    "PERF-VARYING-RESPONSES-EXPLICIT-CACHE-POLICY": {
+      "look": [
+        "server/api/**",
+        "server/middleware/**",
+        "server/utils/security/**"
+      ]
+    },
     "PLAT-BASE-IMAGE-NOT-EOL": {
       "look": [
         "Dockerfile"
@@ -580,6 +3052,377 @@
       ],
       "verified": [
         "nitropack 2.13"
+      ]
+    },
+    "PRIV-BEFORE-SEND-ALLOW-LIST": {
+      "look": [
+        "shared/utils/helpers/sentry/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "PRIV-BREADCRUMBS-NO-CONSOLE-OR-QUERY": {
+      "look": [
+        "shared/utils/helpers/sentry/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "PRIV-COOKIE-LIFETIME-CAPPED": {
+      "look": [
+        "shared/constants/cookie.constants.ts",
+        "app/composables/domain/use*Cookie/**"
+      ]
+    },
+    "PRIV-COOKIE-REGISTER-MATCHES-ENUM": {
+      "look": [
+        "shared/enums/cookie.enums.ts",
+        "shared/constants/cookie.constants.ts",
+        "app/composables/domain/use*Cookie/**"
+      ]
+    },
+    "PRIV-DATA-COLLECTION-RESTRICTIVE-EXPLICIT": {
+      "look": [
+        "shared/utils/helpers/sentry/**"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "PRIV-EXAMPLE-DSN-REFLECTS-REGION": {
+      "look": [
+        "envs/.env.example"
+      ]
+    },
+    "PRIV-GDPR-POSTURE-EXPLICIT-DATED": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "PRIV-INTERNATIONAL-TRANSFERS-CONCLUSION-DATED": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "PRIV-IP-HEADERS-DENIED-ON-REENABLE": {
+      "look": [
+        "shared/utils/helpers/sentry/**",
+        "sentry.*.config.ts"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "PRIV-LOG-FIELDS-MINIMAL": {
+      "look": [
+        "server/utils/logging/**",
+        "server/middleware/**"
+      ]
+    },
+    "PRIV-LOG-RETENTION-ROTATION-RECORDED": {
+      "look": [
+        "docs/*.md",
+        ".github/workflows/deploy-to-production.yml",
+        "docs/operations.md"
+      ],
+      "projectDocs": [
+        "docs/privacy.md",
+        "docs/operations.md"
+      ]
+    },
+    "PRIV-NO-PII-REENABLING-INTEGRATION": {
+      "look": [
+        "sentry.*.config.ts",
+        "shared/utils/helpers/sentry/**",
+        "app/**"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "PRIV-NO-SESSION-REPLAY-OR-FEEDBACK": {
+      "look": [
+        "sentry.*.config.ts",
+        "nuxt.config.ts"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "PRIV-NO-SILENT-LIFETIME-EXTENSION": {
+      "look": [
+        "app/composables/domain/use*Cookie/**",
+        "app/composables/ui/useLocaleSuggestion/**"
+      ]
+    },
+    "PRIV-NO-UNREGISTERED-TRACKER": {
+      "look": [
+        "app/**",
+        "shared/**",
+        "package.json"
+      ]
+    },
+    "PRIV-ONLY-REVIEWED-PROCESSING-RECEIVES-DATA": {
+      "look": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "server/**"
+      ]
+    },
+    "PRIV-PERSISTED-DATA-WITHIN-INVENTORY": {
+      "look": [
+        "server/**",
+        "shared/**",
+        "app/**"
+      ]
+    },
+    "PRIV-PERSONAL-DATA-TRIGGER-DELETION-EXPORT": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "PRIV-PRIVACY-RECORD-CHANGES-DATA-MODEL": {
+      "look": [
+        "docs/*.md",
+        "shared/schemas/**"
+      ]
+    },
+    "PRIV-PRIVACY-RECORD-REGISTERED-NO-PENDING-ITEMS": {
+      "look": [
+        "AGENTS.md",
+        "docs/*.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "PRIV-PROCESSOR-AGREEMENT-TRIGGER-RECORDED": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "PRIV-RATE-LIMITER-IP-INVENTORIED": {
+      "look": [
+        "server/middleware/**",
+        "server/utils/rate-limit/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "PRIV-REGISTER-DRIFT-GUARD-AUTOMATED": {
+      "look": [
+        "shared/enums/cookie.enums.ts",
+        "app/composables/domain/use*Cookie/**"
+      ]
+    },
+    "PRIV-REQUEST-DATA-FLOW-MINIMIZATION": {
+      "look": [
+        "server/api/**",
+        "shared/schemas/**"
+      ]
+    },
+    "PRIV-RETENTION-CONCLUSION-RECORDED-DATED": {
+      "look": [
+        "docs/*.md"
+      ]
+    },
+    "PRIV-SENTRY-EVENT-FIELDS-INVENTORIED": {
+      "look": [
+        "shared/utils/helpers/sentry/**",
+        "sentry.*.config.ts"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ],
+      "verified": [
+        "@sentry/nuxt 11.9"
+      ]
+    },
+    "PRIV-TERMINAL-STORAGE-REGISTERED": {
+      "look": [
+        "nuxt.config.ts",
+        "content/**"
+      ],
+      "projectDocs": [
+        "docs/pwa.md"
+      ]
+    },
+    "REL-AIM-RETRY-BUDGET": {
+      "look": [
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "REL-ASYNC-DATA-EXPLICIT-TIMEOUT": {
+      "look": [
+        "app/pages/**/*.vue",
+        "app/composables/**"
+      ]
+    },
+    "REL-ASYNC-DATA-HONOURS-SIGNAL": {
+      "look": [
+        "app/pages/**/*.vue"
+      ]
+    },
+    "REL-BACKOFF-WITH-JITTER": {
+      "look": [
+        "server/utils/goat-it-api/goat-it-api.constants.ts"
+      ],
+      "verified": [
+        "ofetch 1.5.1"
+      ]
+    },
+    "REL-DEGRADATION-MATRIX-DOCUMENTED": {
+      "look": [
+        "docs/operations.md",
+        "docs/security.md"
+      ]
+    },
+    "REL-FAILURE-NEVER-EMPTY-OR-SUCCESS": {
+      "look": [
+        "app/repositories/goat-it-api/**",
+        "app/stores/**",
+        "server/api/goat-it-api/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.3"
+      ]
+    },
+    "REL-HEALTH-STATUS-CONTRACT-EXPLICIT": {
+      "look": [
+        "server/routes/healthz/**",
+        "server/routes/readyz/**",
+        "tests/acceptance/features/**"
+      ]
+    },
+    "REL-HOP-TIMEOUT-INVENTORY": {
+      "look": [
+        "shared/constants/goat-it-api.constants.ts",
+        "server/utils/goat-it-api/goat-it-api.constants.ts",
+        "server/utils/goat-it-api/helpers/goat-it-api-readiness/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "REL-IDEMPOTENT-ONLY-RETRIES": {
+      "look": [
+        "server/utils/goat-it-api/helpers/goat-it-api-fetch-options/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ],
+      "verified": [
+        "ofetch 1.5.1"
+      ]
+    },
+    "REL-KILL-SWITCH": {
+      "look": [
+        "envs/.env.example",
+        "server/utils/runtime-config/**"
+      ]
+    },
+    "REL-LIST-PAGE-SIZES-BOUNDED": {
+      "look": [
+        "server/api/goat-it-api/**",
+        "server/utils/goat-it-api/helpers/goat-it-api-find-query-limit/**"
+      ]
+    },
+    "REL-NO-RETRY-AFTER-ABORT": {
+      "look": [
+        "server/utils/goat-it-api/helpers/goat-it-api-fetch-options/**",
+        "app/composables/core/useAsyncAction/**"
+      ]
+    },
+    "REL-NO-RETRY-AMPLIFICATION": {
+      "look": [
+        "app/repositories/goat-it-api/**",
+        "app/stores/**"
+      ],
+      "verified": [
+        "ofetch 1.5.1"
+      ]
+    },
+    "REL-NO-SILENT-FALLBACKS-TRANSPORTED-DATA": {
+      "look": [
+        "shared/schemas/**",
+        "server/utils/goat-it-api/**",
+        "server/**",
+        "app/**"
+      ]
+    },
+    "REL-NON-CRITICAL-DEPENDENCY-ISOLATION": {
+      "look": [
+        "server/utils/logging/**",
+        "server/plugins/error-logging/**"
+      ]
+    },
+    "REL-PERSISTENT-FAILURE-COOLDOWN": {
+      "look": [
+        "server/utils/goat-it-api/**"
+      ]
+    },
+    "REL-RATE-LIMIT-SIZED-FOR-USE": {
+      "look": [
+        "docs/security.md",
+        "server/middleware/02-api-rate-limit.middleware.ts"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "REL-RESPONSE-ARRAYS-BOUNDED": {
+      "look": [
+        "shared/schemas/**"
+      ]
+    },
+    "REL-RETRY-AFTER-PROPAGATION": {
+      "look": [
+        "server/utils/goat-it-api/helpers/goat-it-api-error/**",
+        "server/middleware/02-api-rate-limit.middleware.ts",
+        "server/middleware/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "REL-RETRY-PREDICATE-TRANSIENT-ONLY": {
+      "look": [
+        "server/utils/goat-it-api/helpers/goat-it-api-fetch-options/**"
+      ],
+      "verified": [
+        "ofetch 1.5.1"
+      ]
+    },
+    "REL-SESSION-COLLECTIONS-CAPPED": {
+      "look": [
+        "app/stores/**",
+        "app/composables/domain/**"
+      ]
+    },
+    "REL-SIGNALS-HANDLED-PLATFORM": {
+      "look": [
+        "server/**",
+        "Dockerfile"
+      ]
+    },
+    "REL-SSR-FETCHES-BOUNDED": {
+      "look": [
+        "app/pages/**/*.vue",
+        "app/stores/**"
+      ]
+    },
+    "REL-UNKNOWN-KEY-POLICY-DELIBERATE": {
+      "look": [
+        "shared/schemas/**"
       ]
     },
     "SEC-ABUSE-LIMITER-STATE-SCOPE": {
@@ -1024,6 +3867,203 @@
         "vue 3.5"
       ]
     },
+    "STACK-ASYNC-HANDLERS-DEFINED-VALUE": {
+      "look": [
+        "app/pages/**",
+        "app/components/**"
+      ]
+    },
+    "STACK-BROWSER-APIS-CLIENT-ONLY": {
+      "look": [
+        "app/**/*.vue",
+        "app/composables/**",
+        "app/utils/**"
+      ]
+    },
+    "STACK-CACHED-OUTPUT-VARIES": {
+      "look": [
+        "server/**",
+        "nuxt.config.ts"
+      ]
+    },
+    "STACK-COMPATIBILITY-DATE-DELIBERATE": {
+      "look": [
+        "nuxt.config.ts"
+      ]
+    },
+    "STACK-COMPATIBILITY-VERSION-PINNED": {
+      "look": [
+        "nuxt.config.ts"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §9.2"
+      ]
+    },
+    "STACK-COMPOSABLES-VALID-CONTEXT": {
+      "look": [
+        "app/composables/**",
+        "app/stores/**",
+        "app/utils/**"
+      ]
+    },
+    "STACK-DETERMINISTIC-SERVER-RENDER": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "STACK-ERROR-BOUNDARY-CLIENT-ONLY": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "STACK-ERROR-CUSTOM-FIELDS-IN-DATA": {
+      "look": [
+        "app/**"
+      ]
+    },
+    "STACK-ERROR-PAGE-CONTRACT": {
+      "look": [
+        "app/App.vue"
+      ]
+    },
+    "STACK-EXPERIMENTAL-FLAGS-JUSTIFIED": {
+      "look": [
+        "nuxt.config.ts"
+      ]
+    },
+    "STACK-NO-DEPRECATED-HEAD-MODULE-APIS": {
+      "look": [
+        "app/**/*.vue",
+        "app/composables/**"
+      ],
+      "verified": [
+        "@nuxt/content 3.16"
+      ]
+    },
+    "STACK-NO-DEPRECATED-ZOD-APIS": {
+      "look": [
+        "shared/**",
+        "server/**",
+        "app/**"
+      ]
+    },
+    "STACK-NO-MODULE-SCOPE-STATE": {
+      "look": [
+        "app/composables/**",
+        "app/utils/**",
+        "shared/**"
+      ]
+    },
+    "STACK-NO-REMOVED-SENTRY-OPTIONS": {
+      "look": [
+        "sentry.*.config.ts",
+        "shared/utils/helpers/sentry/**"
+      ]
+    },
+    "STACK-NUXT-SERVER-IMPORTS-CONSISTENT": {
+      "look": [
+        "server/**"
+      ]
+    },
+    "STACK-PLUGIN-LOADING-DECLARED": {
+      "look": [
+        "app/plugins/**"
+      ]
+    },
+    "STACK-REACTIVE-ASYNC-KEYS": {
+      "look": [
+        "app/pages/**",
+        "app/components/**"
+      ]
+    },
+    "STACK-ROUTE-RULES-SWR-TTL-LAYOUTS": {
+      "look": [
+        "nuxt.config.ts"
+      ]
+    },
+    "STACK-RUNTIME-CONFIG-ACCESS": {
+      "look": [
+        "app/**",
+        "server/**"
+      ]
+    },
+    "STACK-RUNTIME-MAJOR-DEPENDENCY-ENGINE-MINIMUM": {
+      "look": [
+        "package.json",
+        "configs/node/**"
+      ]
+    },
+    "STACK-SHALLOW-DATA-NOT-MUTATED": {
+      "look": [
+        "app/pages/**",
+        "app/components/**",
+        "app/composables/**"
+      ]
+    },
+    "STACK-SHARED-ASYNC-KEYS-SHARE-OPTIONS": {
+      "look": [
+        "app/pages/**",
+        "app/components/**",
+        "app/composables/**"
+      ]
+    },
+    "STACK-SSR-DATA-NOT-BARE-FETCH": {
+      "look": [
+        "app/**/*.vue",
+        "app/composables/**",
+        "app/plugins/**"
+      ]
+    },
+    "STACK-SSR-REQUEST-AWARE-FETCH": {
+      "look": [
+        "app/stores/**",
+        "app/repositories/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.4"
+      ]
+    },
+    "STACK-SSR-STATE-USESTATE": {
+      "look": [
+        "app/composables/**"
+      ]
+    },
+    "STACK-TEMPLATE-REF-ARRAYS-UNORDERED": {
+      "look": [
+        "app/**/*.vue"
+      ]
+    },
+    "STACK-TYPECHECK-SCRIPT-DEFINED": {
+      "look": [
+        "package.json",
+        "nuxt.config.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ],
+      "verified": [
+        "nuxt 4.6"
+      ]
+    },
+    "STACK-VALIDATED-READS-THROWING": {
+      "look": [
+        "server/utils/goat-it-api/**",
+        "server/api/**"
+      ]
+    },
+    "STACK-WATCHERS-SYNCHRONOUS": {
+      "look": [
+        "app/**/*.vue",
+        "app/composables/**"
+      ]
+    },
+    "STACK-ZOD-COERCION-TRAPS": {
+      "look": [
+        "shared/schemas/**",
+        "server/utils/env/**",
+        "server/**"
+      ]
+    },
     "SUP-AUDIT-FLAG-SILENT-SUCCESS-PREVENTION": {
       "look": [
         ".github/actions/**",
@@ -1243,6 +4283,609 @@
         "pnpm-workspace.yaml"
       ]
     },
+    "TEST-ACCEPTANCE-FAILURE-ARTIFACT-DIAGNOSABILITY": {
+      "look": [
+        "tests/acceptance/features/support/**",
+        "configs/cucumber/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md"
+      ]
+    },
+    "TEST-ACCEPTANCE-PRODUCTION-BUILD": {
+      "look": [
+        "tests/acceptance/features/support/hooks.ts",
+        "package.json",
+        ".github/actions/acceptance-tests/action.yml"
+      ]
+    },
+    "TEST-ACCEPTANCE-RUNNER-CONFIGURATION-MATCH": {
+      "look": [
+        "configs/cucumber/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md"
+      ]
+    },
+    "TEST-ACCEPTANCE-WORLD-HOOK-RUN-ISOLATION": {
+      "look": [
+        "tests/acceptance/features/support/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md"
+      ]
+    },
+    "TEST-ASSERTION-GUARDS-ENFORCED": {
+      "look": [
+        "configs/eslint/flat-configs/eslint-unit-tests.config.ts",
+        "oxlint.config.jsonc"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §10"
+      ]
+    },
+    "TEST-ASYNC-ASSERTIONS-AWAITED": {
+      "look": [
+        "configs/eslint/flat-configs/eslint-unit-tests.config.ts",
+        "oxlint.config.jsonc"
+      ]
+    },
+    "TEST-BUG-FIX-REGRESSION": {
+      "look": [
+        "**/*.spec.ts",
+        "tests/acceptance/features/**/*.feature",
+        "app/composables/**"
+      ]
+    },
+    "TEST-CHANGED-BEHAVIOUR-SPEC": {
+      "look": [
+        "**/*.spec.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §6.12"
+      ]
+    },
+    "TEST-CONDITIONAL-DEFINITION-DONE-TASK-END": {
+      "look": [
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "TEST-CONTRACT-CHANGE-SPECS": {
+      "look": [
+        "shared/schemas/**",
+        "server/utils/goat-it-api/mappers/**"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §6.10"
+      ]
+    },
+    "TEST-COVERAGE-ALL-METRICS-GATED": {
+      "look": [
+        "configs/vitest/vitest.config.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §3"
+      ]
+    },
+    "TEST-COVERAGE-EXCLUSIONS-NARROW": {
+      "look": [
+        "configs/vitest/vitest.config.ts",
+        "docs/unit-testing.md",
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §3"
+      ]
+    },
+    "TEST-COVERAGE-IGNORE-HINT-ABSENCE": {
+      "look": [
+        "configs/vitest/vitest.config.ts",
+        "docs/unit-testing.md",
+        "AGENTS.md"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §3"
+      ]
+    },
+    "TEST-COVERAGE-INCLUDES-ALL-SOURCES": {
+      "look": [
+        "configs/vitest/vitest.config.ts"
+      ]
+    },
+    "TEST-COVERAGE-SCOPE-SPEC-INVENTORY-MATCH": {
+      "look": [
+        "app/**",
+        "server/**",
+        "shared/**",
+        "configs/vitest/**"
+      ]
+    },
+    "TEST-DETERMINISTIC-FIXTURES": {
+      "look": [
+        "tests/acceptance/features/support/fixtures/**",
+        "tests/acceptance/features/support/**"
+      ]
+    },
+    "TEST-DOCS-MATCH-DISK": {
+      "look": [
+        "docs/acceptance-testing.md",
+        "tests/acceptance/features/**/*.feature"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md §5.2"
+      ]
+    },
+    "TEST-ERROR-ASSERTIONS-SPECIFIC": {
+      "look": [
+        "**/*.spec.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §10"
+      ]
+    },
+    "TEST-EVERY-ROUTE-SCENARIO": {
+      "look": [
+        "app/pages/**/*.vue",
+        "server/routes/**",
+        "tests/acceptance/features/**/*.feature"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md"
+      ]
+    },
+    "TEST-FAKETORY-OUTCOMES-DETERMINISTIC": {
+      "look": [
+        "tests/unit/utils/faketories/**",
+        "**/*.spec.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §9"
+      ]
+    },
+    "TEST-FLAKY-QUARANTINE-POLICY": {
+      "look": [
+        "docs/acceptance-testing.md",
+        "docs/unit-testing.md"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md"
+      ]
+    },
+    "TEST-FOCUSED-SKIPPED-PLACEHOLDER-TEST-ABSENCE": {
+      "look": [
+        "**/*.spec.ts",
+        "tests/acceptance/features/**/*.feature",
+        "configs/vitest/**"
+      ]
+    },
+    "TEST-FRESH-STATE-PER-SCENARIO": {
+      "look": [
+        "tests/acceptance/features/support/hooks.ts",
+        "tests/acceptance/features/support/fixtures/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md §9"
+      ]
+    },
+    "TEST-INLINE-ADHOC-MOCK-DATA-LITERAL-ABSENCE": {
+      "look": [
+        "**/*.spec.ts",
+        "tests/unit/utils/**"
+      ]
+    },
+    "TEST-LAYERED-STRATEGY-DOCUMENTED": {
+      "look": [
+        "docs/unit-testing.md",
+        "docs/acceptance-testing.md"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §8"
+      ]
+    },
+    "TEST-MOCK-ISOLATION-FLAGS": {
+      "look": [
+        "configs/vitest/vitest.config.constants.ts",
+        "configs/vitest/vitest.config.projects.constants.ts"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "TEST-MOCK-ONLY-BOUNDARIES": {
+      "look": [
+        "**/*.spec.ts",
+        "tests/unit/setup/**"
+      ]
+    },
+    "TEST-MOCKS-TYPED-REAL-CONTRACTS": {
+      "look": [
+        "tests/unit/utils/mocks/**",
+        "tests/unit/utils/faketories/**"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §8"
+      ]
+    },
+    "TEST-NEW-DOMAIN-ACCEPTANCE-INFRASTRUCTURE-UPDATE": {
+      "look": [
+        "tests/acceptance/features/support/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md"
+      ]
+    },
+    "TEST-NO-AMBIGUOUS-STEPS": {
+      "look": [
+        "tests/acceptance/features/step-definitions/**/*-steps.ts"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md §6.1"
+      ]
+    },
+    "TEST-NO-FIXED-SLEEPS": {
+      "look": [
+        "tests/acceptance/features/**/*.ts"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md §7.4"
+      ]
+    },
+    "TEST-NO-RETRY-MASKING": {
+      "look": [
+        "configs/cucumber/cucumber.json",
+        ".github/actions/acceptance-tests/action.yml"
+      ]
+    },
+    "TEST-NO-TAUTOLOGICAL-ASSERTIONS": {
+      "look": [
+        "**/*.spec.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §10"
+      ]
+    },
+    "TEST-NO-UNIT-NETWORK": {
+      "look": [
+        "**/*.spec.ts",
+        "tests/unit/setup/**"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §4"
+      ]
+    },
+    "TEST-OBSERVABLE-BEHAVIOUR-ASSERTION": {
+      "look": [
+        "**/*.spec.ts",
+        "tests/acceptance/features/**/*.feature"
+      ]
+    },
+    "TEST-ONE-BEHAVIOUR-SCENARIO": {
+      "look": [
+        "tests/acceptance/features/**/*.feature"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md"
+      ]
+    },
+    "TEST-QUALITY-GATE-DOCUMENTED-ORDER": {
+      "look": [
+        "AGENTS.md",
+        "package.json"
+      ],
+      "projectDocs": [
+        "AGENTS.md"
+      ]
+    },
+    "TEST-REPORTS-UPLOADED-ON-FAILURE": {
+      "look": [
+        ".github/actions/unit-tests/action.yml",
+        ".github/actions/acceptance-tests/action.yml"
+      ]
+    },
+    "TEST-SANDBOX-FAILS-LOUDLY": {
+      "look": [
+        "tests/acceptance/features/support/hooks.ts",
+        "tests/acceptance/features/support/helpers/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md §9.3"
+      ]
+    },
+    "TEST-SHARED-MOCK-FACTORY-CONTRACT": {
+      "look": [
+        "tests/unit/utils/mocks/**"
+      ]
+    },
+    "TEST-SHARED-STATE-KEYED-SCENARIO": {
+      "look": [
+        "tests/acceptance/features/security/**",
+        "tests/acceptance/features/step-definitions/security/**"
+      ],
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "TEST-TEST-DATA-FACTORY-CONTRACT": {
+      "look": [
+        "tests/unit/utils/faketories/**"
+      ]
+    },
+    "TEST-TEST-DATA-FACTORY-DOMAIN-CONSTANT-REUSE": {
+      "look": [
+        "tests/unit/utils/faketories/**"
+      ]
+    },
+    "TEST-TEST-DATA-FACTORY-SOURCE-MIRROR": {
+      "look": [
+        "tests/unit/utils/faketories/**"
+      ]
+    },
+    "TEST-TEST-SCRIPT-ALIAS-CONFIG-SYNC": {
+      "look": [
+        "package.json",
+        "configs/vitest/**",
+        "configs/cucumber/**"
+      ]
+    },
+    "TEST-TIME-CONTROLLED-EXPLICITLY": {
+      "look": [
+        "configs/vitest/vitest.config.constants.ts",
+        "**/*.spec.ts"
+      ],
+      "projectDocs": [
+        "docs/unit-testing.md §4"
+      ]
+    },
+    "TEST-UNHAPPY-PATHS-BOUNDARY": {
+      "look": [
+        "server/utils/goat-it-api/**",
+        "app/repositories/**",
+        "app/stores/**",
+        "tests/acceptance/features/**/*.feature"
+      ]
+    },
+    "TEST-UNIT-SUITE-SHARED-CONFIGURATION": {
+      "look": [
+        "configs/vitest/**",
+        "tests/unit/setup/**"
+      ]
+    },
+    "TEST-UNIT-TEST-NAME-CONVENTION": {
+      "look": [
+        "**/*.spec.ts"
+      ]
+    },
+    "TEST-UNIT-TEST-SINGLE-ASSERTION": {
+      "look": [
+        "**/*.spec.ts"
+      ]
+    },
+    "TEST-USER-BEHAVIOUR-SCENARIO": {
+      "look": [
+        "tests/acceptance/features/**/*.feature",
+        "app/**/*.vue",
+        "app/composables/**"
+      ],
+      "projectDocs": [
+        "docs/acceptance-testing.md §10"
+      ]
+    },
+    "UX-ACTION-LABELS-DESCRIBE-ACTION": {
+      "look": [
+        "app/i18n/locales/fr/**",
+        "app/components/domain/**",
+        "app/components/shared/**"
+      ]
+    },
+    "UX-BODY-TEXT-AT-LEAST-16PX": {
+      "projectDocs": [
+        "docs/ux.md"
+      ]
+    },
+    "UX-BREAKPOINT-SWEEP": {
+      "projectDocs": [
+        "docs/ux.md"
+      ]
+    },
+    "UX-COMPLETE-ASYNC-STATE-MATRIX": {
+      "projectDocs": [
+        "docs/ux.md"
+      ]
+    },
+    "UX-CONFIRMATION-NAMES-CONSEQUENCE": {
+      "look": [
+        "app/components/shared/ui/modal/**",
+        "app/composables/domain/useGameLeaveConfirmation/**",
+        "app/i18n/locales/fr/game.json"
+      ]
+    },
+    "UX-DOMAIN-LANGUAGE-ONLY": {
+      "look": [
+        "app/i18n/locales/fr/**",
+        "app/components/domain/game/**"
+      ]
+    },
+    "UX-ENTER-EXIT-ASYMMETRY-AND-EASING": {
+      "look": [
+        "app/assets/css/transitions.css",
+        "app/components/shared/ui/OfflineStatusIndicator/**",
+        "app/components/domain/game/GameTutorial/**"
+      ]
+    },
+    "UX-ERROR-TAXONOMY-COPY": {
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "UX-ICON-SEMANTICS-STABLE": {
+      "look": [
+        "app/components/domain/game/**",
+        "app/utils/ui/**"
+      ]
+    },
+    "UX-LOADING-INDICATOR-THRESHOLDS": {
+      "projectDocs": [
+        "docs/ux.md"
+      ]
+    },
+    "UX-LOADING-LABELS-NAME-TASK": {
+      "look": [
+        "app/components/domain/game/GameLoading/**",
+        "app/components/shared/ui/LoadingSpinner/**",
+        "app/i18n/locales/fr/game.json"
+      ]
+    },
+    "UX-LONG-OPERATION-PROGRESS-AND-EXIT": {
+      "projectDocs": [
+        "docs/security.md"
+      ]
+    },
+    "UX-MOTION-NEVER-BLOCKS-STATE": {
+      "look": [
+        "app/components/domain/game/GamePlaying/**",
+        "app/composables/domain/useQuestionCardHighlight/**"
+      ]
+    },
+    "UX-MOTION-TOKENS-CENTRALIZED": {
+      "look": [
+        "app/assets/css/transitions.css",
+        "app/assets/css/**"
+      ]
+    },
+    "UX-NO-AUTO-FORWARDING-OR-SCROLL-JACKING": {
+      "look": [
+        "app/components/domain/game/**",
+        "app/pages/**/*.vue",
+        "app/assets/css/**"
+      ]
+    },
+    "UX-NO-CATCH-ALL-TERMINAL-FALLBACK": {
+      "look": [
+        "app/components/domain/game/GameStateRenderer/**",
+        "app/composables/domain/useGame/**"
+      ]
+    },
+    "UX-NO-SILENT-ASYNC-ACTION": {
+      "projectDocs": [
+        "docs/ux.md"
+      ]
+    },
+    "UX-OPTIMISTIC-UI-RECONCILED": {
+      "projectDocs": [
+        "docs/architecture.md §4.2"
+      ]
+    },
+    "UX-PLAIN-SPECIFIC-CONSTRUCTIVE-COPY": {
+      "look": [
+        "app/i18n/locales/fr/errors.json",
+        "app/i18n/locales/fr/game.json",
+        "app/components/domain/game/**"
+      ]
+    },
+    "UX-POINTER-CURSOR-ON-CONTROLS": {
+      "look": [
+        "app/assets/css/main.css"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "UX-SAME-ACTION-SAME-PRESENTATION": {
+      "look": [
+        "app/i18n/locales/fr/**",
+        "app/components/domain/**",
+        "app/utils/ui/**"
+      ]
+    },
+    "UX-SCANNABLE-TEXT-HIERARCHY": {
+      "look": [
+        "app/assets/css/docs.css",
+        "app/components/docs/**",
+        "app/components/domain/game/GameQuestionCard/**"
+      ]
+    },
+    "UX-SECONDARY-SURFACE-ERRORS-RECOVERABLE": {
+      "projectDocs": [
+        "docs/ux.md"
+      ]
+    },
+    "UX-SEMANTIC-COLOUR-ROLES": {
+      "look": [
+        "app/app.config.ts",
+        "app/config/**",
+        "app/components/domain/game/**"
+      ]
+    },
+    "UX-SYSTEM-COMPONENTS-AND-VARIANTS": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/config/**"
+      ]
+    },
+    "UX-THEME-OVERRIDES-CENTRALIZED": {
+      "look": [
+        "app/app.config.ts",
+        "app/config/**"
+      ],
+      "projectDocs": [
+        "docs/architecture.md §4.7"
+      ]
+    },
+    "UX-TOAST-CHANNEL-SEMANTICS": {
+      "look": [
+        "app/composables/ui/useAppToast/**",
+        "app/composables/domain/useChangelog/**",
+        "app/composables/ui/useLocaleSuggestion/**"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "UX-TOAST-DURATION-BY-OUTCOME": {
+      "look": [
+        "app/app.constants.ts",
+        "app/composables/ui/useAppToast/**",
+        "app/composables/domain/useGameTutorialInvitation/**",
+        "app/composables/domain/useChangelog/**"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "UX-TOAST-STACK-BOUNDED-DEDUPLICATED": {
+      "look": [
+        "app/App.vue",
+        "app/app.constants.ts",
+        "app/composables/domain/useGoatItApiErrorToast/**"
+      ],
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "UX-TOASTS-NAME-COMPLETED-ACTION": {
+      "look": [
+        "app/composables/ui/useAppToast/**",
+        "app/composables/domain/useGameFiltersModal/**",
+        "app/composables/domain/useGoatItApiErrorToast/**"
+      ]
+    },
+    "UX-TOKENS-ONLY": {
+      "look": [
+        "app/components/**/*.vue",
+        "app/pages/**/*.vue",
+        "app/assets/css/**",
+        "app/config/**",
+        "app/app.config.ts"
+      ]
+    },
+    "UX-USABILITY-TEST-PROTOCOL": {
+      "projectDocs": [
+        "docs/ux.md"
+      ]
+    },
     "CICD-TAG-EQUALS-MANIFEST-VERSION": {
       "verified": [
         "semantic-release 25.0"
@@ -1256,6 +4899,63 @@
     "PLAT-NO-WRITES-OUTSIDE-TMPFS": {
       "verified": [
         "@nuxt/content 3.16"
+      ]
+    },
+    "A11Y-REFLOW-AT-320-CSS-PX": {
+      "references": [
+        "docs/ux.md"
+      ]
+    },
+    "UX-ESCAPE-CLOSES-TOP-LAYER": {
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "UX-LONG-OVERLAYS-SCROLL-INTERNALLY": {
+      "verified": [
+        "@nuxt/ui 4.12"
+      ]
+    },
+    "ARCH-REGISTRATIONS-SURVIVE-MOVES": {
+      "projectDocs": [
+        "docs/architecture.md §2",
+        "docs/architecture.md §4.1",
+        "docs/architecture.md §4.6"
+      ]
+    },
+    "CODE-LINT-RULE-INVENTORY-COMPLETE": {
+      "references": [
+        "scripts/check-oxlint-rules.ts"
+      ]
+    },
+    "DOCS-ONBOARDING-DEVELOPER-ENTRY-POINTS": {
+      "look": [
+        "README.md"
+      ]
+    },
+    "AGENT-LOOK-GLOB-RESOLVES-TRACKED-PATH": {
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §11"
+      ]
+    },
+    "AGENT-SOURCE-URL-RESOLVES": {
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §11"
+      ]
+    },
+    "AGENT-CATEGORY-INDEX-MATCHES-REFERENCES": {
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §4"
+      ]
+    },
+    "AGENT-REFERENCE-CHECK-FORMAT-SLUG-ID": {
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §4"
+      ]
+    },
+    "AGENT-RULEBOOK-TEMPLATES-DECISION-PROTOCOL": {
+      "references": [
+        ".opencode/goat-rulebook/audit/index.md §4"
       ]
     }
   }

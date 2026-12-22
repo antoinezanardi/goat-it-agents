@@ -4,7 +4,7 @@
   "slug": "goat-it-web-game",
   "kind": "web",
   "family": "web",
-  "description": "Goat It web game — Goat Audit pack (20 categories, 1083 checks, 207 Core).",
+  "description": "Goat It web game — Goat Audit pack.",
   "files": {
     "audit/index.md": [
       "shared/audit/index.md",
@@ -25,7 +25,7 @@
     ]
   },
   "audit": {
-    "modules": ["core", "github", "ci-cd", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "nuxt", "web-ui", "testing"],
+    "modules": ["core", "github", "ci-cd", "scripts", "node-pnpm", "typescript", "container-image", "http-server", "nuxt", "web-ui", "web-i18n", "a11y", "i18n", "testing", "zod", "sentry", "docs", "agent-tooling"],
     "categories": [
       {
         "code": "SEC",
@@ -102,9 +102,7 @@
         "code": "OPS",
         "name": "Observability & operations",
         "reference": "packs/goat-it-web-game/audit/references/ops-observability-operations.md",
-        "decisionDocs": [
-          "docs/operations.md"
-        ],
+        "decisionDocs": ["docs/operations.md", "docs/security.md"],
         "diffTriggers": [
           "sentry.*.config.ts",
           "shared/utils/helpers/sentry/**",
@@ -120,9 +118,7 @@
         "code": "REL",
         "name": "Reliability & resilience",
         "reference": "packs/goat-it-web-game/audit/references/rel-reliability-resilience.md",
-        "decisionDocs": [
-          "docs/operations.md"
-        ],
+        "decisionDocs": ["docs/operations.md", "docs/security.md", "docs/architecture.md"],
         "diffTriggers": [
           "server/api/**",
           "server/utils/goat-it-api/**",
@@ -142,9 +138,7 @@
         "code": "LOGIC",
         "name": "Domain logic & data correctness",
         "reference": "packs/goat-it-web-game/audit/references/logic-domain-logic.md",
-        "decisionDocs": [
-          "docs/game-logic.md"
-        ],
+        "decisionDocs": ["docs/game-logic.md", "docs/jsdoc.md", "docs/architecture.md"],
         "diffTriggers": [
           "app/composables/domain/**",
           "app/stores/**",
@@ -169,9 +163,7 @@
         "code": "PERF",
         "name": "Performance",
         "reference": "packs/goat-it-web-game/audit/references/perf-performance.md",
-        "decisionDocs": [
-          "docs/performance.md"
-        ],
+        "decisionDocs": ["docs/performance.md", "docs/pwa.md", "docs/security.md"],
         "diffTriggers": [
           "app/components/**",
           "app/pages/**",
@@ -214,9 +206,7 @@
         "code": "I18N",
         "name": "Internationalization & localization",
         "reference": "packs/goat-it-web-game/audit/references/i18n-internationalization.md",
-        "decisionDocs": [
-          "docs/i18n.md"
-        ],
+        "decisionDocs": ["docs/i18n.md", "docs/unit-testing.md", "AGENTS.md", "docs/security.md", "docs/architecture.md", "docs/pwa.md"],
         "diffTriggers": [
           "app/i18n/**",
           "content/**",
@@ -266,9 +256,7 @@
         "code": "UX",
         "name": "UX & interaction quality",
         "reference": "packs/goat-it-web-game/audit/references/ux-ux-interaction.md",
-        "decisionDocs": [
-          "docs/ux.md"
-        ],
+        "decisionDocs": ["docs/ux.md", "docs/security.md", "docs/architecture.md"],
         "diffTriggers": [
           "app/**/*.vue",
           "app/app.config.ts",
@@ -282,9 +270,7 @@
         "code": "ARCH",
         "name": "Architecture & design",
         "reference": "packs/goat-it-web-game/audit/references/arch-architecture.md",
-        "decisionDocs": [
-          "docs/architecture.md"
-        ],
+        "decisionDocs": ["docs/architecture.md", "AGENTS.md"],
         "diffTriggers": [
           "app/**",
           "server/**",
@@ -298,9 +284,7 @@
         "code": "STACK",
         "name": "Framework & stack correctness",
         "reference": "packs/goat-it-web-game/audit/references/stack-framework-stack.md",
-        "decisionDocs": [
-          "docs/architecture.md"
-        ],
+        "decisionDocs": ["docs/architecture.md", "AGENTS.md"],
         "diffTriggers": [
           "app/composables/**",
           "app/pages/**",
@@ -329,9 +313,7 @@
         "code": "CODE",
         "name": "Code quality & conventions",
         "reference": "packs/goat-it-web-game/audit/references/code-code-quality.md",
-        "decisionDocs": [
-          "docs/architecture.md"
-        ],
+        "decisionDocs": ["docs/architecture.md", "AGENTS.md", "docs/jsdoc.md"],
         "diffTriggers": [
           "**/*.ts",
           "**/*.vue",
@@ -345,10 +327,7 @@
         "code": "TEST",
         "name": "Testing & quality assurance",
         "reference": "packs/goat-it-web-game/audit/references/test-testing-qa.md",
-        "decisionDocs": [
-          "docs/unit-testing.md",
-          "docs/acceptance-testing.md"
-        ],
+        "decisionDocs": ["docs/unit-testing.md", "docs/acceptance-testing.md", "docs/architecture.md", "AGENTS.md", "docs/security.md"],
         "diffTriggers": [
           "**/*.spec.ts",
           "tests/**",
@@ -360,9 +339,7 @@
         "code": "PRIV",
         "name": "Privacy, compliance & legal",
         "reference": "packs/goat-it-web-game/audit/references/priv-privacy-compliance.md",
-        "decisionDocs": [
-          "docs/privacy.md"
-        ],
+        "decisionDocs": ["docs/privacy.md", "AGENTS.md", "docs/pwa.md", "docs/security.md", "docs/operations.md"],
         "diffTriggers": [
           "app/**/*cookie*",
           "shared/enums/cookie.enums.ts",
@@ -379,9 +356,7 @@
         "code": "DOCS",
         "name": "Documentation & developer experience",
         "reference": "packs/goat-it-web-game/audit/references/docs-documentation-dx.md",
-        "decisionDocs": [
-          ".github/CONTRIBUTING.md"
-        ],
+        "decisionDocs": [".github/CONTRIBUTING.md", ".github/PULL_REQUEST_TEMPLATE.md", "AGENTS.md", "docs/architecture.md"],
         "diffTriggers": [
           "docs/**",
           "README.md",
@@ -397,9 +372,7 @@
         "code": "AGENT",
         "name": "AI-agent tooling hygiene",
         "reference": "packs/goat-it-web-game/audit/references/agent-agent-tooling.md",
-        "decisionDocs": [
-          "docs/architecture.md"
-        ],
+        "decisionDocs": ["docs/architecture.md", "AGENTS.md", "docs/unit-testing.md"],
         "diffTriggers": [
           "AGENTS.md",
           ".opencode/**",

@@ -14,7 +14,6 @@ The professional bar: every quality gate is enforced on the path to merge and re
 - [2. Deployment through the central broker](#2-deployment-through-the-central-broker)
 - [3. Release engineering](#3-release-engineering)
 - [4. Deploy safety and credentials](#4-deploy-safety-and-credentials)
-- [5. Rulesets and repository governance](#5-rulesets-and-repository-governance)
 - [Sources](#sources)
 
 ## 1. Schemas package publication
@@ -52,11 +51,6 @@ The professional bar: every quality gate is enforced on the path to merge and re
 
 - **[CICD-DEPLOY-JOBS-USE-ENVIRONMENTS] Deploy jobs use deployment environment gates** — Staging and production deploy jobs declare their matching documented GitHub environment gate and derive their public post-deploy probe configuration from that environment's documented contract.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/deploy-*.yml`, `scripts/ci/service-deploy/dispatch-service-deploy.sh` · Src: [5], [9], project: docs/ci-cd.md
-
-## 5. Rulesets and repository governance
-
-- **[CICD-CONTRIBUTION-TEMPLATES-ENFORCED-REQUIREMENTS] Contribution templates cover the enforced requirements** — Issue and pull-request templates exist, and the pull-request checklist requires the branch-name convention, a Conventional Commits title and the local quality gates before opening.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/**`, `.github/CONTRIBUTING.md` · Src: [10], [11]
 
 ## Sources
 

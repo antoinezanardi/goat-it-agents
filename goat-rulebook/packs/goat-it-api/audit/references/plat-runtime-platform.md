@@ -15,7 +15,6 @@ The professional bar: the shipped image contains only compiled output and produc
 - [3. Environment and configuration](#3-environment-and-configuration)
 - [4. Dockerfile and image](#4-dockerfile-and-image)
 - [5. Lifecycle and shutdown](#5-lifecycle-and-shutdown)
-- [6. Container and compose configuration](#6-container-and-compose-configuration)
 - [Sources](#sources)
 
 ## 1. Toolchain and build pipeline
@@ -31,8 +30,6 @@ The professional bar: the shipped image contains only compiled output and produc
 
 - **[PLAT-CORS-POLICY-VALIDATED-CONFIG] CORS policy derives from validated configuration** — The CORS policy is constructed from validated configuration and applied once at bootstrap, never assembled per request from raw environment variables.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/server/**`, `src/infrastructure/api/config/validators/cors/cors.validator.ts` · Src: [3], [4]
-- **[PLAT-STARTUP-LOGS-BUFFERED-LOGGER-READY] Startup logs are buffered until the logger is ready** — The bootstrap creates the application with log buffering enabled and installs the structured logger before the server listens, so no startup log line is lost.
-  Evidence: `static` · Diff: ✓ · Severity: low · Look: `src/infrastructure/api/server/server.ts` · Src: [8]
 
 ## 3. Environment and configuration
 
@@ -49,11 +46,6 @@ The professional bar: the shipped image contains only compiled output and produc
 - **[PLAT-SHUTDOWN-ACTIVE-REQUESTS-SETTLE] Shutdown settles active requests** — Once shutdown begins the server accepts no new connections, settles active in-flight requests before exit (completing them or following the documented termination contract) within the documented platform stop grace, completes the shutdown lifecycle and exits.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/infrastructure/api/server/**` · Src: [8], [9], project: docs/operations.md
 
-## 6. Container and compose configuration
-
-- **[PLAT-ACCEPTANCE-DATABASE-PINNED-HEALTHCHECK-AWAITED] Acceptance database is pinned, health-checked and awaited** — The acceptance-test database service pins its image to an exact tag, declares a bounded health check independent of the test failpoints the acceptance suite manipulates, and is awaited by CI before the suite runs.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docker/goat-it-api-acceptance-tests/**` · Src: [10]
-
 ## Sources
 
 [1] NestJS — SWC (blazing fast builds) — https://docs.nestjs.com/recipes/swc — fetched 2026-11-04 (Nest CLI 12.x installed)
@@ -65,4 +57,3 @@ The professional bar: the shipped image contains only compiled output and produc
 [7] Snyk — 10 best practices to containerize Node.js web applications with Docker — https://snyk.io/blog/10-best-practices-to-containerize-nodejs-web-applications-with-docker/ — fetched 2026-11-04 (2022-09-14)
 [8] NestJS — Lifecycle events — https://docs.nestjs.com/fundamentals/lifecycle-events — fetched 2026-11-04 (docs for NestJS 12; library @nestjs/core 12.3.2)
 [9] Docker — docker container stop — https://docs.docker.com/reference/cli/docker/container/stop/ — fetched 2026-11-04 (current docs)
-[10] Docker Compose — Services top-level element (healthcheck) — https://docs.docker.com/reference/compose-file/services/ — fetched 2026-11-04 (Compose Specification)

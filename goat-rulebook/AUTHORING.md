@@ -179,5 +179,5 @@ Every check criterion must satisfy **all** of these rules:
 For existing API and web-game packs:
 - Checks move into shared modules under the §2 merge rules. No existing check is dropped without a named successor, and no severity or Core mark is downgraded; `compose.py compare` proves it against a baseline with a migration map.
 - All migrated sources use canonical names and current workflow paths.
-- **Core ceiling for migrated packs:** the ceiling is the measured ratio after migration, as reported by `compose.py verify`; Core marks are never removed to satisfy the ratio.
+- **Core ceiling for migrated packs:** the ceiling is the measured ratio after migration, as reported by `compose.py verify`; Core marks are never removed to satisfy the ratio. Recorded ceilings (shared audit modules migration, issue #29): `goat-it-api` 22.18 %, `goat-it-web-game` 20.29 %.
 - New packs (infra, web-admin) are authored directly under this standard.
