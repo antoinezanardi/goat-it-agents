@@ -11,8 +11,8 @@ This central-only document defines how Goat Audit packs (`goat-rulebook/packs/<s
 - [3. Criterion rules](#3-criterion-rules)
 - [4. Titles, check lines and category files](#4-titles-check-lines-and-category-files)
 - [5. Manifest and metadata rules](#5-manifest-and-metadata-rules)
-- [6. Aims, coverage and applicability](#6-aims-coverage-and-applicability)
-- [7. Severity, Core, Reach and evidence feasibility](#7-severity-core-reach-and-evidence-feasibility)
+- [6. Coverage and applicability](#6-coverage-and-applicability)
+- [7. Severity, Core and evidence feasibility](#7-severity-core-and-evidence-feasibility)
 - [8. Pack authoring checklist (required before a pack is accepted)](#8-pack-authoring-checklist-required-before-a-pack-is-accepted)
 - [9. Migration policy (current decision)](#9-migration-policy-current-decision)
 
@@ -34,7 +34,6 @@ Rulebook authors, maintainers and auditors.
 - **Critical ⇒ Core.** Evidence is required for every verdict; numbers are computed from recorded commands.
 - Exceptions exist only as recorded decisions with rationale and a `Revisit when` trigger.
 - Skill-mandated controls are enforced, not suggested: no `should`, no vague adjectives (`proper`, `robust`, `adequate`, `clean`) without a measurable condition, no unverifiable aspiration.
-- **Platinum aims (`Target: reach`)** are mandatory where a higher professional target genuinely exists for a category (§7).
 
 **Reasonable means:**
 - Criteria are **outcome-based and verifiable**; they never prescribe internal implementation, files, classes, directories or code recipes.
@@ -50,9 +49,8 @@ Rulebook authors, maintainers and auditors.
 | **Kind-universal check** | Reusable for any repository of kind `api`, `web` or `infra`. Lives in `families/<kind>/audit/`. Must be **domain-neutral, product-neutral and implementation-neutral** — no repository paths, product names, domain nouns, current counts or stack-specific code recipes inside the criterion. |
 | **Repository-conformance check** | Verifies this repository's documented decisions, architecture and product contracts. Lives in `packs/<slug>/audit/`. Still follows every criterion rule and points to mapped decision docs for specifics. |
 | **Repository decision** | A policy, value set, limit, inventory, naming rule, product rule or exception owned by a mapped decision doc / repository doc. Never copied into a criterion. |
-| **Aim** | A `Target: reach` capability representing the platinum professional target for a category. Evaluated as `PASS`/`GAP`/`FAIL`/`UNVERIFIED`; never suppressed by a decision note. |
 
-**Layering:** shared audit core (process only) → family kind-universal checks → repository pack conformance checks and aims → consumer overlay amendments. A category whose checks are fully kind-universal may live in the family layer and be referenced directly by packs; otherwise the pack owns its category reference file. Never duplicate the same check in both layers. Consumer overlay amendments replace the affected reference file or append against the fixed overlay contract.
+**Layering:** shared audit core (process only) → family kind-universal checks → repository pack conformance checks. A category whose checks are fully kind-universal may live in the family layer and be referenced directly by packs; otherwise the pack owns its category reference file. Never duplicate the same check in both layers. Consumer overlay amendments replace the affected reference file or append against the fixed overlay contract.
 
 ## 3. Criterion rules
 
@@ -112,13 +110,12 @@ Every check criterion must satisfy **all** of these rules:
 - **Check line (exact attribute order):**
   ```markdown
   - **[<CODE>-<UPPER-KEBAB-SLUG>] Short title** — <criterion>.
-    Evidence: `<static|artifact|command|runtime|manual>` · Diff: <✓|✗> · [Core: ✓ ·] [Target: reach ·] Severity: <critical|high|medium|low|info> · [Look: `<glob>`[, `<glob>`] ·] Src: [n][, project: path[ §n]]
+    Evidence: `<static|artifact|command|runtime|manual>` · Diff: <✓|✗> · [Core: ✓ ·] Severity: <critical|high|medium|low|info> · [Look: `<glob>`[, `<glob>`] ·] Src: [n][, project: path[ §n]]
   ```
   - `Diff: ✓` only when Evidence is `static`; `✗` otherwise.
   - `Core: ✓` only under the Core rules (§7).
-  - `Target: reach` only for aims (§7).
-  - `Look` is optional for category-wide checks; every glob must match at least one existing path when validated against the repository.
-  - `Src` is required; every `[n]` resolves into the file's `## Sources`; every `project:` path exists or is declared as a planned new decision doc in pack prose.
+  - `Look` is optional for category-wide checks; every glob must match at least one existing path when validated against the repository, except globs explicitly declared pending consumer migration in the pack `audit/index.md`.
+  - `Src` is required; every `[n]` resolves into the file's `## Sources`; every `project:` path exists in the repository, is a mapped decision doc whose creation is tracked by an issue on that repository, or is a canonical-harness path explicitly declared pending consumer migration in the pack `audit/index.md`.
   - Only the Evidence value and Look globs are backticked in check lines; the Diff and Severity placeholder values are not.
 - **IDs:** `[<CODE>-<UPPER-KEBAB-SLUG>]` — uppercase kebab-case slug of 2–6 meaningful words derived from the check title or outcome, unique per category. The slug is a permanent stable identity: never renumber or reuse it. New checks allocate a new unique slug; removing a check deletes its check line and its decision note keeps the retired slug marked `(removed)`. All references use the slug format.
 - **Category reference file structure:**
@@ -135,31 +132,28 @@ Every check criterion must satisfy **all** of these rules:
 - `manifest.json` matches `schemas/goat-rulebook-pack.schema.json`.
 - Categories: concise uppercase code, display name, one reference checklist source, at least one mapped decision document (first = primary where decision notes are appended), minimal explicit `diffTriggers`, optional `bundles` for named partial-audit scopes.
 - Categories are ordered meaningfully; boundaries in each reference name where neighboring concerns live.
-- Every mapped decision doc is either present in the repository or explicitly listed in pack prose as a new doc to create with its title/scope (`audit/index.md` §7).
+- Every mapped decision doc exists in the repository, or its creation is tracked by an issue on the repository with its title and scope stated in pack prose (`audit/index.md` §7).
 - The pack's `audit/index.md` prose supplies decision-doc mapping, category boundaries, design triggers table, diff-mode TEST strategy identification and new-document expectations.
 - `audit/evidence.md` defines the exact evidence profile: Tier 1/2/3 commands, file names, category eligibility, preflight probes, runtime probes/URLs/limits and any tracked incremental-state rule. Every non-manual check's evidence type must be collectible by this profile.
 
-## 6. Aims, coverage and applicability
+## 6. Coverage and applicability
 
-- **Aims are mandatory where a higher professional target exists.** Each pack defines its `Target: reach` capabilities per relevant category in the checklist and summarizes them in pack prose. A category with no aim states why. API's 12 reach checks are the reference pattern.
-- **Coverage matrix:** each relevant professional dimension is covered by a category or declared not applicable with a reason in pack prose (for example, PWA/SEO aims on an authenticated admin app only when documented). No silent omissions.
-- Aim criteria follow the same criterion rules; a reach check is never a conformance rule and is never suppressed by a decision note.
+- **Coverage matrix:** each relevant professional dimension is covered by a category or declared not applicable with a reason in pack prose (for example, PWA/SEO goals on an authenticated admin app only when documented). No silent omissions.
 
-## 7. Severity, Core, Reach and evidence feasibility
+## 7. Severity, Core and evidence feasibility
 
 - Severity scale per `audit/index.md` §5.1; default severity is the failure impact. Auditors may move one level only with written justification inside the finding; verifiers restore unjustified moves.
-- **Core tier:** critical checks are always Core; high checks are Core when failure breaks a core flow, exposes data, breaks the release, deindexes/deranks the product or corrupts data; medium checks are Core only for project-wide invariants in `AGENTS.md`; target 10–20 % of the pack for new packs; a migrated pack preserving existing Core marks (§9) is accepted within a documented migration tolerance of up to 21 % (API is 140/692 = 20.23 %, web-game 19.7 %).
-- **Target tier:** `reach` only for true platinum aims; a GAP never affects conformance grade and never blocks diff mode.
+- **Core tier:** critical checks are always Core; high checks are Core when failure breaks a core flow, exposes data, breaks the release, deindexes/deranks the product or corrupts data; medium checks are Core only for project-wide invariants in `AGENTS.md`; target 10–20 % of the pack for new packs; a migrated pack preserving existing Core marks (§9) is accepted within a documented migration tolerance of up to 21 % (API is 140/691 = 20.26 %, web-game 207/1,087 = 19.04 %).
 - **Evidence feasibility check:** static/command/artifact/runtime/manual must map to a defined collection path or opt-in probe in `audit/evidence.md`. A check requiring an unavailable evidence tier must be redesigned or moved to an opt-in/manual method — never accepted as permanently `UNVERIFIED`.
 
 ## 8. Pack authoring checklist (required before a pack is accepted)
 
 - [ ] Categories, category order, codes and boundaries defined; relevant dimensions covered or not-applicable reasons recorded.
-- [ ] Mapped decision docs listed; primary decision docs chosen; planned new docs listed with titles/scopes.
+- [ ] Mapped decision docs listed; primary decision docs chosen; absent mapped decision docs tracked by issues with titles/scopes.
 - [ ] Check classes known (kind-universal vs repository-conformance); no duplicate checks across family/packs/categories.
 - [ ] Every criterion satisfies CR1–CR10 (outcome-only, decisions referenced, durable, single property, measurable, cited standards, no gate duplication, version tags, canonical names only).
-- [ ] Every title/line follows §4; IDs are unique slug format; attributes in order; Diff ✓ only static; Look globs exist in the target repo; Sources fetched and resolvable.
-- [ ] Severity/Core/Reach calibrated per §7; Core ratio within 10–20 % (new packs) or within the §9 migration tolerance for migrated packs preserving existing Core marks; aims defined/reviewed.
+- [ ] Every title/line follows §4; IDs are unique slug format; attributes in order; Diff ✓ only static; Look globs exist in the target repo or are explicitly declared pending consumer migration in the pack index; Sources fetched and resolvable.
+- [ ] Severity/Core calibrated per §7; Core ratio within 10–20 % (new packs) or within the §9 migration tolerance for migrated packs preserving existing Core marks.
 - [ ] Evidence profile complete for every check; Tier 2/3 category eligibility and probes defined; tracked-state rules stated.
 - [ ] Manifest validates against schema; counts are derived by the generator/validator, never hand-written.
 - [ ] Canonical names/paths only; no repository doc prose duplicated.
@@ -167,8 +161,7 @@ Every check criterion must satisfy **all** of these rules:
 ## 9. Migration policy (current decision)
 
 For existing API and web-game packs:
-- Rewrite titles and criteria to conform to this standard while **preserving every existing conformance check count, severity, Core mark and Reach mark** (no splitting or merging of existing conformance checks); assign each check its new stable slug ID (`[<CODE>-<UPPER-KEBAB-SLUG>]`).
-- Add new `Target: reach` aims to web-game (and define aims in new infra/web-admin packs); new aims receive new unique slugs and do not alter existing slugs.
+- Rewrite titles and criteria to conform to this standard while **preserving every existing conformance check count, severity and Core mark** (no splitting or merging of existing conformance checks); assign each check its new stable slug ID (`[<CODE>-<UPPER-KEBAB-SLUG>]`).
 - All migrated sources use canonical names and current workflow paths.
-- **Core-ratio migration tolerance:** a migrated pack that preserves its existing Core marks may sit above 20 % up to 21 % (API: 140/692 = 20.23 %); Core marks are never removed to satisfy the ratio.
+- **Core-ratio migration tolerance:** a migrated pack that preserves its existing Core marks may sit above 20 % up to 21 % (API: 140/691 = 20.26 %); Core marks are never removed to satisfy the ratio.
 - New packs (infra, web-admin) are authored directly under this standard.

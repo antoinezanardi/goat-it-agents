@@ -33,10 +33,10 @@ Agent prompts do not duplicate these checklists. When a rulebook file applies to
 | `audit/unit-tests.md` | Unit-test audit contract: classification method, violation/reporting rules, fix discipline and the repository tag index/established patterns appended from the consumer overlay (pointing to the repo's unit-testing docs). |
 | `audit/acceptance-tests.md` | Acceptance-test audit contract: classification method, violation/reporting rules, acceptance-test execution rules pointer, fix discipline and the repository tag index/established patterns appended from the consumer overlay (pointing to the repo's acceptance-testing docs). |
 | `triage.md` | Shared triage interaction contract: compact triage list first, then one full Review Point Card per point, one `question` per point (tailored options + `Elaborate`), never batched by default, decision summary. |
-| `audit/index.md` | GOAT-audit contract: modes (full, partial, diff, plan, design), iron rules, check format/IDs/outcomes, Core/Target tiers, severity/grading/release/platinum verdicts, category index and triggers, decision-note protocol, diff-mode procedure and checklist maintenance. |
+| `audit/index.md` | GOAT-audit contract: modes (full, partial, diff, plan, design), iron rules, check format/IDs/outcomes, Core tier, severity/grading/release verdicts, category index and triggers, decision-note protocol, diff-mode procedure and checklist maintenance. |
 | `audit/evidence.md` | Evidence tiers, safe audit commands, runtime probes, measured-data rules and pack-specific evidence profile. |
 | `audit/triage.md` | Audit triage flow: finding-to-artifact mapping (public issue, private draft advisory, decision note), duplicates, follow-up log, Appendix B reconciliation and `git-operator` handoffs. |
-| `audit/references/*.md` | Category checklists — one file per audit category; each check carries a stable ID, evidence type, diff/core/target marks, severity, optional look globs and sources. |
+| `audit/references/*.md` | Category checklists — one file per audit category; each check carries a stable ID, evidence type, diff/core marks, severity, optional look globs and sources. |
 | `audit/templates/*.md` | Full audit report template, explorer/verifier return formats, public issue and private advisory payloads, decision-note and follow-up row templates. |
 
 ## 4. Selective loading map

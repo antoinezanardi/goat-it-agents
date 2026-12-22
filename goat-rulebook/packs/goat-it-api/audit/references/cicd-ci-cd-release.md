@@ -100,13 +100,13 @@ The professional bar: every quality gate is enforced on the path to merge and re
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/*.yml` · Src: [1], [4], [7]
 - **[CICD-PULL-REQUEST-PRODUCTION-CREDENTIAL-FREE] Pull-request jobs receive no production credentials** — Pull-request-triggered jobs receive no production credentials or production host targets; production secrets are reachable only from integration or release push jobs or environment-gated jobs.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/build.yml` · Src: [1], [4]
-- **[CICD-DEPLOY-ENVIRONMENT-SCOPED-SECRETS] Deploy jobs read environment-scoped secrets** — Staging and production deploy and publication jobs declare a deployment environment and read credentials and server targets from environment-scoped secrets rather than repository-level secrets.
-  Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/deploy-*.yml`, `.github/workflows/docker-build-and-push.yml` · Src: [4], [16]
-- **[CICD-DEPLOY-HOST-KEY-PIN-VERIFIED] Deploy connections verify a pinned host key** — Deploy jobs connect with strict host-key checking against a reviewed host-key trust entry supplied from a secret; no deploy workflow disables host-key verification or generates the host key at deploy time.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `.github/actions/deploy/action.yml`, `.github/workflows/deploy-*.yml` · Src: [1], [4]
-- **[CICD-DEPLOY-KEY-MATERIAL-CLEANUP-CONTAINED] Deploy key material is contained and cleaned up** — The deploy private key is created with owner-only permissions, never echoed to logs or traced, and a cleanup step that runs even after failure deletes the key file and terminates the SSH agent.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/actions/deploy/action.yml` · Src: [1], [4]
-- **[CICD-REGISTRY-CREDENTIAL-IMAGE-REPOSITORY-SCOPE] Registry credentials are scoped to the image repository** — The CI registry password secret holds an access token scoped to the published image repository rather than an account password, and the deployment host holds a pull-only credential.
+- **[CICD-DEPLOY-ENV-GATES-BROKER-DISPATCH] Deploy jobs use environment gates and broker dispatch** — Staging and production deploy jobs declare their matching documented GitHub environment gate and pass the broker's documented deployment inputs through environment variables, while holding no host credential or server target.
+  Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/deploy-*.yml`, `scripts/ci/service-deploy/dispatch-service-deploy.sh` · Src: [4], [16], project: docs/ci-cd.md
+- **[CICD-DEPLOY-BROKER-ONLY-NO-HOST-CREDENTIALS] Deploy path is broker-only without app VPS credentials** — No application workflow opens an SSH session or holds any deployment-host credential or host-key trust entry; every deploy job delegates the deployment to the central broker, which alone holds host credentials.
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `.github/workflows/deploy-*.yml`, `scripts/ci/service-deploy/dispatch-service-deploy.sh`, `.github/actions/create-shepherd-token/**` · Src: [1], [4], project: docs/ci-cd.md
+- **[CICD-DEPLOY-APP-KEY-MATERIAL-CONTAINED] Deploy App key material confined to token minting** — The deployment App private key is never written to a file, echoed or exported to shell steps, and every installation token minted from it is bound only to the steps that consume it and revoked at job end.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/deploy-*.yml`, `.github/actions/create-shepherd-token/action.yml` · Src: [1], [4], project: docs/ci-cd.md
+- **[CICD-REGISTRY-CREDENTIAL-IMAGE-REPOSITORY-SCOPE] Registry credentials are scoped to the image repository** — The CI registry credential is an access token scoped to the published image repository rather than an account password, and the deployment host uses only a pull-only credential.
   Evidence: `manual` · Diff: ✗ · Severity: high · Src: [1], [4]
 
 ## 7. Schemas package publication

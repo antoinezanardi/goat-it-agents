@@ -2,7 +2,7 @@
 
 Installability, offline behaviour and cross-browser reach of the Goat It web game: the build-time web manifest, the generated service worker and its update strategy, the offline-shell precache, runtime caching scope (including the rule that no API response is cached) and Cache Storage contents, the prerendered script-free offline fallback and the connectivity UI, iOS/Safari standalone specifics, PWA-specific tests, the browser support policy, manual compatibility verification, progressive enhancement (no-JS, blocked storage) and platform preferences (`color-scheme`, `theme-color`). The bar is a game that installs cleanly, updates without destroying a running session, degrades gracefully offline and runs on every browser in its documented support matrix.
 
-Platinum aims in the final section go beyond conformance: richer install presentation and an automated guard on install-critical identity. Offline gameplay beyond the documented limits is a product decision owned by the decision doc, not an aim.
+Offline gameplay beyond the documented limits is a product decision owned by the decision doc.
 
 **Decision doc:** `docs/pwa.md` (section `## GOAT audit decisions`). **Not in this category:** CSP directives (`worker-src`, `img-src`, `manifest-src`) and security headers → SEC · module API guards and hydration mismatch causes → STACK · automated cross-engine browser matrix in the acceptance suite → TEST · reduced motion, forced colors, `prefers-contrast` → A11Y · HTTP caching of hashed build assets and bundle size → PERF · hover-only affordances, touch targets, error-message UX → UX · offline copy parity across locales → I18N · sitemap and indexing rules → SEO · storage consent → PRIV. **Diff triggers:** see the category index in `audit/index.md`.
 
@@ -20,7 +20,6 @@ Platinum aims in the final section go beyond conformance: richer install present
 - [10. Compatibility verification](#10-compatibility-verification)
 - [11. Progressive enhancement](#11-progressive-enhancement)
 - [12. Platform preferences](#12-platform-preferences)
-- [13. Platinum aims](#13-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Manifest
@@ -49,6 +48,8 @@ Platinum aims in the final section go beyond conformance: richer install present
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `shared/utils/helpers/pwa/**`, `nuxt.config.ts` · Src: [10], [3], project: docs/pwa.md §1
 - **[PWA-PLUGIN-MANIFEST-DEFAULTS-OVERRIDDEN] Plugin manifest defaults are overridden** — The manifest configuration sets name, short name, description, theme colour, background colour, language, start URL and scope explicitly, so no plugin default value leaks into the built manifest.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `shared/utils/helpers/pwa/**`, `nuxt.config.ts` · Src: [21]
+- **[PWA-RICH-INSTALL-UI-SCREENSHOTS] Manifest supplies richer install UI screenshots** — The manifest declares localized screenshots for both narrow and wide form factors so the install dialog renders the richer install UI.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `shared/utils/helpers/pwa/**`, `public/pwa/**` · Src: [55], [6]
 
 ## 2. Service-worker updates
 
@@ -170,6 +171,8 @@ Platinum aims in the final section go beyond conformance: richer install present
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `.github/workflows/**`, `package.json` · Src: [42], [43], [44]
 - **[PWA-MANUAL-INSTALL-CHECK-BEFORE-RELEASE] Manual install check precedes releases** — Before a release that touches the manifest, icons or worker, the app installs from desktop Chrome and Android Chrome with the expected name, icon, splash colour and standalone window, verified in DevTools → Application.
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [44], [42]
+- **[PWA-INSTALL-IDENTITY-GUARDED-BY-TEST] Install identity is guarded by an automated test** — An automated test fails when the manifest `id`, `start_url` or `scope` changes, so a breaking install change cannot ship unnoticed.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `tests/acceptance/features/pwa/**`, `tests/acceptance/features/step-definitions/pwa/**` · Src: [54], [4]
 
 ## 9. Browser support policy
 
@@ -206,13 +209,6 @@ Platinum aims in the final section go beyond conformance: richer install present
 
 - **[PWA-DARK-COLOR-SCHEME-CONSISTENT-LAUNCH] Dark colour scheme is consistent at launch** — The document declares `color-scheme: dark`, the theme-colour meta tag and the manifest theme and background colours all equal the dark app background from one shared constant, the manifest categories include `games`, and launching the installed app or cold-loading the home page shows the dark background from the first frame.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/App.vue`, `app/assets/css/**`, `nuxt.config.ts` · Src: [53]
-
-## 13. Platinum aims
-
-- **[PWA-RICH-INSTALL-UI-SCREENSHOTS] Manifest supplies richer install UI screenshots** — The manifest declares localized screenshots for both narrow and wide form factors so the install dialog renders the richer install UI.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `shared/utils/helpers/pwa/**`, `public/pwa/**` · Src: [55], [6]
-- **[PWA-INSTALL-IDENTITY-GUARDED-BY-TEST] Install identity is guarded by an automated test** — An automated test fails when the manifest `id`, `start_url` or `scope` changes, so a breaking install change cannot ship unnoticed.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: medium · Look: `tests/acceptance/features/pwa/**`, `tests/acceptance/features/step-definitions/pwa/**` · Src: [54], [4]
 
 ## Sources
 

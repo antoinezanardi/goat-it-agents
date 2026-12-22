@@ -2,7 +2,7 @@
 
 Effectiveness and reliability of the Goat It web game test suites: the test strategy and risk coverage across the unit-test projects and the acceptance suite that runs against the built app and the Dockerized Goat It API sandbox; unit assertion quality, determinism and isolation; what the coverage gate does and does not prove, and mutation testing; mocking discipline at the framework boundaries; acceptance locators, waits, hydration, data isolation and flakiness; the browser, device, locale and timezone matrix; visual, load and security test types; the CI test infrastructure (reports, sandbox, environment parity, quarantine); drift between the testing guides and the suites. Per-file spec and step conventions are audited by the `/lint-unit-tests` and `/lint-acceptance-tests` commands, not here (the `unit-testing` and `acceptance-testing` skills define them).
 
-The professional bar is a suite where every risk has a named layer, every bug fix and behaviour change carries a test, no test touches the real network or the real clock, acceptance scenarios are user-facing, auto-waiting and isolated, and coverage numbers are backed by assertion quality and mutation evidence. Platinum aims (section 10) add enforced mutation, visual and load targets beyond conformance; they never count toward the conformance grade. The legacy per-file convention sweep section was empty and is not carried over.
+The professional bar is a suite where every risk has a named layer, every bug fix and behaviour change carries a test, no test touches the real network or the real clock, acceptance scenarios are user-facing, auto-waiting and isolated, and coverage numbers are backed by assertion quality and mutation evidence. The legacy per-file convention sweep section was empty and is not carried over.
 
 **Decision doc:** `docs/acceptance-testing.md` when the evidence is under `tests/acceptance/**` or concerns E2E, visual or load testing, else `docs/unit-testing.md` (section `## GOAT audit decisions` in the chosen doc).
 
@@ -19,7 +19,6 @@ The professional bar is a suite where every risk has a named layer, every bug fi
 - [7. Accessibility, visual, load and security test types](#7-accessibility-visual-load-and-security-test-types)
 - [8. CI test infrastructure](#8-ci-test-infrastructure)
 - [9. Test-docs drift](#9-test-docs-drift)
-- [10. Platinum aims](#10-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Strategy and risk coverage
@@ -29,9 +28,9 @@ The professional bar is a suite where every risk has a named layer, every bug fi
 - **[TEST-EVERY-ROUTE-SCENARIO] Every route has an acceptance scenario** — Every page and every root server route is visited or requested by at least one acceptance scenario, or is excluded with a reason in the documented test conventions; a change adding a page or root route adds its scenario.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/pages/**/*.vue`, `server/routes/**`, `tests/acceptance/features/**/*.feature` · Src: [10], [11], project: docs/acceptance-testing.md
 - **[TEST-USER-BEHAVIOUR-SCENARIO] New user-facing behaviour has a scenario** — A change that adds or alters user-visible behaviour adds or updates an acceptance scenario, in the feature of the matching domain, that asserts the visible outcome.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `tests/acceptance/features/**/*.feature`, `app/**/*.vue` · Src: [14], [1], project: docs/acceptance-testing.md §10
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `tests/acceptance/features/**/*.feature`, `app/**/*.vue`, `app/composables/**` · Src: [14], [1], project: docs/acceptance-testing.md §10
 - **[TEST-BUG-FIX-REGRESSION] Bug fix carries a regression test** — Every bug-fix change that touches production code also adds or modifies a unit spec or acceptance scenario that fails without the fix and whose title names the fixed condition, with any exception justified in the commit or pull request.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `**/*.spec.ts`, `tests/acceptance/features/**/*.feature` · Src: [14], [1], project: docs/unit-testing.md
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `**/*.spec.ts`, `tests/acceptance/features/**/*.feature`, `app/composables/**` · Src: [14], [1], project: docs/unit-testing.md
 - **[TEST-UNHAPPY-PATHS-BOUNDARY] Unhappy paths tested per boundary** — For every upstream-dependent flow, each documented failure mode (upstream error, timeout, empty result, offline, rate limiting, invalid input) has at least one unit spec or acceptance scenario, and a change adding a failure branch adds the test for that branch.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `server/utils/goat-it-api/**`, `app/repositories/**`, `app/stores/**`, `tests/acceptance/features/**/*.feature` · Src: [1], [14], project: docs/unit-testing.md
 - **[TEST-CONTRACT-CHANGE-SPECS] Contract changes update their specs** — A change to a data schema or a mapper updates the matching spec with a valid-payload case and a malformed-payload case covering the changed field.
@@ -70,6 +69,8 @@ The professional bar is a suite where every risk has a named layer, every bug fi
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `**/*.spec.ts` · Src: [1], [12], project: docs/unit-testing.md §6.12
 - **[TEST-MUTATION-CRITICAL-MODULES] Mutation testing on critical modules** — Mutation testing targets the documented critical modules with an explicit break threshold, lists production files only and triages survivors; otherwise the testing guide records the deferral.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `package.json`, `docs/unit-testing.md` · Src: [12], [13], project: docs/unit-testing.md
+- **[TEST-MUTATION-SCORE-ENFORCED] Mutation score enforced in CI** — Mutation testing runs in CI on the documented critical modules and fails the run when the score drops below the documented break threshold.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `package.json`, `.github/workflows/build.yml` · Src: [12], [13], project: docs/unit-testing.md
 
 ## 4. Mocking discipline
 
@@ -128,6 +129,10 @@ The professional bar is a suite where every risk has a named layer, every bug fi
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `tests/acceptance/features/security/**`, `tests/acceptance/features/step-definitions/security/**` · Src: [19], project: docs/security.md
 - **[TEST-DAST-BASELINE-WIRED] DAST baseline wired or deferred** — A passive baseline scan runs against the built app at least per release with a rules file promoting relevant alerts to failures, since every alert defaults to a warning; otherwise the deferral is documented with an expiry date.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/build.yml`, `docs/acceptance-testing.md` · Src: [19], project: docs/acceptance-testing.md
+- **[TEST-VISUAL-BASELINES-ENFORCED] Visual baselines enforced in CI** — Screenshot baselines for the documented key pages are generated on the CI platform, committed and compared on every acceptance run with animations disabled.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `tests/acceptance/features/**/*.ts`, `.github/actions/acceptance-tests/action.yml` · Src: [3], project: docs/acceptance-testing.md
+- **[TEST-LOAD-SMOKE-ENFORCED] Load smoke test enforced in CI** — A load smoke test runs in CI against the built app with thresholds on failure rate and tail latency that fail the run when exceeded.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `package.json`, `.github/workflows/build.yml` · Src: [18], project: docs/acceptance-testing.md
 
 ## 8. CI test infrastructure
 
@@ -144,15 +149,6 @@ The professional bar is a suite where every risk has a named layer, every bug fi
 
 - **[TEST-DOCS-MATCH-DISK] Documented test trees, tags and setup tables match disk** — The tag, feature-tree, step-definition and setup/mock tables in the testing guides list exactly the tags, domains, files and mock methods that exist, and every feature carries its domain tag.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `docs/acceptance-testing.md`, `tests/acceptance/features/**/*.feature` · Src: [11], project: docs/acceptance-testing.md §5.2
-
-## 10. Platinum aims
-
-- **[TEST-MUTATION-SCORE-ENFORCED] Mutation score enforced in CI** — Mutation testing runs in CI on the documented critical modules and fails the run when the score drops below the documented break threshold.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: medium · Look: `package.json`, `.github/workflows/build.yml` · Src: [12], [13], project: docs/unit-testing.md
-- **[TEST-VISUAL-BASELINES-ENFORCED] Visual baselines enforced in CI** — Screenshot baselines for the documented key pages are generated on the CI platform, committed and compared on every acceptance run with animations disabled.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `tests/acceptance/features/**/*.ts`, `.github/actions/acceptance-tests/action.yml` · Src: [3], project: docs/acceptance-testing.md
-- **[TEST-LOAD-SMOKE-ENFORCED] Load smoke test enforced in CI** — A load smoke test runs in CI against the built app with thresholds on failure rate and tail latency that fail the run when exceeded.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `package.json`, `.github/workflows/build.yml` · Src: [18], project: docs/acceptance-testing.md
 
 ## Sources
 

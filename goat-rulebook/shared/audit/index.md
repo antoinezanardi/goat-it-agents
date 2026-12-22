@@ -4,7 +4,7 @@
 
 The GOAT audit ("Greatest Of All Time" × Goat It) is an exhaustive, evidence-based audit of the repository across the categories of its repository audit pack. The bar is a god-tier professional product, not "no obvious bug": judge the product as a user, client and operator would. A green pipeline never masks a missing control, a silent failure, an unbounded resource use or a test that asserts nothing.
 
-A check is either a **conformance** check — the repository must match its documented decisions — or a **`Target: reach`** check — a platinum capability that must exist, and a documented deferral is a `GAP`, not a pass. Conformance alone can be green while the product is not platinum-ready.
+Every check is a **conformance** check — the repository must match its documented decisions — and is evaluated on evidence, never on a documented deferral except through the decision-note protocol.
 
 The category checklists in `audit/references/` **are the audit contract**. Each check has a stable ID, one evidence type, a default severity, optional `Look` globs and cited sources. Four consumers read this contract:
 
@@ -45,13 +45,12 @@ A full audit is expensive: one explorer dispatch per category in waves, adversar
 
 ```markdown
 - **[SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD] Every business route is guarded by the audience API key** — <pass criterion with exact values, names, thresholds>.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Target: reach · Severity: high · Look: `src/contexts/**/http/controllers/**` · Src: [11], project: docs/security.md
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `src/contexts/**/http/controllers/**` · Src: [11], project: docs/security.md
 ```
 
 - **Evidence** — exactly one of: `static` (source/config/docs/grep), `artifact` (built output or generated files), `command` (tool output: dependency audit, `gh api`, lint, tests…), `runtime` (running app: acceptance suite, local server, live URL), `manual` (needs a human: legal confirmation, credential rotation, visual judgment).
 - **Diff** — `✓` only when Evidence is `static`; `✗` otherwise.
 - **Core** — `✓` marks a check in the Core tier (§4.4); omitted otherwise. The category index records each category's Core count.
-- **Target** — `reach` marks a platinum capability (§4.5); omitted means a conformance check. A reach check is never satisfied by a documented deferral.
 - **Severity** — the default when the check fails (§5). Auditors may move it **one level** with a written justification **inside the finding** (e.g. "moved high → medium because …"), not in a summary. A severity move without that sentence is invalid: the adversarial verifier restores the checklist default and records `ADJUSTED: <moved> → <default>, no written justification`.
 - **Look** — optional repository globs; every glob matched at least one path when the file was written.
 - **Src** — `[n]` indexes into the file's `## Sources`, and/or `project: <repo path>` (optionally `§<n>`).
@@ -82,8 +81,7 @@ A full audit is expensive: one explorer dispatch per category in waves, adversar
 | `FAIL` | Violated; produces a finding (§9) and a severity. |
 | `N/A` | The check does not apply (reason given). |
 | `⚠️ UNVERIFIED` | Cannot be proven (e.g. an opt-in probe was skipped); reason given. |
-| `DECIDED` | Covered by a documented decision outside the `## GOAT audit decisions` sections (e.g. a known limitation in a mapped decision doc); cite `doc:line`. A GOAT decision note never yields `DECIDED` — it amends the checklist (§7). Not valid for a `Target: reach` check. |
-| `GAP` | A `Target: reach` capability is absent. The missing capability is recorded in the Platinum backlog (§5.3); a GAP is not a conformance FAIL and never contributes grade points. |
+| `DECIDED` | Covered by a documented decision outside the `## GOAT audit decisions` sections (e.g. a known limitation in a mapped decision doc); cite `doc:line`. A GOAT decision note never yields `DECIDED` — it amends the checklist (§7). |
 
 Every check of every triggered reference gets one of these outcomes in a full or partial audit. Never omit a check.
 
@@ -96,15 +94,6 @@ Every check of every triggered reference gets one of these outcomes in a full or
 - A medium check is Core only when it encodes a project-wide invariant already enforced by `AGENTS.md`.
 - The tier targets roughly 10–20 % of the set. The category index's `Core` column states each category's count and total; the pack's maintenance checks and the rulebook validator verify it.
 - A Core check keeps its evidence type: diff mode evaluates the `Diff: ✓` ones and defers the `Diff: ✗` ones with a non-blocking ⚠️.
-
-### 4.5 Target tier
-
-`Target: reach` marks checks that define the platinum target (professional aims) rather than current conformance. Every pack defines reach aims where a higher professional target genuinely exists for a category; a category without aims states why in pack prose. A pack may define no reach checks only when no meaningful aim exists across its categories.
-
-- A reach check is evaluated in full audits and in the mapped Core paths; its outcomes are `PASS`, `GAP`, `FAIL` or `⚠️ UNVERIFIED` (the capability cannot be proven, e.g. a `manual` check the human did not confirm — never a `GAP` and never a `PASS`). `GAP` means the capability is absent, whether or not the repository documents the deferral.
-- A GAP is not a conformance FAIL: it adds no grade points and never blocks a merge by itself. It is reported in the Platinum backlog and in the `Platinum readiness` line (§5.3) so iteration reduces it over time.
-- A decision note never turns a reach check into `DECIDED` and never rewrites the criterion to accept the absence. An Accepted risk may record an expiry and a reviewer, but the GAP remains until the capability lands. `Not applicable` and `False positive` still require the checklist amendment of §7.
-- A reach check can be Core. In diff mode a reach check that matches the diff reports `GAP` non-blocking; it never forces "Needs changes before merge".
 
 ## 5. Severity, grading, release verdict, priorities
 
@@ -131,13 +120,12 @@ Points over CONFIRMED findings (after verification; DECIDED excluded): critical 
 | 🟠 D | ≤ 25 points and at most 1 critical |
 | ❌ F | otherwise (> 25 points or ≥ 2 critical) |
 
-Append `⚠️ unverified` when more than 10 % of the category's checks are `⚠️ UNVERIFIED`; a category carrying that suffix is never 🐐 GOAT. `GAP` outcomes are excluded from the points and from the GOAT condition; they are measured by the platinum verdict below.
+Append `⚠️ unverified` when more than 10 % of the category's checks are `⚠️ UNVERIFIED`; a category carrying that suffix is never 🐐 GOAT.
 
-### 5.3 Release verdict, platinum readiness and priorities
+### 5.3 Release verdict and priorities
 
 - Release verdict: any confirmed critical → **Not ship-ready**; else any confirmed high → **Ship with follow-ups**; else **Ship-ready**. A partial run prefixes the verdict with `partial (n/N):`.
-- Platinum readiness (packs with reach checks): **platinum-ready** only when the audited categories have zero `GAP` and every applicable reach check is `PASS`; otherwise the run reports `n gaps (P0 n · P1 n · P2 n · Polish n)`, using the check's default severity for the priority, plus `n unverified reach checks` when a reach check is `⚠️ UNVERIFIED`. A partial run prefixes it with `partial (n/N):`. Packs without reach checks omit this line and report no GAP outcomes.
-- Roadmap priorities: P0 = critical, P1 = high, P2 = medium, Polish = low. Info findings appear only in their category section. GAPs use the same priority scale and are listed in the Platinum backlog, never in the conformance remediation roadmap.
+- Roadmap priorities: P0 = critical, P1 = high, P2 = medium, Polish = low. Info findings appear only in their category section.
 
 ## 6. Category index
 
@@ -173,8 +161,6 @@ Each check belongs to exactly one category. Diff triggers activate when a change
 
 **Accepted risk** rewrites the criterion scoped to its recorded subject(s) so it encodes the accepted deviation for those subjects only and leaves unaccepted subjects evaluated against the original criterion; **False positive** rewrites the criterion so it encodes the corrected rule globally and passes on the next run. Both notes quote the original criterion so a met revisit condition restores it. **Not applicable** deletes the check (§4.2, §11) and marks the note's slug `(removed)`; remaining checks keep their slugs unchanged.
 
-**Target: reach checks are never suppressed.** A decision note can record an Accepted risk, its reviewer and an expiry, but it cannot turn a reach check into `DECIDED` or rewrite the criterion to accept the absence: the GAP remains until the capability lands, and Accepted-risk subject scoping never suppresses a reach check. `Not applicable` and `False positive` follow the normal amendment path and require the maintainer's approval; a `Not applicable` note deletes the check and keeps its slug marked `(removed)`.
-
 **Existing documented decisions are binding too** (cite `file:line`, outcome `DECIDED`). Auditors read every mapped decision doc **in full**, not only its GOAT section; the audit pack layer below lists the mapped docs and the documented decisions/limitations to honor.
 
 ## 8. Library verification and 🔒 sensitivity
@@ -196,24 +182,14 @@ Each check belongs to exactly one category. Diff triggers activate when a change
 - **Verification:** CONFIRMED by verifier <batch id> | ADJUSTED high → medium: <reason>
 ```
 
-**Platinum gap** (inside the category section and the Platinum backlog, packs with reach checks):
-
-```markdown
-#### [OPS-NUMERIC-SLOS-OWNER-ERROR-BUDGET] Numeric SLOs — GAP (medium)
-
-- **Evidence:** `docs/operations.md` — numeric SLOs are out of scope
-- **Missing capability:** numeric SLIs/SLOs with an owner, an error budget and burn-rate alerts
-- **Target:** state the targets and owner, derive alert thresholds, then re-run OPS-NUMERIC-SLOS-OWNER-ERROR-BUDGET
-```
-
-**Diff mode** (`final-reviewer`): `` `[SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD]` `file:line` — expected pattern (severity) ``. For Core `Diff: ✗` checks whose `Look` globs match a changed file, whose category is triggered and the check carries no `Look`, or whose `Src` references a changed decision document of a triggered category: `` ⚠️ `[SUP-FULL-DEPENDENCY-AUDIT-HIGH-CLEAN]` `package.json` — verify in next /goat-audit (requires command) ``. A reach check that matches reports `` GAP `[OPS-ERROR-TRACKER-5XX-ALERTS-PRIVACY-ALLOWLIST]` — <capability> `` and never blocks.
+**Diff mode** (`final-reviewer`): `` `[SEC-BUSINESS-ROUTE-AUDIENCE-KEY-GUARD]` `file:line` — expected pattern (severity) ``. For Core `Diff: ✗` checks whose `Look` globs match a changed file, whose category is triggered and the check carries no `Look`, or whose `Src` references a changed decision document of a triggered category: `` ⚠️ `[SUP-FULL-DEPENDENCY-AUDIT-HIGH-CLEAN]` `package.json` — verify in next /goat-audit (requires command) ``.
 
 ## 10. Diff-mode procedure (final-reviewer)
 
 1. List changed paths (commit range, or `git status` + `git diff HEAD` when no commits exist).
 2. Match paths against the diff triggers **and the decision-doc column** (§6) → triggered categories; always state them in the report. Also detect changed import lines (`git diff -U0 <range> | grep -E '^[+-][^+-].*(import|from)'`) and trigger the architecture category when any exist and the pack's index says so.
 3. For each triggered category: read only the sections that contain in-scope checks (use the reference's `## Contents` and the `Look` globs), then read the mapped decision doc **in full** (iron rule (e)), applying its `## GOAT audit decisions` section and documented decisions.
-4. Evaluate the **Core** `Diff: ✓` checks **whose `Look` globs match a changed path**, plus the category-wide Core `Diff: ✓` checks that carry no `Look`, against the changed files and the code directly affected inside them. **Decision-document trigger:** when a changed path is one of a triggered category's mapped decision documents, also evaluate that category's **Core** `Diff: ✓` checks whose `Src` references that changed decision document (e.g. `project: docs/security.md[ §n]`) against the repository files their `Look`/`Src` targets and directly affected code, even when their `Look` globs do not match a changed path; state in the report that this policy-triggered evaluation occurred. For Core `Diff: ✗` checks whose `Look` globs match a changed file, whose category is triggered and the check carries no `Look`, or whose `Src` references a changed decision document of a triggered category, emit a non-blocking ⚠️ "verify in next /goat-audit". Non-Core checks are not evaluated in diff mode. A Core `Target: reach` check reports GAP, never FAIL, and never blocks.
+4. Evaluate the **Core** `Diff: ✓` checks **whose `Look` globs match a changed path**, plus the category-wide Core `Diff: ✓` checks that carry no `Look`, against the changed files and the code directly affected inside them. **Decision-document trigger:** when a changed path is one of a triggered category's mapped decision documents, also evaluate that category's **Core** `Diff: ✓` checks whose `Src` references that changed decision document (e.g. `project: docs/security.md[ §n]`) against the repository files their `Look`/`Src` targets and directly affected code, even when their `Look` globs do not match a changed path; state in the report that this policy-triggered evaluation occurred. For Core `Diff: ✗` checks whose `Look` globs match a changed file, whose category is triggered and the check carries no `Look`, or whose `Src` references a changed decision document of a triggered category, emit a non-blocking ⚠️ "verify in next /goat-audit". Non-Core checks are not evaluated in diff mode.
 5. Library-behavior claims → `docs-fetcher` (§8).
 6. TEST in diff mode applies only its strategy checks; the pack layer below states how they are identified. Per-file spec and step conventions stay with `audit/unit-tests.md` / `audit/acceptance-tests.md` and the final-reviewer review.
 7. Static analysis only; never run builds, tests or servers.
@@ -221,13 +197,12 @@ Each check belongs to exactly one category. Diff triggers activate when a change
 
 ## 11. Maintaining the checklists
 
-- Adding a check: allocate a new unique slug within the category, all fields, a fetched source (never training data), `Look` globs that exist; mark it Core only under §4.4 and `Target: reach` only under §4.5.
+- Adding a check: allocate a new unique slug within the category, all fields, a fetched source (never training data), `Look` globs that exist; mark it Core only under §4.4.
 - Marking Core: a check loses the mark when it no longer gates a change; every change to a mark updates the category index's `Core` column in the same change.
-- Marking Target: `reach` is reserved for a platinum capability whose absence is a GAP, never for a conformance rule; every change to the mark updates the index's `Reach` column and the total in §6.
 - Version-dependent checks: a `(verified: <library> <x.y[.z]>)` criterion is re-verified on a major or minor bump, and a changed default rewrites the criterion in the same change. Exact patch/minor values belong in `(verified: …)` metadata or the decision doc, never inside a durable pass criterion.
 - Removing or merging a check: delete its line entirely; its slug is never reused or reassigned, remaining checks keep their slugs unchanged and references to them stay valid without ID updates. A decision note attached to a removed check keeps its retired slug marked `(removed)`.
-- Applying a decision note: an Accepted-risk note rewrites the criterion scoped to its recorded subject(s) so it encodes the accepted deviation for those subjects only via the mapped decision doc's `## GOAT audit decisions` entry (for example "except the subject recorded as accepted risk at `<doc>:<line>`"), keeping unaccepted subjects failing when they violate the criterion; a False-positive note corrects the rule globally; both quote the original criterion so a met revisit condition restores that text instead of re-evaluating the rewritten one; a Not-applicable note deletes the check (§4.2) and leaves the remaining checks' slugs unchanged. The note keeps its slug, and a deleted check's note carries `(removed)` after it so the pack's maintenance checks do not treat it as active. A reach check is never suppressed by a decision note: the GAP remains until the capability lands.
+- Applying a decision note: an Accepted-risk note rewrites the criterion scoped to its recorded subject(s) so it encodes the accepted deviation for those subjects only via the mapped decision doc's `## GOAT audit decisions` entry (for example "except the subject recorded as accepted risk at `<doc>:<line>`"), keeping unaccepted subjects failing when they violate the criterion; a False-positive note corrects the rule globally; both quote the original criterion so a met revisit condition restores that text instead of re-evaluating the rewritten one; a Not-applicable note deletes the check (§4.2) and leaves the remaining checks' slugs unchanged. The note keeps its slug, and a deleted check's note carries `(removed)` after it so the pack's maintenance checks do not treat it as active.
 - Rewriting a check: rewrite the criterion in place; its slug is unchanged and never reallocated. When a decision note is attached to the old criterion, the next run reports `decision revisit triggered — <doc>:<line>` so the maintainer re-decides it.
 - Every `/goat-audit` run reports stale `Look` hints and dead source links through the pack's maintenance checks when it defines them.
 - Checklist amendments are applied in the consuming repository's `goat-rulebook/` overlay when repository-specific, or upstream in `antoinezanardi/goat-it-agents/goat-rulebook/` when shared. Never edit `.opencode/goat-rulebook/**` directly.
-- Besides the criteria above, every pack is written and reviewed against the strict authoring standard for pack manifests, criteria scope, aims, boundaries, evidence feasibility, Core calibration and canonical naming hygiene; a pack is accepted only after the authoring checklist passes.
+- Besides the criteria above, every pack is written and reviewed against the strict authoring standard for pack manifests, criteria scope, boundaries, evidence feasibility, Core calibration and canonical naming hygiene; a pack is accepted only after the authoring checklist passes.

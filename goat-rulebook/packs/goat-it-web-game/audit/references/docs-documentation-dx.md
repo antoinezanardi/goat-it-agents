@@ -2,7 +2,7 @@
 
 Human-facing documentation and contributor experience of the Goat It web game: the GitHub community health files (README, contributing guide, code of conduct, license, issue forms, pull request template), drift between documentation and the real configuration (commands, counts, versions, paths, links), decision records, the generated developer changelog and the localized end-user changelog, first-run onboarding with the Goat It API sandbox and script discoverability, and the documentation of contribution conventions (branch names, Conventional Commits, Git hooks, local gates, pull request expectations).
 
-The professional bar is documentation that a new contributor can follow without help, that cannot silently drift from the code, and whose decisions carry their reasoning. The platinum aims at the end of the category raise the bar beyond conformance: documentation organized by reader need and a single navigable index of decisions.
+The professional bar is documentation that a new contributor can follow without help, that cannot silently drift from the code, and whose decisions carry their reasoning.
 
 **Decision doc:** `.github/CONTRIBUTING.md` (section `## GOAT audit decisions`).
 
@@ -16,7 +16,6 @@ The professional bar is documentation that a new contributor can follow without 
 - [4. Changelogs](#4-changelogs)
 - [5. Developer experience](#5-developer-experience)
 - [6. Contribution conventions documentation](#6-contribution-conventions-documentation)
-- [7. Platinum aims](#7-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Community health files
@@ -52,6 +51,8 @@ The professional bar is documentation that a new contributor can follow without 
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `README.md`, `.github/CONTRIBUTING.md`, `docs/*.md` · Src: [9], project: .github/CONTRIBUTING.md, project: .github/PULL_REQUEST_TEMPLATE.md
 - **[DOCS-EXECUTABLE-INVOCATIONS-RUN] Documented executable invocations run** — Every one-off package executor invocation quoted in the README, the contributing guide and the docs runs with the installed tool versions and accepts every flag it names, with no removed flag, renamed binary or missing peer.
   Evidence: `command` · Diff: ✗ · Severity: medium · Src: [3], [9]
+- **[DOCS-AIM-DOCS-ORGANIZED-BY-READER-NEED] Docs organized by reader need** — Each maintained doc serves one documentation mode (tutorial, how-to guide, reference or explanation) and none mixes modes within a single section.
+  Evidence: `manual` · Diff: ✗ · Severity: low · Look: `docs/*.md`, `README.md` · Src: [9]
 
 ## 3. Decision records
 
@@ -59,6 +60,8 @@ The professional bar is documentation that a new contributor can follow without 
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/*.md`, `.github/CONTRIBUTING.md` · Src: [7]
 - **[DOCS-REVERSED-DECISIONS-SUPERSEDED] Reversed decisions are superseded explicitly** — When a diff changes code or configuration so that a documented decision no longer holds, the same diff marks the record superseded, revised or removed.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/*.md` · Src: [7]
+- **[DOCS-AIM-DECISION-INDEX-NAVIGABLE] Decisions are listed in one navigable index** — A single index lists every recorded decision with its status and date and links each record, and superseded records link their successors.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `docs/*.md`, `.github/CONTRIBUTING.md` · Src: [7]
 
 ## 4. Changelogs
 
@@ -88,13 +91,6 @@ The professional bar is documentation that a new contributor can follow without 
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/CONTRIBUTING.md`, `configs/commitlint/**` · Src: [6]
 - **[DOCS-PR-EXPECTATIONS-CONSISTENT] PR expectations are stated and consistent** — The contributing guide and the pull request template agree on pull request size, description, linked issue and evidence, including screenshots and an accessibility note for UI changes.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `.github/CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md` · Src: [3]
-
-## 7. Platinum aims
-
-- **[DOCS-AIM-DOCS-ORGANIZED-BY-READER-NEED] Docs organized by reader need** — Each maintained doc serves one documentation mode (tutorial, how-to guide, reference or explanation) and none mixes modes within a single section.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: low · Look: `docs/*.md`, `README.md` · Src: [9]
-- **[DOCS-AIM-DECISION-INDEX-NAVIGABLE] Decisions are listed in one navigable index** — A single index lists every recorded decision with its status and date and links each record, and superseded records link their successors.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `docs/*.md`, `.github/CONTRIBUTING.md` · Src: [7]
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 Whether every user-facing surface of the Goat It quiz game works correctly in every supported locale under the documented locale strategy: translation completeness and parity, no hardcoded copy, message design, locale-aware formatting and sorting, `lang`/`dir` declaration, cookie-based locale negotiation and persistence, the language switcher, message loading, layout resilience to text expansion, translation quality, and localized content, manifest, offline and error-page texts. It also covers the i18n tests that guard all of these.
 
-The professional bar is that all locales stay in lockstep with the source locale, no user-visible text is literal or assembled from fragments, formatting follows the active locale, the server and the client resolve the same locale from an explicit user choice, and the guarding tests fail the pipeline on any drift. Platinum aims (section 14) add proactive layout and plural-coverage targets beyond conformance; they never count toward the conformance grade.
+The professional bar is that all locales stay in lockstep with the source locale, no user-visible text is literal or assembled from fragments, formatting follows the active locale, the server and the client resolve the same locale from an explicit user choice, and the guarding tests fail the pipeline on any drift.
 
 **Decision doc:** `docs/i18n.md` (section `## GOAT audit decisions`).
 
@@ -23,7 +23,6 @@ The professional bar is that all locales stay in lockstep with the source locale
 - [11. Translation quality](#11-translation-quality)
 - [12. Localized content](#12-localized-content)
 - [13. i18n testing](#13-i18n-testing)
-- [14. Platinum aims](#14-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Completeness and parity
@@ -36,8 +35,8 @@ The professional bar is that all locales stay in lockstep with the source locale
   Evidence: `command` · Diff: ✗ · Core: ✓ · Severity: high · Look: `app/i18n/locales/**` · Src: [5]
 - **[I18N-NO-UNTRANSLATED-COPIES] Prose is translated in every locale** — Every key whose source value is prose has a different value in every other locale, except entries on the documented allowlist of brand names, proper nouns, code-like tokens and format-only keys.
   Evidence: `command` · Diff: ✗ · Severity: high · Look: `app/i18n/locales/**` · Src: [5], project: docs/i18n.md
-- **[I18N-PLACEHOLDER-PARITY] Placeholders match across locales per key** — For each key, the multisets of named placeholders, list placeholders, linked-message references and plural branches are identical in all locales.
-  Evidence: `command` · Diff: ✗ · Core: ✓ · Severity: high · Look: `app/i18n/locales/**` · Src: [12]
+- **[I18N-PLACEHOLDER-PARITY] Placeholders match across locales per key** — For each key, the multisets of named placeholders, list placeholders and linked-message references are identical in all locales, and each locale's plural branches follow that locale's CLDR plural rules.
+  Evidence: `command` · Diff: ✗ · Core: ✓ · Severity: high · Look: `app/i18n/locales/**` · Src: [12], [7]
 - **[I18N-CALLSITES-SUPPLY-PLACEHOLDERS] Call sites supply every placeholder** — Every translation call passes a value for each placeholder of its message and passes no named parameter the message does not use.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `app/**/*.vue`, `app/composables/**/*.ts` · Src: [12]
 - **[I18N-PLURAL-CLDR-FORMS] Plural forms follow CLDR** — Every pluralized key renders the CLDR-correct form at 0, 1 and 2 in each locale; keys that can receive multiples of 1,000,000 also carry the CLDR `many` branch where the locale has one, or the code documents a floor that makes such counts unreachable (verified: vue-i18n 11.4).
@@ -51,8 +50,8 @@ The professional bar is that all locales stay in lockstep with the source locale
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/**/*.vue`, `app/App.vue` · Src: [1], [29], project: AGENTS.md
 - **[I18N-SCRIPT-COPY-KEYED] Script-produced copy is keyed** — Composables, utilities and constants that produce user-visible text return translation keys or call the translation API, and contain no literal prose in any language.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/composables/**/*.ts`, `app/utils/**/*.ts`, `app/**/*.constants.ts` · Src: [1], project: AGENTS.md
-- **[I18N-HEAD-META-FOLLOWS-LOCALE] Head metadata follows a locale switch** — Head, SEO-meta and structured-data values that carry translated text are reactive, so a client-side switch updates the title, meta descriptions and JSON-LD text, and the page's `inLanguage` uses the active locale's BCP 47 tag.
-  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/App.vue`, `app/pages/**/*.vue` · Src: [17]
+- **[I18N-HEAD-META-FOLLOWS-LOCALE] Head metadata follows a locale switch** — Head and SEO meta values that carry translated text are reactive, so a client-side switch updates the title and meta descriptions, and the page's `inLanguage` uses the active locale's BCP 47 tag; structured-data text follows the documented schema reactivity decision in docs/seo.md.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/App.vue`, `app/pages/**/*.vue` · Src: [17], project: docs/seo.md §3
 - **[I18N-SERVER-ERRORS-KEYED] Server-surfaced errors are keyed** — The UI never displays upstream or server status-message prose; upstream error codes resolve to translation keys present in every locale, with an HTTP-status fallback key when no code is present.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `server/utils/goat-it-api/helpers/goat-it-api-error/**`, `app/i18n/locales/*/errors.json`, `app/composables/**/*.ts` · Src: [20], project: docs/security.md
 - **[I18N-UI-LIBRARY-FOLLOWS-LOCALE] UI library strings follow the active locale** — The UI library's built-in labels and component date formats follow the active locale, either by inheriting it from the i18n module or through a reactive binding, and are never frozen to one language by a static value (verified: @nuxt/ui 4.12).
@@ -141,6 +140,8 @@ The professional bar is that all locales stay in lockstep with the source locale
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [27], [5], project: docs/i18n.md
 - **[I18N-FONT-COVERS-GLYPHS] The font covers every locale's glyphs** — The font-face character ranges cover every character used in the locale files and in the content, including accented letters, guillemets, the euro sign, ellipsis, the no-break space and the narrow no-break space; no fallback-font glyph appears mid-word.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/assets/css/fonts.css`, `public/fonts/**`, `app/i18n/locales/**` · Src: [1]
+- **[I18N-AIM-PSEUDO-LOCALE-CHECK] Pseudo-localized layout check runs automatically** — An automated check renders the key pages with an expanded pseudo-localized locale and fails on overflow, clipping or overlap, so layout resilience to text expansion is verified on every change rather than by sampling.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `tests/acceptance/**`, `configs/**` · Src: [27], [5]
 
 ## 11. Translation quality
 
@@ -161,7 +162,7 @@ The professional bar is that all locales stay in lockstep with the source locale
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `content/**` · Src: [34], [17]
 - **[I18N-CONTENT-FALLBACK-SAFETY-NET] Missing content falls back to the default locale** — When a locale's content entry is missing, the page falls back to the default-locale entry and never renders an empty page or a raw error.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/pages/**/*.vue` · Src: [34]
-- **[I18N-MANIFEST-TEXTS-LOCALIZED] Manifest texts come from translations and are localized** — The web app manifest takes its name, description and shortcut labels from the default locale's translation files, never literals, sets its language, and exposes them localized for every supported locale or serves a per-locale manifest.
+- **[I18N-MANIFEST-TEXTS-LOCALIZED] Manifest texts come from translations and are localized** — The web app manifest takes its name, description and shortcut labels from the default locale's translation files, never literals, and sets its language; a single default-locale manifest or a per-locale manifest is the documented strategy.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `shared/utils/helpers/pwa/manifest/**`, `nuxt.config.ts` · Src: [30], project: docs/pwa.md §1
 - **[I18N-OFFLINE-PAGE-LOCALIZED] Offline page copy is localized** — The offline page renders only offline-namespace keys and is prerendered in the build default locale, and the build-time and runtime default locales match.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/pages/offline/**`, `app/i18n/locales/*/offline.json`, `nuxt.config.ts` · Src: project: docs/pwa.md §3
@@ -170,7 +171,7 @@ The professional bar is that all locales stay in lockstep with the source locale
 
 ## 13. i18n testing
 
-- **[I18N-PARITY-SPECS-DEEP] Parity specs cover every namespace and more than keys** — Every locale namespace has a translation spec that asserts, for all supported locales, placeholder multisets, plural branch counts, non-empty values and absence of untranslated source copies, not only equality of sorted key sets.
+- **[I18N-PARITY-SPECS-DEEP] Parity specs cover every namespace and more than keys** — Every locale namespace has a translation spec that asserts, for all supported locales, placeholder multisets, plural categories/branches valid for each locale's CLDR rules, non-empty values and absence of untranslated source copies, not only equality of sorted key sets.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/i18n/specs/*.translations.spec.ts` · Src: [7], [8], project: docs/unit-testing.md §6.11
 - **[I18N-PARITY-SPECS-GATE-CI] Parity specs gate CI** — Translation specs run in a test project included in the CI unit-test run with no skipped or todo cases, so a new source-locale key without its translations fails the pipeline.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `configs/vitest/**`, `app/i18n/specs/*.translations.spec.ts` · Src: [5], project: docs/unit-testing.md §6.11
@@ -182,13 +183,8 @@ The professional bar is that all locales stay in lockstep with the source locale
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `tests/acceptance/features/**/*.feature` · Src: [19]
 - **[I18N-ACCEPTANCE-NO-AUTO-SWITCH] Acceptance covers no auto-switch on first visit** — An acceptance scenario with a supported non-default browser language and no cookie asserts that the page renders in the default locale and shows only the dismissible suggestion.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `tests/acceptance/features/locale-suggestion/*.feature` · Src: [16], [28]
-
-## 14. Platinum aims
-
-- **[I18N-AIM-PSEUDO-LOCALE-CHECK] Pseudo-localized layout check runs automatically** — An automated check renders the key pages with an expanded pseudo-localized locale and fails on overflow, clipping or overlap, so layout resilience to text expansion is verified on every change rather than by sampling.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `tests/acceptance/**`, `configs/**` · Src: [27], [5]
 - **[I18N-AIM-PLURAL-CATEGORY-TESTS] Every plural category is exercised per locale** — The parity specs exercise every CLDR plural category of each locale with a representative count and assert the rendered form, not only the number of branches.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `app/i18n/specs/*.translations.spec.ts` · Src: [7], [8]
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/i18n/specs/*.translations.spec.ts` · Src: [7], [8]
 
 ## Sources
 

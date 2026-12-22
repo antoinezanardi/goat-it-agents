@@ -2,7 +2,7 @@
 
 How the web game behaves when a hop is slow, failing, cancelled or overloaded: timeouts and the end-to-end budget from the browser through the Nitro proxy to the Goat It API, method-aware retries and backoff, cooperative cancellation and the latest-wins async lanes, graceful degradation (a failure is never rendered as empty data or success), bounded collections and caps at every boundary, upstream contract compatibility with the shared schemas package, and capacity under load.
 
-The professional bar is a bounded, observable request path: every hop has a documented timeout inside a written end-to-end budget, only one layer retries idempotent calls, superseded work is silent, failures never masquerade as success, every boundary is capped, upstream drift is detected rather than absorbed, and overload sheds load instead of crashing. Platinum aims (section 8) add automated drills, retry budgets and repeatable load baselines beyond conformance; they never count toward the conformance grade.
+The professional bar is a bounded, observable request path: every hop has a documented timeout inside a written end-to-end budget, only one layer retries idempotent calls, superseded work is silent, failures never masquerade as success, every boundary is capped, upstream drift is detected rather than absorbed, and overload sheds load instead of crashing.
 
 **Decision doc:** `docs/operations.md` (section `## GOAT audit decisions`).
 
@@ -17,7 +17,6 @@ The professional bar is a bounded, observable request path: every hop has a docu
 - [5. Limits at boundaries](#5-limits-at-boundaries)
 - [6. Upstream contract compatibility](#6-upstream-contract-compatibility)
 - [7. Capacity & load](#7-capacity--load)
-- [8. Platinum aims](#8-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Timeouts & end-to-end budget
@@ -28,8 +27,8 @@ The professional bar is a bounded, observable request path: every hop has a docu
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `app/stores/**`, `app/composables/**` · Src: [1], project: docs/architecture.md §4.4
 - **[REL-ASYNC-DATA-EXPLICIT-TIMEOUT] Data-fetching composables set a timeout** — Every network fetch made through the Nuxt data-fetching composables passes an explicit timeout, because the option defaults to no timeout and its expiry aborts the handler signal (verified: nuxt 4.6).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/pages/**/*.vue`, `app/composables/**` · Src: [9], [10]
-- **[REL-UPSTREAM-TIMEOUT-SIGNAL] Upstream timeout is carried by the signal** — Every proxy-to-upstream call applies its timeout through the request signal composed with the disconnect signal, and no call combines the fetch client's timeout option with a signal, because the client ignores the timeout when a signal is present (verified: ofetch 1.5).
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `server/utils/goat-it-api/helpers/goat-it-api-fetch-options/**`, `server/api/goat-it-api/**` · Src: [13], project: docs/security.md
+- **[REL-UPSTREAM-TIMEOUT-SIGNAL] Upstream timeout is carried by the signal** — Every proxy-to-upstream call applies its timeout through the request signal composed with the disconnect signal, and no call combines the fetch client's timeout option with a signal, because the client ignores the timeout when a signal is present (verified: ofetch 1.5.1).
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `server/utils/goat-it-api/helpers/goat-it-api-fetch-options/**`, `server/api/goat-it-api/**` · Src: [13], [15], project: docs/security.md
 - **[REL-END-TO-END-BUDGET-ARITHMETIC] End-to-end budget arithmetic is written down** — The client timeout exceeds the proxy worst case (one upstream signal created per inbound request and shared by every attempt and retry delay) plus proxy overhead, and the documented arithmetic matches the configured values.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `docs/security.md`, `server/utils/goat-it-api/helpers/goat-it-api-fetch-options/**` · Src: [1], [3], project: docs/security.md
 - **[REL-SSR-FETCHES-BOUNDED] SSR fetches are bounded by the client budget** — Data fetched during server-side rendering runs under a timeout no longer than the client budget, so a slow upstream cannot hold a rendered document beyond that budget, because Nuxt waits for server-side data handlers before rendering (verified: nuxt 4.6).
@@ -39,18 +38,20 @@ The professional bar is a bounded, observable request path: every hop has a docu
 
 ## 2. Retries & backoff
 
-- **[REL-IDEMPOTENT-ONLY-RETRIES] Only idempotent calls retry** — Only idempotent-method upstream calls (GET and HEAD) retry, and every other method resolves to zero retries, because a custom retry value makes the fetch client retry every method (verified: ofetch 1.5).
+- **[REL-IDEMPOTENT-ONLY-RETRIES] Only idempotent calls retry** — Only idempotent-method upstream calls (GET and HEAD) retry, and every other method resolves to zero retries, because a custom retry value makes the fetch client retry every method (verified: ofetch 1.5.1).
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `server/utils/goat-it-api/helpers/goat-it-api-fetch-options/**` · Src: [2], [13], project: docs/security.md
 - **[REL-RETRY-POLICY-REAL-METHOD] Retry policy follows the method actually sent** — Every proxy handler derives the retry policy and the upstream call from the same method value, so the policy cannot diverge from the method sent.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `server/api/goat-it-api/**` · Src: [2], project: docs/security.md
-- **[REL-NO-RETRY-AMPLIFICATION] Only one layer retries a hop** — Browser calls to the proxy disable client-side retries, because the fetch client retries GET once by default and stacks with the proxy retries (verified: ofetch 1.5); otherwise the stacked attempt count per user action is a documented decision.
+- **[REL-NO-RETRY-AMPLIFICATION] Only one layer retries a hop** — Browser calls to the proxy disable client-side retries, because the fetch client retries GET once by default and stacks with the proxy retries (verified: ofetch 1.5.1); otherwise the stacked attempt count per user action is a documented decision.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/repositories/goat-it-api/**`, `app/stores/**` · Src: [1], [3], [13]
-- **[REL-BACKOFF-WITH-JITTER] Retry delays back off** — Retry delays are non-zero and grow between attempts with randomized jitter, or a fixed delay is a documented choice bounded by the retry count, because the fetch client's default retry delay is zero (verified: ofetch 1.5).
+- **[REL-BACKOFF-WITH-JITTER] Retry delays back off** — Retry delays are non-zero and grow between attempts with randomized jitter, or a fixed delay is a documented choice bounded by the retry count, because the fetch client's default retry delay is zero (verified: ofetch 1.5.1).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/utils/goat-it-api/goat-it-api.constants.ts` · Src: [1], [3], [13]
-- **[REL-RETRY-PREDICATE-TRANSIENT-ONLY] Retries fire only on transient failures** — Retries fire only on network errors and transient statuses, other client errors and schema contract failures are terminal, and an upstream rate-limit answer is never retried before its Retry-After delay, because the fetch client's default retry statuses include conflict and rate-limit answers (verified: ofetch 1.5).
+- **[REL-RETRY-PREDICATE-TRANSIENT-ONLY] Retries fire only on transient failures** — Retries fire only on network errors and transient statuses, other client errors and schema contract failures are terminal, and an upstream rate-limit answer is never retried before its Retry-After delay, because the fetch client's default retry statuses include conflict and rate-limit answers (verified: ofetch 1.5.1).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/utils/goat-it-api/helpers/goat-it-api-fetch-options/**` · Src: [1], [4], [13]
 - **[REL-NO-RETRY-AFTER-ABORT] Aborted calls are not retried** — Calls aborted by a client disconnect, a superseding request or a timeout settle immediately, and no retry starts a new attempt on an already-aborted signal.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/utils/goat-it-api/helpers/goat-it-api-fetch-options/**`, `app/composables/core/useAsyncAction/**` · Src: [3], [4]
+- **[REL-AIM-RETRY-BUDGET] Retries are capped by a shared retry budget** — Beyond the per-request retry count, the proxy limits retries across requests with a shared budget, so a persistent upstream failure cannot multiply load by the per-request attempt count.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `server/utils/goat-it-api/**` · Src: [1], [3]
 
 ## 3. Cancellation & latest-wins
 
@@ -129,18 +130,13 @@ The professional bar is a bounded, observable request path: every hop has a docu
 - **[REL-LOAD-TEST-BREAKING-POINT] Load has been tested to the breaking point** — Server-rendered pages and the proxy routes have been load-tested to their breaking point on the production host size, and the sustainable request rate, p95 latency and failure mode are recorded.
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [3], [6]
 - **[REL-OVERLOAD-SHEDS-LOAD] Overload sheds load** — At the documented overload factor over expected peak traffic the app answers 429 or 503 and recovers when load drops, without a crash or restart loop.
-  Evidence: `runtime` · Diff: ✗ · Severity: high · Src: [3], [5], project: docs/operations.md
+  Evidence: `manual` · Diff: ✗ · Severity: high · Src: [3], [5], project: docs/operations.md
 - **[REL-SOAK-STABILITY] Latency and errors stay flat under soak** — A session of at least the documented soak duration at steady load keeps latency and error rate flat, with no unbounded growth of prefetch buffers or history.
-  Evidence: `runtime` · Diff: ✗ · Severity: medium · Src: [3], [6], project: docs/operations.md
+  Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [3], [6], project: docs/operations.md
 - **[REL-UPSTREAM-QUOTA-HEADROOM] Upstream quota has headroom** — Peak proxy request rate times upstream attempts per request times instance count stays below the Goat It API quota or rate limit, and the figure is written down.
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [6], [8]
-
-## 8. Platinum aims
-
-- **[REL-AIM-RETRY-BUDGET] Retries are capped by a shared retry budget** — Beyond the per-request retry count, the proxy limits retries across requests with a shared budget, so a persistent upstream failure cannot multiply load by the per-request attempt count.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `server/utils/goat-it-api/**` · Src: [1], [3]
 - **[REL-AIM-LOAD-BASELINE-REPEATABLE] Capacity baseline is compared after changes** — The sustainable request rate recorded by the load test is re-measured after changes to the request path and compared with the recorded baseline, so capacity regressions are detected.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: low · Src: [3], [6]
+  Evidence: `manual` · Diff: ✗ · Severity: low · Src: [3], [6]
 
 ## Sources
 
@@ -155,5 +151,6 @@ The professional bar is a bounded, observable request path: every hop has a docu
 [9] Nuxt 4.x — useAsyncData API — https://nuxt.com/docs/4.x/api/composables/use-async-data — fetched 2026-10-31 (nuxt 4.6, docs v4.6)
 [10] Nuxt 4.x — useFetch API — https://nuxt.com/docs/4.x/api/composables/use-fetch — fetched 2026-10-31 (nuxt 4.6, docs v4.6)
 [12] Nuxt 4.x — Error Handling — https://nuxt.com/docs/4.x/getting-started/error-handling — fetched 2026-10-31 (nuxt 4.6)
-[13] ofetch v1 — README (retry, retryDelay, timeout defaults) — https://github.com/unjs/ofetch/blob/v1/README.md — fetched 2026-10-31 (library ofetch 1.5)
+[13] ofetch v1 — README (retry, retryDelay, timeout defaults) — https://github.com/unjs/ofetch/blob/v1/README.md — fetched 2026-10-31 (library ofetch 1.5.1)
 [14] Zod — Defining schemas (objects, `.extend()`, `.catch()`) — https://github.com/colinhacks/zod/blob/v4.6.5/packages/docs/content/api.mdx — fetched 2026-10-31 (docs v4.6, library zod 4.6)
+[15] ofetch 1.5.1 source — request timeout guard — https://github.com/unjs/ofetch/blob/1a4ce48ea02c6ddbe6abd1f39aea2dfc0631f487/src/fetch.ts#L179-L191 — fetched 2026-12-22 (library ofetch 1.5.1; source/dist verified)

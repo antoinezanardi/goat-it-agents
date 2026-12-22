@@ -58,7 +58,7 @@ The professional bar: every failure is detected, attributed and actionable throu
 - **[OPS-UNKNOWN-ERRORS-LOGGED-REDACTED] Unknown errors are logged and tracked without raw messages** — Every unknown `500` is logged server-side with a non-request-derived error identity and frame lines when present before the generic response is sent, and reported as a redacted event to the privacy-reviewed error tracker; the raw message, its string form and the stack header never appear in the log or event.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/app/filters/global-exception/**` · Src: [9], project: docs/security.md
 - **[OPS-ERROR-TRACKER-5XX-ALERTS-PRIVACY-ALLOWLIST] Error tracking raises 5xx spike alerts under the privacy allow-list** — An error-tracking service is configured with `5xx` spike alerts, and the tracker enforces the PII-scrubbing allow-list owned by the privacy guide. Manual verification: the maintainer confirms via an exported tracker alert/PII configuration or a recorded check against the tracker; repository files alone prove only client wiring and documented policy.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: high · Look: `package.json`, `src/app/app.module.ts`, `docs/security.md`, `docs/privacy.md` · Src: [2], [5], project: docs/security.md
+  Evidence: `manual` · Diff: ✗ · Severity: high · Look: `package.json`, `src/app/app.module.ts`, `docs/security.md`, `docs/privacy.md` · Src: [2], [5], project: docs/security.md
 - **[OPS-ERROR-LOGS-ATTRIBUTED-NO-RAW-MESSAGES] Error logs attribute failures without raw messages** — Every server-side error log carries a non-request-derived error identity and the route pattern, and adds frame location only when the error carries a stack. A non-error throw logs only the fixed error class and route pattern with no frame location, and no error log includes the raw message, so failures can be counted and attributed by type when logs are aggregated.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `src/app/filters/global-exception/**`, `src/infrastructure/database/**` · Src: [9], [8]
 - **[OPS-UPTIME-MONITOR-INVENTORY-DOCUMENTED] Uptime monitor inventory is documented** — The operations guide documents the external uptime monitor inventory for every environment, including probe method, URL, expected result and cadence.
@@ -66,7 +66,7 @@ The professional bar: every failure is detected, attributed and actionable throu
 - **[OPS-MONITOR-ASSERTIONS-READINESS-RESPONSE] Monitor assertions match the readiness response** — The documented monitor asserts HTTP `200` plus the documented body keyword on the readiness endpoint, never an open port, and the asserted keyword matches what the readiness endpoint actually returns.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md`, `src/infrastructure/api/health/**` · Src: [1], [11], project: docs/operations.md
 - **[OPS-NUMERIC-SLOS-OWNER-ERROR-BUDGET] Numeric SLOs have an owner and an error budget** — The operations guide states numeric SLO targets with an owner and an error-budget policy.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: medium · Look: `docs/operations.md` · Src: [3], [4], project: docs/operations.md
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md` · Src: [3], [4], project: docs/operations.md
 
 ## 4. Runbooks & post-deploy verification
 
@@ -82,8 +82,8 @@ The professional bar: every failure is detected, attributed and actionable throu
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/deploy-*.yml`, `docs/operations.md` · Src: [1], project: docs/operations.md
 - **[OPS-FAILURE-MODE-MATRIX-BEHAVIOUR-DETECTION] Failure-mode matrix names expected behaviour and detection** — The operations guide states, for each documented failure mode, the expected system behaviour and the monitor, alert or log line that detects it.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `docs/operations.md` · Src: [5], [2], project: docs/operations.md
-- **[OPS-FAILED-POST-DEPLOY-GATE-AUTO-ROLLBACK] Failed post-deploy gates roll back automatically** — A failed post-deploy gate redeploys the previous image tag without manual intervention, and the workflow records the recovered version.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: high · Look: `.github/workflows/deploy-*.yml`, `.github/actions/deploy/**`, `docs/operations.md` · Src: [7], project: docs/operations.md
+- **[OPS-FAILED-POST-DEPLOY-GATE-AUTO-ROLLBACK] Failed post-deploy gates roll back automatically** — A failed post-deploy gate in the infra broker redeploys the previous image tag without manual intervention, and the workflow records the recovered version from the broker summary.
+  Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/deploy-*.yml`, `.github/actions/report-deployment/**`, `docs/operations.md` · Src: [7], project: docs/operations.md
 
 ## 5. Docker & database operational checks
 

@@ -2,9 +2,9 @@
 
 Interaction quality of the Goat It web game: the heuristic gates that keep every async action observable, the loading/empty/error/partial/offline/terminal state matrix, feedback and response-time thresholds, error-message UX, user control across overlays and navigation, design-system consistency (semantic tokens, component variants, pointer cursor), responsive and touch comfort on small viewports, motion duration and easing, readability, onboarding and discoverability, microcopy, perceived performance, and the Laws of UX as concrete checks. Criteria state outcomes that survive product growth: they name no single component, screen or feature as the only acceptable implementation. Contrast, reduced-motion implementation and WCAG target-size conformance are audited under A11Y; this file audits the interaction decisions those mechanics serve.
 
-The professional bar is observable, recoverable and consistent interaction, backed by published usability heuristics. Platinum aims (`Target: reach`) go beyond that bar (a documented usability-test protocol and centralized motion tokens) and are reported separately from the conformance checks.
+The professional bar is observable, recoverable and consistent interaction, backed by published usability heuristics.
 
-**Decision doc:** `docs/ux.md` (planned new doc, section `## GOAT audit decisions`; scope: game vocabulary, state matrix surfaces, toast policy, design tokens and colour roles, supported viewport sweep, motion bands). **Diff triggers:** see the category index in `audit/index.md`.
+**Decision doc:** `docs/ux.md` (section `## GOAT audit decisions`; scope: game vocabulary, state matrix surfaces, toast policy, design tokens and colour roles, supported viewport sweep, motion bands). **Diff triggers:** see the category index in `audit/index.md`.
 
 **Not in this category:** contrast, reduced motion, WCAG target size and focus mechanics → A11Y · terminology across locales, register, plurals and raw translation keys → I18N · Core Web Vitals metrics and bundle weight → PERF · game state-machine correctness and terminal-state derivation → LOGIC · safe-area insets and hover-capability CSS gating → PWA · retry policy and error status mapping → REL · consent and stored personal data → PRIV
 
@@ -23,12 +23,11 @@ The professional bar is observable, recoverable and consistent interaction, back
 - [11. Microcopy](#11-microcopy)
 - [12. Perceived performance](#12-perceived-performance)
 - [13. Laws of UX](#13-laws-of-ux)
-- [14. Platinum aims](#14-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Heuristics
 
-- **[UX-NO-SILENT-ASYNC-ACTION] Async actions are never silent** — Every fetch, mutation and restart renders a pending indication, then a success, empty/end or error outcome, within 1 s of the trigger, and no wait state is unlabelled.
+- **[UX-NO-SILENT-ASYNC-ACTION] Async actions are never silent** — Every fetch, mutation or restart renders a pending indication within 1 s of the trigger, then renders its success, empty/end or error outcome when the operation settles, and no wait state is unlabelled.
   Evidence: `runtime` · Diff: ✗ · Core: ✓ · Severity: high · Src: [1], [2], [6], project: docs/ux.md
 - **[UX-DOMAIN-LANGUAGE-ONLY] Rendered copy uses domain language only** — Rendered UI copy uses the documented game vocabulary, and no API, HTTP or storage term appears as user copy.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/i18n/locales/fr/**`, `app/components/domain/game/**` · Src: [1], [2], project: docs/ux.md
@@ -139,6 +138,8 @@ The professional bar is observable, recoverable and consistent interaction, back
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/components/domain/game/GamePlaying/**`, `app/composables/domain/useQuestionCardHighlight/**` · Src: [9]
 - **[UX-NO-AUTO-FORWARDING-OR-SCROLL-JACKING] No auto-forwarding or scroll-jacking** — No screen auto-advances content, hijacks scroll or plays sudden full-screen movement, and every large motion is triggered by a user action.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/components/domain/game/**`, `app/pages/**/*.vue`, `app/assets/css/**` · Src: [9], [21]
+- **[UX-MOTION-TOKENS-CENTRALIZED] Motion durations and easings are shared tokens** — Motion durations and easing curves are defined once as shared tokens and consumed by every transition, with no per-component duration or easing literal.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/assets/css/transitions.css`, `app/assets/css/**` · Src: [9], project: docs/ux.md
 
 ## 9. Readability
 
@@ -172,13 +173,8 @@ The professional bar is observable, recoverable and consistent interaction, back
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/pages/index/**`, `app/components/domain/home/**`, `app/components/domain/game/GameQuestionsFiltersModalContent/**` · Src: [12]
 - **[UX-CHOICE-OVERLOAD-GUARD] Long option lists guard against choice overload** — A long option list stays manageable through search or grouping, shows the current selection count and offers an explicit reset, so it never becomes an ungrouped wall of options.
   Evidence: `runtime` · Diff: ✗ · Severity: low · Src: [15]
-
-## 14. Platinum aims
-
 - **[UX-USABILITY-TEST-PROTOCOL] A usability evaluation protocol is documented and run** — The decision doc defines a usability evaluation protocol for the start-to-answer journey (tasks, evaluation against the documented heuristics, recorded outcomes and findings), run at the documented cadence.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: low · Src: [1], [2], project: docs/ux.md
-- **[UX-MOTION-TOKENS-CENTRALIZED] Motion durations and easings are shared tokens** — Motion durations and easing curves are defined once as shared tokens and consumed by every transition, with no per-component duration or easing literal.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `app/assets/css/transitions.css`, `app/assets/css/**` · Src: [9], project: docs/ux.md
+  Evidence: `manual` · Diff: ✗ · Severity: low · Src: [1], [2], project: docs/ux.md
 
 ## Sources
 

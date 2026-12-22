@@ -2,9 +2,9 @@
 
 Correctness of the Goat It game domain: the question feed (random batches, prefetch, exclusion list, restart on filter change), the derived game page state machine and its terminal states, game settings and filters, the theme catalog, locale switches during play, the persisted preference cookies, and the agreement between client constants, shared schemas, server mappers and the upstream schema contract. Checks also verify that the product rules and the release notes describe what the code actually does.
 
-The bar is that the game never shows a wrong, stale, duplicated or hollow state, never loses or restores questions across async races, and never throws on corrupted persisted data. Platinum aims raise the bar from documented and statically verified to versioned persisted data, runtime-proven state transitions and a consistency gate between rules, release notes and behavior.
+The bar is that the game never shows a wrong, stale, duplicated or hollow state, never loses or restores questions across async races, and never throws on corrupted persisted data.
 
-**Decision doc:** `docs/game-logic.md` (planned new doc; section `## GOAT audit decisions`; the product rules in `content/*/rules.md` are the product-rule source). **Not in this category:** timeouts, retries, cancellation primitive, proxy limit clamping, upstream DTO strictness and generic resilience → REL · error copy, toasts, empty/terminal screen presentation → UX · store layering, mutation boundary, file placement → ARCH · translation completeness and locale routing → I18N · cookie flags, consent and stored personal data → PRIV · cookie security attributes → SEC · test coverage of flows → TEST. **Diff triggers:** see the category index in `audit/index.md`.
+**Decision doc:** `docs/game-logic.md` (section `## GOAT audit decisions`; the product rules in `content/*/rules.md` are the product-rule source). **Not in this category:** timeouts, retries, cancellation primitive, proxy limit clamping, upstream DTO strictness and generic resilience → REL · error copy, toasts, empty/terminal screen presentation → UX · store layering, mutation boundary, file placement → ARCH · translation completeness and locale routing → I18N · cookie flags, consent and stored personal data → PRIV · cookie security attributes → SEC · test coverage of flows → TEST. **Diff triggers:** see the category index in `audit/index.md`.
 
 ## Contents
 
@@ -15,7 +15,6 @@ The bar is that the game never shows a wrong, stale, duplicated or hollow state,
 - [5. Persisted-state evolution](#5-persisted-state-evolution)
 - [6. Client/server agreement](#6-clientserver-agreement)
 - [7. Locale and settings changes mid-flow](#7-locale-and-settings-changes-mid-flow)
-- [8. Platinum aims](#8-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Conformance to rules, specs and changelog claims
@@ -49,6 +48,8 @@ The bar is that the game never shows a wrong, stale, duplicated or hollow state,
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/utils/domain/game/helpers/game-state/**`, `app/composables/domain/useGameTutorialInvitation/**`, `app/composables/domain/useGameTutorial/**`, `app/composables/domain/useGameLeaveConfirmation/**` · Src: project: docs/architecture.md §4.5
 - **[LOGIC-NAVIGATION-WITHIN-BUFFER] Navigation stays within the buffer** — Advancing does nothing in game over, going back does nothing at the first question, the current index never leaves the buffer bounds, and the route-leave confirmation applies only while the state is playing, read at navigation time.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/composables/domain/useGame/**`, `app/composables/domain/useGameLeaveConfirmation/**` · Src: [6]
+- **[LOGIC-TERMINAL-TRANSITIONS-RUNTIME-PROVEN] Terminal states offer a verified way forward** — Every documented terminal state offers a visible next step, a recovery action or an exit, and activating it in a running game against forced upstream responses ends in the playing state or the documented exit destination.
+  Evidence: `runtime` · Diff: ✗ · Severity: medium · Src: [7], [9]
 
 ## 3. Async ordering and races
 
@@ -98,6 +99,8 @@ The bar is that the game never shows a wrong, stale, duplicated or hollow state,
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/stores/domain/game-settings/**`, `app/composables/domain/useGameSettingsCookie/**` · Src: [5], project: docs/game-logic.md
 - **[LOGIC-CHANGELOG-STATE-ANNOUNCED-ONCE] Changelog state is announced once and stays monotonic** — The changelog state is set to the latest version without a notification on a first visit, each new version is announced once, the unread indicator stays until the changelog is opened, and an invalid stored state is treated as a first visit.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/composables/domain/useChangelog/**`, `app/composables/domain/useChangelogCookie/**` · Src: project: content/fr/changelog/1.10.0.md
+- **[LOGIC-PERSISTED-SHAPES-EXPLICITLY-VERSIONED] Persisted shapes are validated by version** — Every persisted preference object is validated by a schema that discriminates on its explicit version, so every earlier version still parses and migrates to the current shape (verified: zod 4.6).
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/stores/domain/game-settings/**`, `app/composables/domain/useChangelogCookie/**` · Src: [5], project: docs/game-logic.md
 
 ## 6. Client/server agreement
 
@@ -118,13 +121,6 @@ The bar is that the game never shows a wrong, stale, duplicated or hollow state,
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/App.vue`, `app/stores/domain/question-theme/**`, `app/composables/domain/useGameSettingsSync/**` · Src: [3], [4]
 - **[LOGIC-APPLY-FILTERS-KEEPS-CURRENT-QUESTION] Applying filters keeps the current question** — Applying new settings or filters, including a reset from the empty-filters screen, keeps the displayed question and changes only the upcoming questions.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/composables/domain/useGameQuestionFeed/**`, `app/composables/domain/useGame/**`, `app/composables/domain/useGameFiltersModal/**` · Src: project: content/fr/changelog/1.10.0.md, project: docs/game-logic.md
-
-## 8. Platinum aims
-
-- **[LOGIC-TERMINAL-TRANSITIONS-RUNTIME-PROVEN] Terminal states offer a verified way forward** — Every documented terminal state offers a visible next step, a recovery action or an exit, and activating it in a running game against forced upstream responses ends in the playing state or the documented exit destination.
-  Evidence: `runtime` · Diff: ✗ · Target: reach · Severity: medium · Src: [7], [9]
-- **[LOGIC-PERSISTED-SHAPES-EXPLICITLY-VERSIONED] Persisted shapes are validated by version** — Every persisted preference object is validated by a schema that discriminates on its explicit version, so every earlier version still parses and migrates to the current shape (verified: zod 4.6).
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `app/stores/domain/game-settings/**`, `app/composables/domain/useChangelogCookie/**` · Src: [5], project: docs/game-logic.md
 
 ## Sources
 

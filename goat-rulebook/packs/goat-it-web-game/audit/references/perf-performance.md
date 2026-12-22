@@ -2,9 +2,9 @@
 
 Loading, rendering and runtime performance of the Goat It web game across its server-rendered pages: Core Web Vitals budgets and measurement, client JavaScript and CSS cost (route chunks, lazy components and hydration, scoped heavy libraries and the in-browser content database), fonts, images, SSR payload size and Vue reactivity cost, interaction responsiveness and animation, HTTP caching and compression of served assets, back/forward cache eligibility, server response time, memory growth during long game sessions, and web sustainability.
 
-The professional bar is a fast, stable and responsive game on mid-range mobile devices: measured against the documented budgets in the lab and in the field, guarded in CI against regressions, and free of avoidable client cost. Platinum aims (section 12) add field-diagnostics and sustainability targets beyond conformance; they never count toward the conformance grade.
+The professional bar is a fast, stable and responsive game on mid-range mobile devices: measured against the documented budgets in the lab and in the field, guarded in CI against regressions, and free of avoidable client cost.
 
-**Decision doc:** `docs/performance.md` (planned new doc, section `## GOAT audit decisions`: budgets, measured pages, interaction scenarios, sustainability goals).
+**Decision doc:** `docs/performance.md` (section `## GOAT audit decisions`: budgets, measured pages, interaction scenarios, sustainability goals).
 
 **Not in this category:** hydration mismatch causes, `$fetch` in `<script setup>`, `useAsyncData` key consistency → STACK · service-worker precache scope and browser support baseline → PWA · reduced motion → A11Y · animation durations, loading states and perceived performance → UX · upstream timeouts and retries → REL · reverse-proxy configuration → PLAT · security headers and CSP → SEC. **Diff triggers:** see the category index in `audit/index.md`.
 
@@ -21,7 +21,6 @@ The professional bar is a fast, stable and responsive game on mid-range mobile d
 - [9. Server performance](#9-server-performance)
 - [10. Memory & leaks](#10-memory--leaks)
 - [11. Sustainability](#11-sustainability)
-- [12. Platinum aims](#12-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Budgets & measurement
@@ -42,6 +41,8 @@ The professional bar is a fast, stable and responsive game on mid-range mobile d
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/actions/bundle-size/**`, `scripts/bundle-size/**` · Src: [18]
 - **[PERF-BUNDLE-BUDGETS-PASS] Bundle budgets pass** — The documented bundle-size command run after a fresh production build reports every size-limit entry under its limit.
   Evidence: `command` · Diff: ✗ · Severity: medium · Src: [18], project: docs/performance.md
+- **[PERF-PAGE-WEIGHT-TRACKED-TREND] Page weight and footprint tracked over time** — Transferred bytes per page type are recorded on every release and compared with the documented sustainability limits, so the trend is visible and regressions are flagged.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `.github/workflows/**`, `scripts/bundle-size/**` · Src: [18], [26], project: docs/performance.md
 
 ## 2. JavaScript cost
 
@@ -101,7 +102,7 @@ The professional bar is a fast, stable and responsive game on mid-range mobile d
 
 - **[PERF-LCP-IMAGE-NOT-LAZY] LCP image never lazy-loaded** — Every above-the-fold image of the documented measured pages carries no `loading="lazy"`.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/pages/**`, `app/components/**` · Src: [2], [10]
-- **[PERF-LCP-IMAGE-DISCOVERABLE-PRIORITY] LCP image discoverable with high priority** — The LCP image is an `<img>` whose `src` is in the SSR HTML with `fetchpriority="high"`; it is never injected by client JavaScript or rendered inside a client-only component.
+- **[PERF-LCP-IMAGE-DISCOVERABLE-PRIORITY] LCP image discoverable with high priority** — The LCP image is an `<img>` whose `src` is in the SSR HTML with `fetchpriority="high"`, or a CSS background image with a matching high-priority preload; it is never injected by client JavaScript or rendered inside a client-only component.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/pages/**` · Src: [2]
 - **[PERF-BACKGROUND-LCP-PRELOADED] Background LCP preloaded** — When a CSS `background-image` can be the LCP element, the page emits a matching image preload with high fetch priority.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/pages/**`, `public/img/**` · Src: [2], [8]
@@ -151,6 +152,8 @@ The professional bar is a fast, stable and responsive game on mid-range mobile d
   Evidence: `runtime` · Diff: ✗ · Severity: medium · Src: [14], project: docs/performance.md
 - **[PERF-LARGE-LISTS-VIRTUALIZED] Large lists virtualized** — A rendered list that can exceed the documented item threshold renders only viewport-adjacent items; long sections rendered offscreen use `content-visibility: auto` with an intrinsic-size hint to avoid scrollbar jitter.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/components/**` · Src: [21], project: docs/performance.md
+- **[PERF-FIELD-INP-ATTRIBUTION] Field INP attribution collected** — Field reports of slow interactions include attribution data (interaction target, input delay, processing and presentation phases), so every p75 INP regression is traceable to a specific interaction.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/plugins/**`, `nuxt.config.ts` · Src: [3], [25]
 
 ## 7. Caching & delivery
 
@@ -212,13 +215,6 @@ The professional bar is a fast, stable and responsive game on mid-range mobile d
   Evidence: `static` · Diff: ✓ · Severity: low · Src: [18], [26], project: docs/performance.md
 - **[PERF-ANIMATION-SERVES-TASK] Animation only where it serves the task** — No decorative loop animation runs continuously; animation is tied to game feedback and pauses when offscreen or when the tab is hidden.
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/assets/css/**`, `app/components/**` · Src: [26]
-
-## 12. Platinum aims
-
-- **[PERF-FIELD-INP-ATTRIBUTION] Field INP attribution collected** — Field reports of slow interactions include attribution data (interaction target, input delay, processing and presentation phases), so every p75 INP regression is traceable to a specific interaction.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: medium · Look: `app/plugins/**`, `nuxt.config.ts` · Src: [3], [25]
-- **[PERF-PAGE-WEIGHT-TRACKED-TREND] Page weight and footprint tracked over time** — Transferred bytes per page type are recorded on every release and compared with the documented sustainability limits, so the trend is visible and regressions are flagged.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `.github/workflows/**`, `scripts/bundle-size/**` · Src: [18], [26], project: docs/performance.md
 
 ## Sources
 

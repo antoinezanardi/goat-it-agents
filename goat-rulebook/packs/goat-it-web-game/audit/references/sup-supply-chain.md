@@ -2,7 +2,7 @@
 
 Third-party code that enters the repository, the CI install and the shipped Nitro server: how dependencies are classified, inventoried and kept current, how vulnerabilities are detected and governed, which pnpm install-time controls protect the install, how the Docker image carries provenance and an SBOM, how secrets are kept out of git history, how licenses of shipped packages are tracked, and how Renovate and OpenSSF Scorecard keep the supply chain observable. Nitro bundles or copies the runtime code into the server output, so the declared dependency classification can diverge from what ships; scope checks therefore compare tool coverage with what the build output ships.
 
-The professional bar is a supply chain whose every shipped package is inventoried, audited, license-reviewed and installed under fail-closed controls, with leaks prevented at push time and posture measured externally. The platinum aims at the end of the category raise the bar beyond conformance: a recorded high OpenSSF Scorecard result and the OpenSSF Best Practices passing badge.
+The professional bar is a supply chain whose every shipped package is inventoried, audited, license-reviewed and installed under fail-closed controls, with leaks prevented at push time and posture measured externally.
 
 **Decision doc:** `docs/security.md` (section `## GOAT audit decisions`). **Not in this category:** workflow hardening, action SHA pinning, `permissions`, rulesets, required status checks, digest promotion and deploy-time verification → CICD · image vulnerability scanning, `FROM` digest, `.dockerignore`, single Node/pnpm version source → PLAT · secrets in the client bundle or the production output, `SECURITY.md`, private vulnerability reporting, `security.txt` → SEC. **Diff triggers:** see the category index in `audit/index.md`.
 
@@ -15,7 +15,6 @@ The professional bar is a supply chain whose every shipped package is inventorie
 - [5. Secret-leak prevention](#5-secret-leak-prevention)
 - [6. Licenses](#6-licenses)
 - [7. Renovate, bots & Scorecard](#7-renovate-bots--scorecard)
-- [8. Platinum aims](#8-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Inventory & hygiene
@@ -150,13 +149,10 @@ The professional bar is a supply chain whose every shipped package is inventorie
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/renovate.json`, `Dockerfile` · Src: [8]
 - **[SUP-SCORECARD-WIRED] OpenSSF Scorecard wired** — A Scorecard workflow runs on a schedule and publishes its results, and a target score is recorded and tracked.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/**` · Src: [13]
-
-## 8. Platinum aims
-
 - **[SUP-SCORECARD-SCORE-AT-TARGET] Scorecard score meets the documented target** — The latest published OpenSSF Scorecard aggregate score meets the documented target score, and every check scoring below the maximum has a recorded reason.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: low · Src: [13], project: docs/security.md
+  Evidence: `manual` · Diff: ✗ · Severity: low · Src: [13], project: docs/security.md
 - **[SUP-BEST-PRACTICES-BADGE-PASSING] OpenSSF Best Practices badge passing** — The repository holds the OpenSSF Best Practices badge at the passing level, with the criteria answers kept current.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: info · Src: [12]
+  Evidence: `manual` · Diff: ✗ · Severity: info · Src: [12]
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 Operating the deployed Goat It web game (a server-rendered application behind a Nitro proxy, one container per environment on a VPS, production and staging): error-tracking setup and noise control, structured server logs, SLIs/SLOs and alerting (or their explicit deferral), external uptime monitoring of the liveness and readiness probes, runbooks and incident readiness, and post-deploy verification in the deploy workflows. It checks that failures are detected, attributed and actionable, not what data may be collected or how probes are designed.
 
-The professional bar is an operation where every failure reaches a named owner with enough context to act, recovery is rehearsed and every deploy is verified before it is trusted. Platinum aims (section 7) add exercised-failure and automated-alerting targets beyond conformance; they never count toward the conformance grade.
+The professional bar is an operation where every failure reaches a named owner with enough context to act, recovery is rehearsed and every deploy is verified before it is trusted.
 
 **Decision doc:** `docs/operations.md` (section `## GOAT audit decisions`).
 
@@ -16,7 +16,6 @@ The professional bar is an operation where every failure reaches a named owner w
 - [4. Uptime monitoring](#4-uptime-monitoring)
 - [5. Runbooks and incidents](#5-runbooks-and-incidents)
 - [6. Post-deploy verification](#6-post-deploy-verification)
-- [7. Platinum aims](#7-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Error tracking
@@ -64,7 +63,7 @@ The professional bar is an operation where every failure reaches a named owner w
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/utils/logging/**`, `server/plugins/error-logging/**` · Src: [9], [19], project: docs/operations.md
 - **[OPS-LOGGING-NEVER-FAILS-REQUEST] Logging never fails a request** — Logger writes never throw into the request path and fall back to a single console error on failure, and the server error hook never throws.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/utils/logging/**`, `server/plugins/error-logging/**` · Src: project: docs/operations.md
-- **[OPS-NO-STRAY-CONSOLE] No stray console calls** — Console output is forbidden at error level for application, server and shared code in every configured linter (only error-level console output allowed), with overrides limited to scripts and tests, and server code logs through the structured logging helpers; browser-only diagnostic console calls are a documented scope decision.
+- **[OPS-NO-STRAY-CONSOLE] No stray console calls** — In application, server and shared code, every configured linter runs the console rule at error severity and forbids `console` calls except `console.error` in TypeScript/JavaScript modules (the Vue SFC rule forbids console usage); overrides disable the rule only for scripts and acceptance-test step definitions and hooks, and server code logs through the structured logging helpers.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `configs/eslint/**`, `oxlint.config.jsonc` · Src: [19], project: AGENTS.md
 - **[OPS-LOG-RETENTION-DOCUMENTED] Log rotation and retention documented** — The decision doc states the container log rotation on the VPS (for example `max-size` and `max-file`, or an equivalent driver setting) and how long stdout logs are retained.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md` · Src: [5], [9]
@@ -79,6 +78,8 @@ The professional bar is an operation where every failure reaches a named owner w
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md` · Src: [3], [5], project: docs/operations.md
 - **[OPS-BURN-RATE-ALERTING] Burn-rate alerting** — When numeric SLOs exist, alerts fire on burn rate with a fast window and a slow window (multi-window), or a documented simpler equivalent.
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [4]
+- **[OPS-AIM-SLO-BURN-ALERTS-AUTOMATED] Automated multi-window SLO burn alerts** — Numeric SLOs are evaluated continuously from the measured SLIs and multi-window burn-rate alerts route to the owner channel with the runbook section attached.
+  Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [3], [4]
 
 ## 4. Uptime monitoring
 
@@ -103,7 +104,7 @@ The professional bar is an operation where every failure reaches a named owner w
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `docs/operations.md` · Src: [5], [7]
 - **[OPS-RESTART-RATE-LIMITER-RUNBOOK] Restart and rate-limiter recovery runbook** — The decision doc documents a safe container restart that honors the stop grace period and how to clear the in-process rate-limiter state when legitimate players are throttled.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md` · Src: [5], project: docs/security.md
-- **[OPS-SECRET-ROTATION-RUNBOOK] Secret rotation runbook** — The decision doc documents, for each operational secret (the upstream API key, the Sentry DSN, the deploy SSH keys and the registry credentials), where it lives, how to rotate it and how to verify the rotation.
+- **[OPS-SECRET-ROTATION-RUNBOOK] Secret rotation runbook** — The decision doc documents, for each operational secret (the upstream API key, the Sentry DSN, the `goat-it-shepherd` App ID/private key and the registry credentials; host VPS keys are documented by `goat-it-infra`), where it lives, how to rotate it and how to verify the rotation.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md` · Src: [5]
 - **[OPS-UPSTREAM-OUTAGE-RUNBOOK] Upstream outage runbook** — The decision doc documents how to confirm an upstream API outage (readiness probe failure, monitor alert, upstream-error log events), its user-visible effect, the upstream contact and how to verify recovery.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md` · Src: [5], [6]
@@ -117,6 +118,8 @@ The professional bar is an operation where every failure reaches a named owner w
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md` · Src: [6], [5]
 - **[OPS-FAILURE-MODE-TABLE] Failure-mode table** — The decision doc states, for upstream down, network partition to the upstream, container kill or OOM, host disk full and error tracking unreachable, the expected system behavior and the monitor, alert or log that detects it.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `docs/operations.md` · Src: [1]
+- **[OPS-AIM-FAILURE-MODES-EXERCISED] Failure modes exercised in a game day** — Each failure mode in the documented failure-mode table is deliberately triggered in staging at least once, and the detection, alert and recovery time observed are recorded against the table's expectations.
+  Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [1], [5]
 
 ## 6. Post-deploy verification
 
@@ -127,14 +130,7 @@ The professional bar is an operation where every failure reaches a named owner w
 - **[OPS-SMOKE-BEYOND-LIVENESS] Smoke beyond liveness** — Post-deploy verification also checks the readiness probe, the home page and one real proxied API call, not only the liveness probe.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/deploy-*.yml`, `.github/actions/health-check/**` · Src: [5], [11], project: docs/operations.md
 - **[OPS-AUTO-ROLLBACK-ON-FAILURE] Automatic rollback on failed verification** — A failed post-deploy gate automatically redeploys the previous image tag.
-  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `.github/workflows/deploy-*.yml`, `.github/actions/deploy/**` · Src: [5], project: docs/operations.md
-
-## 7. Platinum aims
-
-- **[OPS-AIM-FAILURE-MODES-EXERCISED] Failure modes exercised in a game day** — Each failure mode in the documented failure-mode table is deliberately triggered in staging at least once, and the detection, alert and recovery time observed are recorded against the table's expectations.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: medium · Src: [1], [5]
-- **[OPS-AIM-SLO-BURN-ALERTS-AUTOMATED] Automated multi-window SLO burn alerts** — Numeric SLOs are evaluated continuously from the measured SLIs and multi-window burn-rate alerts route to the owner channel with the runbook section attached.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: medium · Src: [3], [4]
+  Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `.github/workflows/deploy-*.yml`, `.github/actions/report-deployment/**`, `scripts/report-deployment.sh`, `docs/operations.md` · Src: [5], project: docs/operations.md
 
 ## Sources
 

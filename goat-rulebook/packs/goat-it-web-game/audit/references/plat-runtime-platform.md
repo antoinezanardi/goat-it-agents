@@ -1,8 +1,8 @@
 # PLAT — Runtime platform (containers, config, deployment)
 
-Runtime platform of the Goat It Web Game: the multi-stage container image that turns the Nuxt 4 SSR app into a Nitro `node-server` image, build-time secret handling and image vulnerability scanning, twelve-factor runtime configuration (`runtimeConfig`, `NUXT_*` variables, boot validation, toolchain versions), process lifecycle and graceful shutdown, the liveness and readiness probe design and the container health check, how images are tagged and run on the VPS (multi-arch images, SSH deploy, single container), and the contract the external reverse proxy must honour.
+Runtime platform of the Goat It Web Game: the multi-stage container image that turns the Nuxt 4 SSR app into a Nitro `node-server` image, build-time secret handling and image vulnerability scanning, twelve-factor runtime configuration (`runtimeConfig`, `NUXT_*` variables, boot validation, toolchain versions), process lifecycle and graceful shutdown, the liveness and readiness probe design and the container health check, how images are tagged and run on the VPS (multi-arch images, broker deployment via `antoinezanardi/goat-it-infra`, single container), and the contract the external reverse proxy must honour.
 
-The professional bar is a minimal, non-root, reproducible image that holds no secret, boots only from valid configuration, drains requests on stop, exposes dependency-free liveness and bounded readiness probes, and runs pinned and least-privileged behind a documented proxy. Platinum aims (section 8) add hardening and boot-time targets beyond conformance; they never count toward the conformance grade.
+The professional bar is a minimal, non-root, reproducible image that holds no secret, boots only from valid configuration, drains requests on stop, exposes dependency-free liveness and bounded readiness probes, and runs pinned and least-privileged behind a documented proxy.
 
 **Decision doc:** `docs/operations.md` (section `## GOAT audit decisions`).
 
@@ -17,7 +17,6 @@ The professional bar is a minimal, non-root, reproducible image that holds no se
 - [5. Health probes](#5-health-probes)
 - [6. Runtime deployment](#6-runtime-deployment)
 - [7. Reverse-proxy contract](#7-reverse-proxy-contract)
-- [8. Platinum aims](#8-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Dockerfile and image
@@ -49,7 +48,7 @@ The professional bar is a minimal, non-root, reproducible image that holds no se
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `Dockerfile`, `.github/workflows/deploy-*.yml` · Src: [2], [4], [6]
 - **[PLAT-NO-SECRET-IMAGE-HISTORY] No secret in image history** — The untruncated image history contains no token, registry auth line, upstream game key value or key material.
   Evidence: `command` · Diff: ✗ · Core: ✓ · Severity: critical · Src: [2], [7]
-- **[PLAT-NO-SECRET-FILES-IMAGE] No secret files in the final image** — A filesystem search of the final image for environment files, package-registry credential files and key or certificate files returns nothing.
+- **[PLAT-NO-SECRET-FILES-IMAGE] No secret files in the final image** — A filesystem search of the final image for environment files, package-registry credential files and private key or credential-bearing certificate files returns nothing; public CA and trust certificates are allowed.
   Evidence: `command` · Diff: ✗ · Core: ✓ · Severity: critical · Src: [7]
 - **[PLAT-BLOCKING-IMAGE-SCAN] Blocking image vulnerability scan** — Every pushed image is scanned before deployment by a scanner that fails the build on high or critical vulnerabilities; unfixed findings are waived only through a scoped waiver, never filtered out by default, and the scanner is never left in a non-blocking mode.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `.github/workflows/*.yml` · Src: [3], [16]
@@ -112,6 +111,8 @@ The professional bar is a minimal, non-root, reproducible image that holds no se
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `server/middleware/**` · Src: [8], project: docs/operations.md
 - **[PLAT-HEALTHCHECK-TARGETS-LIVENESS] Container health check targets liveness** — The final stage health check performs a real GET on the liveness endpoint of the configured port, never the readiness endpoint, with a tool present in the runtime image; its timeout is lower than its interval, and its retry count and start period follow the documented health-check policy, the start period covering the measured cold-boot time.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `Dockerfile` · Src: [4], [8], project: docs/operations.md
+- **[PLAT-COLD-BOOT-TIME-MEASURED] Cold-boot time measured and budgeted** — Cold-boot time is measured per release and recorded against the documented budget, so the health-check start period stays justified.
+  Evidence: `runtime` · Diff: ✗ · Severity: low · Src: [4], [8], project: docs/operations.md
 
 ## 6. Runtime deployment
 
@@ -131,6 +132,8 @@ The professional bar is a minimal, non-root, reproducible image that holds no se
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [3], [5]
 - **[PLAT-NO-DOCKER-SOCKET-EXPOSURE] No Docker socket exposure** — No compose file, deploy script or workflow mounts the Docker socket into a container.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `docker/**`, `.github/**` · Src: [3]
+- **[PLAT-READ-ONLY-ROOT-FS-ENFORCED] Read-only root filesystem enforced in deployment** — The production container configuration runs with a read-only root filesystem and a tmpfs temporary directory, so the image cannot be modified at runtime.
+  Evidence: `manual` · Diff: ✗ · Severity: low · Src: [3]
 
 ## 7. Reverse-proxy contract
 
@@ -144,13 +147,6 @@ The professional bar is a minimal, non-root, reproducible image that holds no se
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [20], [21], project: docs/security.md
 - **[PLAT-PROXY-CONTRACT-DOCUMENTED] Proxy contract documented** — A repository doc lists every directive the external proxy must apply (TLS, HTTP redirect, forwarded headers, body size, timeouts, upstream port) or an audited copy of the configuration is versioned, so production drift is detectable.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `docs/operations.md`, `docs/security.md` · Src: [20]
-
-## 8. Platinum aims
-
-- **[PLAT-READ-ONLY-ROOT-FS-ENFORCED] Read-only root filesystem enforced in deployment** — The production container configuration runs with a read-only root filesystem and a tmpfs temporary directory, so the image cannot be modified at runtime.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: low · Src: [3]
-- **[PLAT-COLD-BOOT-TIME-MEASURED] Cold-boot time measured and budgeted** — Cold-boot time is measured per release and recorded against the documented budget, so the health-check start period stays justified.
-  Evidence: `runtime` · Diff: ✗ · Target: reach · Severity: low · Src: [4], [8], project: docs/operations.md
 
 ## Sources
 

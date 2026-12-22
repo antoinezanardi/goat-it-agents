@@ -2,7 +2,7 @@
 
 Security of the running Goat It web game: HTTP response headers and browser isolation, the nonce-based Content Security Policy, XSS and injection risks in Vue/Nuxt rendering, validation of every input reaching the server proxy, the outbound pipeline to the Goat It API, secret and configuration exposure in the client bundle and the production output, abuse and cost amplification (rate limiting, client-IP trust, fan-out, ReDoS), cookie flags and client storage, error leakage, security event logging, vulnerability disclosure, third-party resources and remaining web risks (CORS, open redirect, CSRF, Host header, prototype pollution).
 
-The professional bar is a browser-facing product that enforces its security decisions at runtime, leaks nothing to clients, and whose documented policy matches what the production build actually sends. The platinum aims at the end of the category raise the bar beyond conformance: externally graded headers, HSTS preload and DOM-sink enforcement through Trusted Types.
+The professional bar is a browser-facing product that enforces its security decisions at runtime, leaks nothing to clients, and whose documented policy matches what the production build actually sends.
 
 **Decision doc:** `docs/security.md` (section `## GOAT audit decisions`). **Not in this category:** dependency vulnerabilities, package manager, Renovate and `.env*` in git → SUP · workflows → CICD · image and build secrets → PLAT · Sentry data collection, cookie consent → PRIV · timeouts, retries, cancellation → REL · alerting, log shipping, structured log schema → OPS · Cache Storage and runtime caching scope → PWA. **Diff triggers:** see the category index in `audit/index.md`.
 
@@ -21,14 +21,13 @@ The professional bar is a browser-facing product that enforces its security deci
 - [11. Vulnerability disclosure](#11-vulnerability-disclosure)
 - [12. Third-party resources](#12-third-party-resources)
 - [13. Other web risks](#13-other-web-risks)
-- [14. Platinum aims](#14-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Headers and browser isolation
 
 - **[SEC-HEADERS-SET-ON-EVERY-RESPONSE] Security headers on every response** — On the production build, every HTML route, API route, static asset, health probe and unknown path returns each documented security response header with its documented value.
   Evidence: `runtime` · Diff: ✗ · Core: ✓ · Severity: high · Look: `server/middleware/**`, `tests/acceptance/features/security/**` · Src: [8], [30], project: docs/security.md
-- **[SEC-HSTS-MAX-AGE-MINIMUM] HSTS max-age minimum** — `Strict-Transport-Security` carries `max-age` of at least `31536000`; `includeSubDomains` and `preload` are present only once every subdomain is HTTPS-only and the domain is submitted to the preload list, otherwise their omission is documented.
+- **[SEC-HSTS-MAX-AGE-MINIMUM] HSTS max-age minimum** — `Strict-Transport-Security` carries `max-age` of at least `31536000`; `includeSubDomains` and `preload` are present once every subdomain is HTTPS-only, and their omission while the HTTPS prerequisites are not met is documented.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/utils/security/**` · Src: [8], [4], project: docs/security.md
 - **[SEC-NOSNIFF-ON-EVERY-RESPONSE] nosniff on every response** — Every response, including JSON and error responses, carries `X-Content-Type-Options: nosniff` and an explicit `Content-Type` matching its body.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/middleware/**`, `server/utils/security/**` · Src: [8], [19]
@@ -40,6 +39,10 @@ The professional bar is a browser-facing product that enforces its security deci
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `server/utils/security/**` · Src: [8], [13]
 - **[SEC-CROSS-ORIGIN-ISOLATION-POLICIES] Cross-origin isolation policies** — Documents send `Cross-Origin-Opener-Policy: same-origin` and responses send `Cross-Origin-Resource-Policy: same-origin` or `same-site`; `Cross-Origin-Embedder-Policy` appears only when a documented feature requires cross-origin isolation.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/utils/security/**`, `server/middleware/**` · Src: [8], [19], [4]
+- **[SEC-AIM-HEADERS-OBSERVATORY-TOP-GRADE] Top external header grade** — The production deployment earns the highest grade of the HTTP Observatory scoring for its security headers, with no test below full score.
+  Evidence: `manual` · Diff: ✗ · Severity: low · Src: [30], [8], project: docs/security.md
+- **[SEC-AIM-HSTS-PRELOAD-SUBMITTED] HSTS preload submitted when decided** — When the product documents a decision to preload, its base domain meets the HSTS preload submission requirements (a valid certificate, HTTP redirecting to HTTPS on the same host, every subdomain served over HTTPS, and a `Strict-Transport-Security` header on the base domain with `max-age` of at least 31536000, `includeSubDomains` and `preload`) and is listed on, or pending for, the preload list.
+  Evidence: `runtime` · Diff: ✗ · Severity: low · Src: [35], [8], project: docs/security.md
 
 ## 2. Content Security Policy
 
@@ -71,6 +74,8 @@ The professional bar is a browser-facing product that enforces its security deci
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `server/utils/security/**` · Src: [9], project: docs/security.md
 - **[SEC-CSP-MINIMAL-FETCH-DIRECTIVES] Minimal fetch directives** — `connect-src` is `'self'` plus only the exact error-monitoring ingest origin derived from a valid DSN (never a wildcard host, `https:` or `*`), and every other fetch directive lists only the documented origins in use, with no wildcard, scheme-only or undocumented third-party source.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/utils/security/**`, `shared/utils/helpers/sentry/**` · Src: [9], [19], project: docs/security.md
+- **[SEC-AIM-TRUSTED-TYPES-ENFORCED] Trusted Types enforced** — The enforced CSP requires Trusted Types for script sinks and restricts policy names to a documented allowlist with no permissive `default` policy, so in supporting browsers DOM XSS sinks accept only typed values and the production build reports zero Trusted Types violations.
+  Evidence: `runtime` · Diff: ✗ · Severity: medium · Look: `server/utils/security/**` · Src: [34], [9], [10]
 
 ## 3. XSS and injection in Vue and Nuxt
 
@@ -101,7 +106,7 @@ The professional bar is a browser-facing product that enforces its security deci
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `server/api/**`, `server/utils/goat-it-api/**` · Src: [3], [13], [12], [23]
 - **[SEC-INPUT-UNKNOWN-KEY-POLICY] Explicit unknown-key policy** — Each request schema, including schemas imported from shared packages, sets its unknown-key policy deliberately to reject or strip, and no schema forwards unknown keys upstream (verified: zod 4.6).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/api/**`, `shared/schemas/**` · Src: [25], [3]
-- **[SEC-INPUT-BODY-SIZE-GUARD] Request body-size guard** — Every body-bearing API request is rejected before its body is buffered when its declared length is missing, invalid or above the documented limit, because the framework's body readers buffer the whole body and expose no size-limit option (verified: h3 1.15).
+- **[SEC-INPUT-BODY-SIZE-GUARD] Request body-size guard** — Every request body above the documented limit is rejected before unbounded buffering, including when `Content-Length` is absent or invalid; no request body is buffered without an enforced limit (verified: h3 1.15).
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `server/middleware/**`, `server/utils/security/**` · Src: [23], [12], [16], [31], project: docs/security.md
 - **[SEC-INPUT-JSON-ONLY-BODIES] JSON-only request bodies** — Body-bearing API routes accept only `application/json` and answer `415` otherwise, because the body reader also parses `application/x-www-form-urlencoded` (verified: h3 1.15).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/middleware/**`, `server/utils/security/**` · Src: [23], [13]
@@ -236,15 +241,6 @@ The professional bar is a browser-facing product that enforces its security deci
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/**`, `nuxt.config.ts` · Src: [23], [4], [5]
 - **[SEC-WEB-PROTOTYPE-POLLUTION-SAFE] Prototype-pollution-safe handling** — Request and upstream JSON is consumed only as schema-parsed output and never deep-merged into configuration or state, and dynamic-key collections use `Map` or prototype-less objects.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `server/**`, `app/stores/**`, `shared/utils/**` · Src: [18], [12]
-
-## 14. Platinum aims
-
-- **[SEC-AIM-HEADERS-OBSERVATORY-TOP-GRADE] Top external header grade** — The production deployment earns the highest grade of the HTTP Observatory scoring for its security headers, with no test below full score.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: low · Src: [30], [8], project: docs/security.md
-- **[SEC-AIM-HSTS-PRELOAD-SUBMITTED] HSTS preload submitted when decided** — When the product documents a decision to preload, its base domain meets the HSTS preload submission requirements (a valid certificate, HTTP redirecting to HTTPS on the same host, every subdomain served over HTTPS, and a `Strict-Transport-Security` header on the base domain with `max-age` of at least 31536000, `includeSubDomains` and `preload`) and is listed on, or pending for, the preload list.
-  Evidence: `runtime` · Diff: ✗ · Target: reach · Severity: low · Src: [35], [8], project: docs/security.md
-- **[SEC-AIM-TRUSTED-TYPES-ENFORCED] Trusted Types enforced** — The enforced CSP requires Trusted Types for script sinks and restricts policy names to a documented allowlist with no permissive `default` policy, so in supporting browsers DOM XSS sinks accept only typed values and the production build reports zero Trusted Types violations.
-  Evidence: `runtime` · Diff: ✗ · Target: reach · Severity: medium · Look: `server/utils/security/**` · Src: [34], [9], [10]
 
 ## Sources
 

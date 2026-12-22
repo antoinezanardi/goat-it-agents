@@ -2,9 +2,9 @@
 
 Conformance of the Goat It web game with WCAG 2.2 level AA: automated accessibility scan coverage, document structure and semantics, keyboard operation and shortcuts, focus management across overlays, the tutorial and client-side navigation, ARIA widget patterns, status messages, form labelling, contrast, motion, reflow and zoom, pointer targets, content alternatives, and the accessibility statement and manual assistive-technology protocol. The UI component library provides focus trapping, ARIA wiring and keyboard support for its primitives, but every application-level composition (names, focus restoration, live regions, motion) is audited here.
 
-The professional bar is conformance verified by automated scans plus a documented manual assistive-technology protocol, because automated rules prove only part of WCAG. Platinum aims (`Target: reach`) go beyond AA conformance (enhanced contrast and visual presentation of long-form text) and are reported separately from the conformance checks.
+The professional bar is conformance verified by automated scans plus a documented manual assistive-technology protocol, because automated rules prove only part of WCAG.
 
-**Decision doc:** `docs/accessibility.md` (planned new doc, section `## GOAT audit decisions`; scope: WCAG target, axe rule set and recorded exclusions, manual assistive-technology protocol, accessibility statement). **Diff triggers:** see the category index in `audit/index.md`.
+**Decision doc:** `docs/accessibility.md` (section `## GOAT audit decisions`; scope: WCAG target, axe rule set and recorded exclusions, manual assistive-technology protocol, accessibility statement). **Diff triggers:** see the category index in `audit/index.md`.
 
 **Not in this category:** `lang` attributes and language of parts → I18N · hardcoded `aria-label`/`alt`/`title` strings → I18N · EAA and RGAA legal applicability → PRIV · touch-target size recommendation beyond WCAG, toast duration and timing hygiene, animation durations and easing → UX · page title uniqueness for search → SEO · cross-browser test matrix → TEST · CI required-check governance → CICD · manifest correctness → PWA
 
@@ -23,7 +23,6 @@ The professional bar is conformance verified by automated scans plus a documente
 - [11. Pointer and touch](#11-pointer-and-touch)
 - [12. Content](#12-content)
 - [13. Statement and manual test protocol](#13-statement-and-manual-test-protocol)
-- [14. Platinum aims](#14-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Automated coverage
@@ -72,7 +71,7 @@ The professional bar is conformance verified by automated scans plus a documente
   Evidence: `runtime` · Diff: ✗ · Core: ✓ · Severity: high · Src: [1], [4], project: docs/accessibility.md
 - **[A11Y-NO-KEYBOARD-TRAP] No keyboard trap exists** — Tab and Shift+Tab leave every non-modal region, and Escape closes every dismissible overlay, sidebar and tutorial popover, returning to the page (2.1.2).
   Evidence: `runtime` · Diff: ✗ · Core: ✓ · Severity: high · Src: [1], [9]
-- **[A11Y-SHORTCUTS-IGNORE-TYPING-CONTEXT] Shortcuts never fire while typing** — Every registered keyboard shortcut either uses the library default of not triggering while an input is focused (verified: @nuxt/ui 4.12) or returns early during IME composition, so typing never submits, confirms or closes anything.
+- **[A11Y-SHORTCUTS-IGNORE-TYPING-CONTEXT] Shortcuts never fire while typing** — Every registered keyboard shortcut neither fires while an editable control is focused nor fires during IME composition, so typing or composing text never submits, confirms, closes or triggers a shortcut; the library default covers text inputs and contenteditable elements, and every shortcut also blocks IME composition and other editable controls (verified: @nuxt/ui 4.12).
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `app/components/**/*.vue`, `app/composables/**` · Src: [24], [12], [1]
 - **[A11Y-KEY-HANDLERS-IGNORE-EDITABLE-TARGETS] Custom key handlers ignore editable targets** — Every raw key listener used for game navigation or the tutorial returns early for editable and combobox targets and during IME composition, through the shared editable-target helper.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `app/components/**/*.vue`, `app/composables/**`, `app/utils/core/element/**` · Src: [12], [1]
@@ -187,6 +186,8 @@ The professional bar is conformance verified by automated scans plus a documente
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/assets/css/**`, `app/config/**`, `app/**/*.vue` · Src: [17]
 - **[A11Y-FORCED-COLORS-MODE-USABLE] Forced-colors mode is usable** — With `forced-colors: active` emulated, focus rings, control boundaries, selected states and the tutorial spotlight remain visible on every page.
   Evidence: `runtime` · Diff: ✗ · Severity: medium · Src: [17]
+- **[A11Y-ENHANCED-CONTRAST-BODY-TEXT] Body text reaches enhanced contrast** — Body text reaches 7:1 (4.5:1 for large text) against its background in every scanned state (1.4.6, WCAG level AAA).
+  Evidence: `runtime` · Diff: ✗ · Severity: low · Src: [1]
 
 ## 9. Motion
 
@@ -237,6 +238,8 @@ The professional bar is conformance verified by automated scans plus a documente
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/components/**/*.vue`, `app/layouts/**` · Src: [1]
 - **[A11Y-OFFLINE-ERROR-PAGES-REAL-PAGES] Offline and error pages are real pages** — The offline page and the error page each render an `h1`, explanatory text and a keyboard-reachable route back to the game or home.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/pages/offline/**`, `app/pages/**` · Src: [1], [6]
+- **[A11Y-LONG-FORM-TEXT-VISUAL-PRESENTATION] Long-form text has enhanced visual presentation** — Blocks of long-form text, such as rules and documentation pages, are no wider than 80 characters, are not justified and use line spacing of at least 1.5 within paragraphs (1.4.8, WCAG level AAA).
+  Evidence: `runtime` · Diff: ✗ · Severity: info · Src: [1]
 
 ## 13. Statement and manual test protocol
 
@@ -248,13 +251,6 @@ The professional bar is conformance verified by automated scans plus a documente
   Evidence: `static` · Diff: ✓ · Severity: medium · Src: [21], [4], [14], [1], project: docs/accessibility.md
 - **[A11Y-MANUAL-PROTOCOL-EXECUTED-PER-RELEASE] Manual protocol is executed per release** — Each release has dated screen-reader, keyboard-only and zoom results tied to a commit SHA and covering every task script, retained with the scanner output and version so a result can be reproduced.
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [21], [4], [8], project: docs/accessibility.md
-
-## 14. Platinum aims
-
-- **[A11Y-ENHANCED-CONTRAST-BODY-TEXT] Body text reaches enhanced contrast** — Body text reaches 7:1 (4.5:1 for large text) against its background in every scanned state (1.4.6, WCAG level AAA).
-  Evidence: `runtime` · Diff: ✗ · Target: reach · Severity: low · Src: [1]
-- **[A11Y-LONG-FORM-TEXT-VISUAL-PRESENTATION] Long-form text has enhanced visual presentation** — Blocks of long-form text, such as rules and documentation pages, are no wider than 80 characters, are not justified and use line spacing of at least 1.5 within paragraphs (1.4.8, WCAG level AAA).
-  Evidence: `runtime` · Diff: ✗ · Target: reach · Severity: info · Src: [1]
 
 ## Sources
 

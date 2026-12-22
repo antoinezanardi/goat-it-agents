@@ -2,7 +2,7 @@
 
 Conformance of the repository to its canonical architecture guide: where each file of the Nuxt 4 + Nitro quiz game lives, how it is named, which companions it carries, which runtime boundary it may depend on, who owns and mutates Pinia state, how cohesive and coupled the units are, whether domain rules exist once, whether the module graph is free of cycles and orphans, and how architecture decisions and named exceptions are recorded. Named exceptions in the architecture guide are documented decisions and resolve to DECIDED.
 
-The professional bar is a codebase where placement, naming, dependency direction and state ownership are predictable from the guide alone, boundaries are enforced by tooling rather than by review memory, and every deviation traces to a recorded decision. Platinum aims (section 9) add decision-log and fitness-check targets beyond conformance; they never count toward the conformance grade.
+The professional bar is a codebase where placement, naming, dependency direction and state ownership are predictable from the guide alone, boundaries are enforced by tooling rather than by review memory, and every deviation traces to a recorded decision.
 
 **Decision doc:** `docs/architecture.md` (section `## GOAT audit decisions`).
 
@@ -18,7 +18,6 @@ The professional bar is a codebase where placement, naming, dependency direction
 - [6. Duplicated domain rules](#6-duplicated-domain-rules)
 - [7. Cycles and orphan files](#7-cycles-and-orphan-files)
 - [8. Decision records](#8-decision-records)
-- [9. Platinum aims](#9-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Conformance
@@ -39,6 +38,8 @@ The professional bar is a codebase where placement, naming, dependency direction
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/composables/**`, `app/utils/**` · Src: project: docs/architecture.md §4.2, project: docs/architecture.md §4.5
 - **[ARCH-REGISTRATIONS-SURVIVE-MOVES] Framework registrations survive moves** — After a page, layout or component move, the built app serves the same public paths, resolves the same layouts and renders content components under the name used by the Markdown content.
   Evidence: `runtime` · Diff: ✗ · Severity: medium · Src: project: docs/architecture.md §2, project: docs/architecture.md §4.1, project: docs/architecture.md §4.6
+- **[ARCH-AIM-FITNESS-CHECKS-BLOCKING] Architecture fitness checks block the build** — The dependency-direction, cycle and orphan checks run on every change and fail the build on violation, with no baseline of tolerated violations.
+  Evidence: `static` · Diff: ✓ · Severity: medium · Look: `.github/workflows/**`, `configs/**`, `package.json` · Src: [3], [4], [6]
 
 ## 2. Dependency direction
 
@@ -90,13 +91,8 @@ The professional bar is a codebase where placement, naming, dependency direction
 
 - **[ARCH-DEVIATIONS-RECORDED-AS-DECISIONS] Deviations and new boundaries are decided, not invented** — Every placement that departs from the guide matches a named exception or recorded decision, every new root folder, layer category, import alias or test project arrives with an approved design and the matching guide update in the same change, and any decision log uses a standard record template with status and date.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/layouts/**`, `app/i18n/specs/**`, `docs/architecture.md` · Src: [8], [9], project: docs/architecture.md §4.5, project: docs/architecture.md §4.6, project: docs/architecture.md §8.1
-
-## 9. Platinum aims
-
 - **[ARCH-AIM-DECISION-LOG-MAINTAINED] Architecture decision log maintained** — Every significant architecture decision has a dated record following a standard template, and a superseded record stays in the log with a link to its replacement.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: low · Look: `docs/architecture.md` · Src: [8], [9], project: docs/architecture.md
-- **[ARCH-AIM-FITNESS-CHECKS-BLOCKING] Architecture fitness checks block the build** — The dependency-direction, cycle and orphan checks run on every change and fail the build on violation, with no baseline of tolerated violations.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: medium · Look: `.github/workflows/**`, `configs/**`, `package.json` · Src: [3], [4], [6]
+  Evidence: `manual` · Diff: ✗ · Severity: low · Look: `docs/architecture.md` · Src: [8], [9], project: docs/architecture.md
 
 ## Sources
 

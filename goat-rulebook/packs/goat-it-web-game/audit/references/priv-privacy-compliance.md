@@ -2,7 +2,7 @@
 
 Personal-data and legal compliance of the Goat It web game under EU and French law: the inventory of every cookie, browser storage item, log, Sentry event and third-party recipient; ePrivacy and CNIL cookie rules (exemptions, consent, 13-month benchmark); the privacy policy; processors and international transfers (Sentry region, DPF/SCC); Sentry v11 `dataCollection` minimisation and IP handling; data-subject rights; the LCEN art. 1-1 legal notice; the legal applicability of RGAA and the European Accessibility Act; audience protection for adult content; terms, intellectual property and asset licences; records of processing, DPIA screening and dark patterns. Checks that depend on facts outside the repository (publisher status, contracts, Sentry organization settings) are `manual` and need legal or account-owner confirmation. This is not legal advice.
 
-The professional bar is a product whose documented processing inventory is the single reference for the policy, the cookie notice and the code, and whose data collection is minimal by construction. The platinum aims at the end of the category raise the bar beyond conformance: an automated guard that keeps the register aligned with the code, and a periodic review of the register.
+The professional bar is a product whose documented processing inventory is the single reference for the policy, the cookie notice and the code, and whose data collection is minimal by construction.
 
 **Decision doc:** `docs/privacy.md` (section `## GOAT audit decisions`). **Not in this category:** cookie `Secure`/`SameSite`/`HttpOnly`/scope flags, secrets in client storage, secrets and logged-field allowlist in server logs, outbound header allowlist → SEC · Sentry initialization, environment, release, sampling and noise filters → OPS · log rotation and runbooks → OPS · adult-content default in the domain logic → LOGIC · service-worker precache scope → PWA · accessibility statement content and WCAG conformance → A11Y · third-party npm licence inventory and notices, package licence field → SUP · TLS and reverse-proxy contract → PLAT. **Diff triggers:** see the category index in `audit/index.md`.
 
@@ -19,7 +19,6 @@ The professional bar is a product whose documented processing inventory is the s
 - [9. Audience and content](#9-audience-and-content)
 - [10. Terms, intellectual property and licences](#10-terms-intellectual-property-and-licences)
 - [11. Records of processing, DPIA and dark patterns](#11-records-of-processing-dpia-and-dark-patterns)
-- [12. Platinum aims](#12-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Data and storage inventory
@@ -38,6 +37,8 @@ The professional bar is a product whose documented processing inventory is the s
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `server/middleware/**`, `server/utils/rate-limit/**` · Src: [1], project: docs/security.md
 - **[PRIV-SENTRY-EVENT-FIELDS-INVENTORIED] Sentry event fields inventoried** — The register lists the fields every Sentry event still carries after the data-collection opt-outs: request URL scheme, host and path, browser, OS and device data derived from the User-Agent, the referrer URL, stack traces, environment and the documented tags (verified: @sentry/nuxt 11.9).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `shared/utils/helpers/sentry/**`, `sentry.*.config.ts` · Src: [19], project: docs/security.md
+- **[PRIV-REGISTER-DRIFT-GUARD-AUTOMATED] Register drift guard automated** — An automated check fails when the cookie names declared in code and the rows of the cookie register differ, so the register stays an accurate record of processing between audits.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `shared/enums/cookie.enums.ts`, `app/composables/domain/use*Cookie/**` · Src: [26], [2], project: docs/privacy.md
 
 ## 2. ePrivacy and CNIL cookie rules
 
@@ -94,7 +95,7 @@ The professional bar is a product whose documented processing inventory is the s
 
 ## 5. Minimisation and Sentry data collection
 
-- **[PRIV-DATA-COLLECTION-RESTRICTIVE-EXPLICIT] Restrictive data collection set explicitly** — The shared monitoring initialization builder sets every data-collection category (user information, cookies, headers, URL query parameters, request bodies, stack-frame variables) to its most restrictive value and never leaves the setting unset, because the unset default of the installed major collects inferred IP, cookies, headers, bodies and query strings; both runtimes spread that builder into initialization, override no data-collection key and retain no legacy personal-data option (verified: @sentry/nuxt 11.9).
+- **[PRIV-DATA-COLLECTION-RESTRICTIVE-EXPLICIT] Restrictive data collection set explicitly** — Every monitoring initialization in both runtimes sets all data-collection categories (user information, cookies, headers, URL query parameters, request bodies, stack-frame variables) to their most restrictive values, leaves none unset or on a permissive default, and retains no legacy personal-data option; shared or independent runtime configuration that achieves this outcome is accepted (verified: @sentry/nuxt 11.9).
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: critical · Look: `shared/utils/helpers/sentry/**` · Src: [32], [18], [19]
 - **[PRIV-IP-HEADERS-DENIED-ON-REENABLE] IP-bearing names denied when collection is re-enabled** — When header, cookie or URL query-parameter collection is re-enabled, its deny list includes IP-bearing and proxy-forwarding names, because disabling user information does not stop an IP arriving through a forwarded header (verified: @sentry/nuxt 11.9).
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `shared/utils/helpers/sentry/**`, `sentry.*.config.ts` · Src: [19], [32]
@@ -109,7 +110,7 @@ The professional bar is a product whose documented processing inventory is the s
 - **[PRIV-SENTRY-PROJECT-NO-IP-GEO] Sentry project stops storing IPs and geo** — The monitoring project has IP-address storage disabled and a data-scrubbing rule removing derived geo data, since geo data is derived from the IP even when IP storage is off.
   Evidence: `manual` · Diff: ✗ · Severity: high · Src: [15]
 - **[PRIV-CAPTURED-EVENTS-NO-PERSONAL-DATA] Captured events carry no personal data** — A test error triggered on staging produces a Sentry event with no IP address, cookies, headers, query string, request body or stack-frame variables.
-  Evidence: `runtime` · Diff: ✗ · Severity: high · Src: [19]
+  Evidence: `manual` · Diff: ✗ · Severity: high · Src: [19]
 - **[PRIV-SENTRY-RETENTION-MATCHES-POLICY] Sentry retention matches the policy** — The error retention of the Sentry plan equals the value stated in the privacy policy and the register.
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [20], project: docs/privacy.md
 
@@ -166,11 +167,6 @@ The professional bar is a product whose documented processing inventory is the s
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [1]
 - **[PRIV-NO-DARK-PATTERNS] No dark patterns** — A review of the whole product against CNIL guidance finds no misleading consent or settings interface, no nagging, no obstructed refusal and no confusing toggle defaults.
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [4], [5]
-
-## 12. Platinum aims
-
-- **[PRIV-REGISTER-DRIFT-GUARD-AUTOMATED] Register drift guard automated** — An automated check fails when the cookie names declared in code and the rows of the cookie register differ, so the register stays an accurate record of processing between audits.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `shared/enums/cookie.enums.ts`, `app/composables/domain/use*Cookie/**` · Src: [26], [2], project: docs/privacy.md
 
 ## Sources
 

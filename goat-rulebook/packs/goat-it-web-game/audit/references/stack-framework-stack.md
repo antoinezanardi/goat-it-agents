@@ -2,7 +2,7 @@
 
 Correct use of the framework and library APIs the product is built on: Nuxt 4 data fetching and SSR lifecycle, Nuxt configuration, error pages and route rules, Vue 3.5 reactivity under SSR, Pinia 4 setup stores, VueUse, Nuxt UI, the `@nuxtjs/i18n` module configuration, Nitro/h3 v1 server helpers, Nuxt Content 3, the `@sentry/nuxt` 11 SDK wiring, the `@vite-pwa/nuxt` module API, Zod 4 schema APIs, and deprecations across the stack. A check here fails when code or configuration misuses a documented API contract or relies on a deprecated, removed or version-specific behavior of the installed version, whatever the user-facing consequence.
 
-The professional bar is code and configuration that follow the documented contract of every installed version, with no deprecated or removed API, no per-request state leaking across SSR requests and no build diagnostic left unexplained. Platinum aims (section 15) add a target beyond conformance; they never count toward the conformance grade.
+The professional bar is code and configuration that follow the documented contract of every installed version, with no deprecated or removed API, no per-request state leaking across SSR requests and no build diagnostic left unexplained.
 
 **Decision doc:** `docs/architecture.md` (section `## GOAT audit decisions`).
 
@@ -24,7 +24,6 @@ The professional bar is code and configuration that follow the documented contra
 - [12. PWA module](#12-pwa-module)
 - [13. Zod](#13-zod)
 - [14. Stack currency and deprecations](#14-stack-currency-and-deprecations)
-- [15. Platinum aims](#15-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Nuxt data fetching and SSR
@@ -168,11 +167,8 @@ The professional bar is code and configuration that follow the documented contra
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `app/**/*.vue`, `app/composables/**` · Src: [10]
 - **[STACK-CLEAN-BUILD-DIAGNOSTICS] Build and dev start print no deprecation diagnostics** — A production build and a development start print no deprecation warning or diagnostic code from Nuxt, Nuxt modules, Vue or Pinia; each one is resolved or recorded as a decision (verified: nuxt 4.6, pinia 4.1).
   Evidence: `command` · Diff: ✗ · Severity: low · Src: [11], [28]
-
-## 15. Platinum aims
-
 - **[STACK-NO-EXPERIMENTAL-FLAGS] No experimental flag remains enabled** — The framework and module configuration sets no experimental flag, because experimental features can be removed or modified without a deprecation cycle (verified: nuxt 4.6).
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `nuxt.config.ts` · Src: [12]
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `nuxt.config.ts` · Src: [12]
 
 ## Sources
 

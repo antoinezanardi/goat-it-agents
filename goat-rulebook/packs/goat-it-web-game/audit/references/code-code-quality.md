@@ -2,7 +2,7 @@
 
 How the TypeScript and Vue source of the web game is written, linted and kept clean: compiler strictness across every generated Nuxt type context and the Node-run scripts, the escape-hatch policy (`any`, `as`, non-null assertions, `@ts-*`), the health and coverage of the dual ESLint + Oxlint setup and its disable-directive format, dead code, duplication, complexity, naming and magic values, the JSDoc policy, SFC/composable/store coding conventions and consistent error handling.
 
-The professional bar is a codebase whose strictness is enforced by gates that cover the full source surface and cannot be bypassed silently: every type-safety, lint, complexity and duplication limit is a documented decision enforced by a deterministic tool, and every exception is a recorded decision. Platinum aims (section 10) add overall-code duplication and lint-level complexity targets beyond conformance; they never count toward the conformance grade. The other categories have no further reach target here: type strictness, escape hatches, naming and error handling are binary conformance properties.
+The professional bar is a codebase whose strictness is enforced by gates that cover the full source surface and cannot be bypassed silently: every type-safety, lint, complexity and duplication limit is a documented decision enforced by a deterministic tool, and every exception is a recorded decision.
 
 **Decision doc:** `docs/architecture.md` (section `## GOAT audit decisions`).
 
@@ -19,7 +19,6 @@ The professional bar is a codebase whose strictness is enforced by gates that co
 - [7. JSDoc policy & comments](#7-jsdoc-policy--comments)
 - [8. SFC, composable & store conventions](#8-sfc-composable--store-conventions)
 - [9. Error-handling consistency](#9-error-handling-consistency)
-- [10. Platinum aims](#10-platinum-aims)
 - [Sources](#sources)
 
 ## 1. TypeScript strictness
@@ -65,6 +64,8 @@ The professional bar is a codebase whose strictness is enforced by gates that co
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/**/*.ts`, `server/**/*.ts`, `shared/constants/**` · Src: [1]
 - **[CODE-ONE-IMPLEMENTATION-PER-CONCERN] One implementation per concern** — Each concern covered by a documented shared helper (async lanes, toasts, time/string/object/locale helpers, collection and equality utilities) has exactly one implementation, and no change re-implements it.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/composables/core/useAsyncAction/**`, `app/composables/ui/useAppToast/**`, `shared/utils/helpers/**` · Src: [1], project: docs/architecture.md §4.2
+- **[CODE-OVERALL-DUPLICATION-WITHIN-CEILING] Overall-code duplication within the quality-gate ceiling** — The quality-gate duplicated-lines density on overall code, not only new code, stays within the documented ceiling.
+  Evidence: `command` · Diff: ✗ · Severity: low · Look: `sonar-project.properties` · Src: [2], [5]
 
 ## 5. Complexity
 
@@ -76,6 +77,8 @@ The professional bar is a codebase whose strictness is enforced by gates that co
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/**/*.vue`, `app/**/*.ts`, `server/**/*.ts`, `shared/**/*.ts` · Src: [1], [4]
 - **[CODE-TYPED-LOOKUP-MAPS-DISCRIMINANTS] Typed lookup maps for discriminants** — A mapping over a union uses an exhaustively typed lookup object that fails to compile when a member is added, and no conditional chain exceeds the documented branch limit on one discriminant while switch statements stay restricted.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/utils/**`, `shared/utils/**`, `configs/eslint/flat-configs/eslint-global.flat-config.ts` · Src: [1], [11], project: configs/eslint/flat-configs/eslint-global.flat-config.ts
+- **[CODE-LINT-LEVEL-COGNITIVE-COMPLEXITY] Cognitive complexity enforced at lint level** — A cognitive-complexity lint rule runs in the lint gate with a threshold not above the documented budget, so a violation fails locally before the quality-gate analysis.
+  Evidence: `static` · Diff: ✓ · Severity: low · Look: `configs/eslint/**`, `oxlint.config.jsonc` · Src: [3], [4]
 
 ## 6. Naming & magic values
 
@@ -116,13 +119,6 @@ The professional bar is a codebase whose strictness is enforced by gates that co
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/repositories/**`, `server/**/*.ts`, `shared/schemas/**` · Src: project: AGENTS.md
 - **[CODE-NO-FLOATING-PROMISES] No floating promises** — Every promise is awaited, returned or explicitly discarded with `void`, and the floating-promise and misused-promise rules are enforced at error level.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `app/**/*.ts`, `app/**/*.vue`, `server/**/*.ts`, `configs/eslint/flat-configs/eslint-typescript.flat-config.ts` · Src: [11]
-
-## 10. Platinum aims
-
-- **[CODE-OVERALL-DUPLICATION-WITHIN-CEILING] Overall-code duplication within the quality-gate ceiling** — The quality-gate duplicated-lines density on overall code, not only new code, stays within the documented ceiling.
-  Evidence: `command` · Diff: ✗ · Target: reach · Severity: low · Look: `sonar-project.properties` · Src: [2], [5]
-- **[CODE-LINT-LEVEL-COGNITIVE-COMPLEXITY] Cognitive complexity enforced at lint level** — A cognitive-complexity lint rule runs in the lint gate with a threshold not above the documented budget, so a violation fails locally before the quality-gate analysis.
-  Evidence: `static` · Diff: ✓ · Target: reach · Severity: low · Look: `configs/eslint/**`, `oxlint.config.jsonc` · Src: [3], [4]
 
 ## Sources
 

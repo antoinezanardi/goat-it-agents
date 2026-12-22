@@ -2,7 +2,7 @@
 
 How search engines and social platforms discover, render, index and present the Goat It web game: environment indexability, robots signals, titles and descriptions, canonical URLs, locale-related SEO when locales share one URL, structured data, Open Graph and X cards, HTTP status codes, crawlability of server-rendered output, the production sitemap, page-experience signals, favicon and site identity, content signals, and search-operations tooling including the AI-crawler policy. The Nuxt SEO modules provide most of the mechanics, so checks verify the resulting signals rather than module internals.
 
-The professional bar is a site where exactly the production host is indexable, every indexable page carries its own complete and consistent metadata in the initial server HTML, signals never contradict each other, and indexing health is monitored. The platinum aims at the end of the category raise the bar beyond conformance: a sitemap whose `lastmod` reflects real content changes and a clean indexing report on every indexable page.
+The professional bar is a site where exactly the production host is indexable, every indexable page carries its own complete and consistent metadata in the initial server HTML, signals never contradict each other, and indexing health is monitored.
 
 **Decision doc:** `docs/seo.md` (section `## GOAT audit decisions`). **Not in this category:** Core Web Vitals, LCP/INP/CLS budgets and redirect-hop latency → PERF · `<html lang>`, translation parity of SEO texts and head metadata reactivity → I18N · web app manifest, `apple-touch-icon` and PWA icons → PWA · one `h1` per page, image `alt` text, link purpose and viewport zoom → A11Y · HTTP→HTTPS redirect and reverse-proxy host forwarding → PLAT · Host-header trust and error-response leakage → SEC · SEO acceptance-test coverage → TEST. **Diff triggers:** see the category index in `audit/index.md`.
 
@@ -21,7 +21,6 @@ The professional bar is a site where exactly the production host is indexable, e
 - [11. Favicon and site identity](#11-favicon-and-site-identity)
 - [12. Content signals](#12-content-signals)
 - [13. Search operations and AI-crawler policy](#13-search-operations-and-ai-crawler-policy)
-- [14. Platinum aims](#14-platinum-aims)
 - [Sources](#sources)
 
 ## 1. Indexing per environment
@@ -92,7 +91,7 @@ The professional bar is a site where exactly the production host is indexable, e
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `nuxt.config.ts`, `shared/constants/site.constants.ts` · Src: [15], project: docs/seo.md §3
 - **[SEO-ONE-BRAND-NAME] One brand name everywhere** — `Organization.name`, `WebSite.name`, `og:site_name` and the web-app title meta all come from the same site-name constant, and the visible header and logo text name the same brand.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `nuxt.config.ts`, `app/App.vue`, `shared/constants/site.constants.ts` · Src: [15], [16]
-- **[SEO-SINGLE-WEBSITE-NODE] Single WebSite node on the home page** — The server-rendered graph of the home page contains exactly one `WebSite` node, whose `name` and `url` equal the production origin, with site-name properties nested in that node rather than in a second `WebSite` block.
+- **[SEO-SINGLE-WEBSITE-NODE] Single WebSite node on the home page** — The server-rendered graph of the home page contains exactly one `WebSite` node whose `name` equals the site name and whose `url` equals the production origin, with site-name properties nested in that node rather than in a second `WebSite` block.
   Evidence: `runtime` · Diff: ✗ · Severity: medium · Src: [16]
 - **[SEO-MARKUP-VISIBLE-CONTENT-ONLY] Markup describes visible content only** — Every JSON-LD entity and property is backed by visible page content or real public facts, with no rating, review or offer data without real data behind it.
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `app/App.vue`, `app/pages/**/*.vue`, `nuxt.config.ts` · Src: [14], [31]
@@ -144,6 +143,8 @@ The professional bar is a site where exactly the production host is indexable, e
   Evidence: `runtime` · Diff: ✗ · Severity: high · Src: [28], [10]
 - **[SEO-LASTMOD-HONEST-OR-OMITTED] lastmod is honest or omitted** — Automatic `lastmod` stays disabled, no source sets `lastmod` to the build date, and `priority` and `changefreq` are not relied on (verified: @nuxtjs/sitemap 9.1).
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `nuxt.config.ts` · Src: [28], [46]
+- **[SEO-AIM-LASTMOD-REAL-CHANGES] Sitemap lastmod reflects real content changes** — Each sitemap `lastmod` equals the date of the last substantive change to that page's content and changes only when the content changes.
+  Evidence: `artifact` · Diff: ✗ · Severity: low · Src: [28], [46]
 
 ## 10. Page experience
 
@@ -170,13 +171,8 @@ The professional bar is a site where exactly the production host is indexable, e
   Evidence: `manual` · Diff: ✗ · Severity: medium · Src: [39], [29]
 - **[SEO-AI-CRAWLER-POLICY-EXPLICIT] AI-crawler policy is explicit** — The AI-bot blocking option is set deliberately and the choice is recorded in the decision doc; blocking training tokens leaves AI search agents unblocked, and blocking `Google-Extended` also opts out of Gemini grounding (verified: @nuxtjs/robots 7.0).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `nuxt.config.ts`, `docs/seo.md` · Src: [43], [44], [27], [36], project: docs/seo.md
-
-## 14. Platinum aims
-
-- **[SEO-AIM-LASTMOD-REAL-CHANGES] Sitemap lastmod reflects real content changes** — Each sitemap `lastmod` equals the date of the last substantive change to that page's content and changes only when the content changes.
-  Evidence: `artifact` · Diff: ✗ · Target: reach · Severity: low · Src: [28], [46]
 - **[SEO-AIM-CLEAN-INDEX-COVERAGE] Every indexable page is indexed without exclusions** — The Page Indexing report shows each documented indexable page as indexed, with zero pages excluded, soft-404 or indexed-though-blocked, over the last full release cycle.
-  Evidence: `manual` · Diff: ✗ · Target: reach · Severity: low · Src: [39], project: docs/seo.md
+  Evidence: `manual` · Diff: ✗ · Severity: low · Src: [39], project: docs/seo.md
 
 ## Sources
 

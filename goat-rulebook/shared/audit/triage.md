@@ -7,7 +7,6 @@ This file defines how confirmed GOAT-audit findings become GitHub issues, privat
 - Verify read-only preconditions before triage: authentication and repository access; the ability to create issues/labels is handled by `git-operator`; when the maintainer lacks admin/security-manager rights, 🔒 findings can only be skipped or decided (state the limitation).
 - Ensure the `🐐 goat-audit` label exists: if missing, dispatch `git-operator` `{ "operation": "create-label", "repository": "<owner/repo>", "name": "🐐 goat-audit", "color": "D4A72C", "description": "Created from a GOAT audit finding" }`. Never create labels directly with `gh`.
 - Triage order: **critical → high → medium → low**; within a severity, follow the category order of `audit/index.md`. `info` findings are never triaged.
-- After all conformance findings, triage every `GAP` using its check's default severity as priority; a GAP becomes a public feature/performance issue and is never closed by a decision note. Packs without reach checks have no GAP findings.
 - Resume behavior: the report §10 follow-up log is authoritative. In `triage` mode skip findings whose §10 follow-up row records a decision other than `pending` or `skipped`; read Appendix B `decision` only when the §10 row is missing (see §6 for a legacy subject-less §10 row; so a finding deferred with "Skip (decide later)" is offered again on the next resume).
 - Progress display: every triage question header carries the running progress (`n/N · k left`); every artifact creation/decision prints a one-line progress report in chat (finding ID, artifact link or number, `n/N handled, k left`).
 
@@ -46,7 +45,7 @@ Rules:
 
 1. Determine the template mapping:
    - `fix`/defect findings → `bug_report` template;
-   - improvements (`feat`, `perf`, `refactor`, `test`, `docs`, `ci`, `chore`) and `GAP` → `feature_request` template;
+   - improvements (`feat`, `perf`, `refactor`, `test`, `docs`, `ci`, `chore`) → `feature_request` template;
    - repositories without issue templates → standard Goat It issue payload fallback (no template); `git-operator` always reads the target repository's templates and validates/renders compliance, falling back to the standard payload only when none exist.
 2. Build structured fields mapped from the finding and write them to `docs/audits/.work/<report>/issues/<ID>.md` (and/or structured `fields`):
    - Description/Problem (finding statement, self-contained: the report is local and gitignored);
