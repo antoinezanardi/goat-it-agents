@@ -91,7 +91,7 @@ A pack lists the modules it uses in `audit.modules`. Each module has one applica
 | `a11y` | has a user interface that must be accessible |
 | `web-i18n` | renders a browser UI and localises it |
 | `i18n` | localises user-facing content |
-| `testing` | has automated unit and acceptance tests in Node.js (Vitest, Cucumber, Playwright when used) |
+| `testing` | has automated tests in any language (unit and/or acceptance; Vitest, Cucumber, Playwright, Python unittest and shell suites when used) |
 | `zod` | validates data with Zod |
 | `sentry` | reports errors to Sentry |
 | `scripts` | keeps maintained automation scripts in a root `scripts/` folder, in any language |
@@ -124,6 +124,7 @@ A module file holds only its title, sections, checks and sources:
 - No `Look` and no literal repository path in a criterion or `Src` (the `scripts` module may name the root `scripts/` folder, which is its applicability rule).
 - `project: @decision` is present when the check relies on a repository decision.
 - Source numbers are local to the file.
+- Bracketed digits `[n]` in prose, check titles and criteria are source citations (never markdown link text, inline code indices or requirement IDs).
 - `core` and `docs` use only category codes common to every pack.
 
 ### Pointers
@@ -136,7 +137,7 @@ A module file holds only its title, sections, checks and sources:
 
 ### Composition script
 
-`python3 scripts/rulebook/compose.py [--root <dir>] <command>` (stdlib only):
+`python3 scripts/rulebook/compose_audit_packs.py [--root <dir>] <command>` (stdlib only):
 
 | Command | Result |
 |---|---|
@@ -257,7 +258,7 @@ Strict schema validation covers `registry.json`, every audit pack `manifest.json
 - every check line carries valid attributes (`Evidence`, `Diff`, `Core`, `Severity`, optional `Look`, `Src`); `Diff` is `✓` only for `evidence: static`; check counts and Core counts match the category index generated from the final post-overlay reference files; checklists cite sources and never rely on training data;
 - composed files contain no unresolved `{{AUDIT_CATEGORY_INDEX}}` marker after index generation;
 - overlay operations use valid fixed targets, safe in-overlay source paths, at most one `replace` per target and no `replace` of an audit reference; `replace-check`/`remove-check` name existing composed checks; no operation escapes the overlay directory or targets `overlay.json`; an overlay that replaces or appends to `audit/index.md` preserves exactly one `{{AUDIT_CATEGORY_INDEX}}` marker;
-- `scripts/rulebook/compose.py verify` enforces the module, pointer, ID, source and check-format rules; overlay rules are enforced at composition by adaptation;
+- `scripts/rulebook/compose_audit_packs.py verify` enforces the module, pointer, ID, source and check-format rules; overlay rules are enforced at composition by adaptation;
 - the consumer overlay never deletes or rewrites central sources; replacing a shared-only file requires a `description` explaining the repository-specific reason.
 
 ## 7. Maintaining packs and checklists

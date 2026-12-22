@@ -1,7 +1,20 @@
 #!/usr/bin/env python3
-"""Compose and verify Goat Audit packs from shared topic modules and pack references.
+"""Compose, verify, inventory and compare Goat Audit packs from shared topic modules.
 
-Stdlib only. Design contract: issue #29; documented in goat-rulebook/README.md.
+Stdlib only. Usage from the repository root:
+
+    python3 scripts/rulebook/compose_audit_packs.py [--root <dir>] verify
+    python3 scripts/rulebook/compose_audit_packs.py [--root <dir>] compose --pack <slug> --out <dir>
+    python3 scripts/rulebook/compose_audit_packs.py [--root <dir>] inventory --pack <slug>
+    python3 scripts/rulebook/compose_audit_packs.py [--root <dir>] compare --baseline <git-ref> --map <tsv>
+
+Commands:
+    verify     validate every module and pack and report check and Core totals
+    compose    write the composed category references of one pack to a directory
+    inventory  print one pack's composed checks and totals as JSON
+    compare    validate a migration map against a git baseline and list gained checks
+
+The contract and validation rules are documented in goat-rulebook/README.md.
 """
 
 import argparse
@@ -31,9 +44,9 @@ DECISION = "@decision"
 POINTER_PATTERNS = {
     "look": r"[^`\n]+",
     # An optional `§x.y` suffix names the section of the decision document.
-    "projectDocs": r"[\w.-]+(/[\w.-]+)*\.md( §[^,`·\n]+)?",
+    "projectDocs": r"[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*\.md( §[^,`·\n]+)?",
     # Further `project:` sources of a check; not decision documents.
-    "references": r"[\w.-]+(/[\w.-]+)*\.[a-z0-9]+( §[^,`·\n]+)?",
+    "references": r"[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*(\.[A-Za-z0-9]+)?( §[^,`·\n]+)?",
     "verified": r"[^()\n]+",
 }
 SCRIPTS_ROOT_RE = re.compile(r"(?<![\w./-])scripts/(?![\w.*{\[(-])")
@@ -78,13 +91,14 @@ class FsReader:
 
 
 class GitReader:
-    """Reads repository files at a git ref, without touching the working tree."""
+    """Reads repository files at a git ref resolved to a commit at construction, without touching the working tree."""
 
     def __init__(self, root, ref):
         self.root = Path(root)
-        self.ref = ref
-        if self._git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}") is None:
+        resolved = self._git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+        if resolved is None:
             raise ValueError(f"unknown git ref: {ref}")
+        self.ref = resolved.strip()
 
     def _git(self, *args):
         result = subprocess.run(["git", *args], cwd=self.root, capture_output=True, encoding="utf-8")
@@ -151,6 +165,8 @@ def parse_fragment(text, where, errors):
     title = TITLE_RE.match(lines[0]) if lines else None
     if not title:
         errors.append(f"{where}: first line must be `# <CODE> — <name>`")
+    if lines and CITATION_RE.search(lines[0]):
+        errors.append(f"{where}: title: citations are not allowed in headings")
     fragment = {
         "code": title.group(1) if title else "",
         "name": title.group(2) if title else "",
@@ -163,6 +179,8 @@ def parse_fragment(text, where, errors):
         line = lines[index]
         if line.startswith("## "):
             heading = line[3:].strip()
+            if CITATION_RE.search(heading):
+                errors.append(f"{where}: heading: citations are not allowed in headings: {line[:80]}")
             if heading == "Contents":
                 state = "contents"
             elif heading == "Sources":
@@ -214,11 +232,19 @@ def check_sources(fragment, where, errors):
                 cited.add(number)
                 if number not in fragment["sources"]:
                     errors.append(f"{where}: {check['id']}: unresolved source [{number}]")
+        for text in (check["title"], check["criterion"]):
+            for number in (int(found) for found in CITATION_RE.findall(text)):
+                cited.add(number)
+                if number not in fragment["sources"]:
+                    errors.append(f"{where}: {check['id']}: unresolved source [{number}]")
     prose = fragment["preamble"] + [
         item for _, body in fragment["sections"] for item in body if isinstance(item, str)
     ]
     for line in prose:
-        cited.update(int(number) for number in CITATION_RE.findall(line))
+        for number in (int(found) for found in CITATION_RE.findall(line)):
+            cited.add(number)
+            if number not in fragment["sources"]:
+                errors.append(f"{where}: unresolved source [{number}]")
     for number in sorted(set(fragment["sources"]) - cited):
         errors.append(f"{where}: sources: unused source [{number}]")
 
@@ -282,10 +308,14 @@ def read_json(reader, path, errors):
         errors.append(f"{path}: missing file")
         return None
     try:
-        return json.loads(text)
+        data = json.loads(text)
     except json.JSONDecodeError as error:
         errors.append(f"{path}: invalid JSON: {error}")
         return None
+    if not isinstance(data, dict):
+        errors.append(f"{path}: JSON document must be an object")
+        return None
+    return data
 
 
 def list_packs(reader):
@@ -360,6 +390,8 @@ def merge_category(parts, pointers, default_doc):
                     merged.append(renumber(item, mapping))
                     continue
                 check = dict(item, origin=origin)
+                check["title_line"] = renumber(check["title_line"], mapping)
+                check["criterion"] = renumber(check["criterion"], mapping)
                 pointer = pointers.get(check["id"], {}) if origin != "pack" else {}
                 src = []
                 for entry in check["src"]:
@@ -427,20 +459,44 @@ def compose_pack(reader, slug, modules, errors, strict=True):
     manifest = read_json(reader, where, errors)
     if manifest is None:
         return []
-    audit = manifest.get("audit", {})
+    audit = manifest.get("audit")
+    if not isinstance(audit, dict):
+        errors.append(f"{where}: manifest: audit must be an object")
+        return []
     if strict and (manifest.get("schemaVersion") != 2 or "modules" not in audit):
         errors.append(f"{where}: manifest: schemaVersion 2 with audit.modules is required")
     used = audit.get("modules", [])
+    if not isinstance(used, list) or not all(isinstance(module, str) for module in used):
+        errors.append(f"{where}: manifest: audit.modules must be a list of strings")
+        used = []
     exclusions = audit.get("moduleExclusions", {})
+    if not isinstance(exclusions, dict) or any(
+        not isinstance(module, str)
+        or not isinstance(excluded_codes, list)
+        or not all(isinstance(code, str) for code in excluded_codes)
+        for module, excluded_codes in exclusions.items()
+    ):
+        errors.append(f"{where}: manifest: audit.moduleExclusions must map module names to category code lists")
+        exclusions = {}
     categories = audit.get("categories", [])
+    if not isinstance(categories, list) or not all(isinstance(category, dict) for category in categories):
+        errors.append(f"{where}: manifest: audit.categories must be a list of objects")
+        categories = []
+    checked = []
+    for category in categories:
+        if not isinstance(category.get("code"), str) or not category.get("code"):
+            errors.append(f"{where}: manifest: category code is required")
+            continue
+        checked.append(category)
+    categories = checked
     for category in categories:
         for key in ("reference", "decisionDocs"):
             if not category.get(key):
-                errors.append(f"{where}: manifest: category {category.get('code')} has no {key}")
-    categories = [category for category in categories if category.get("reference") and category.get("decisionDocs")]
-    codes = [category["code"] for category in audit.get("categories", [])]
+                errors.append(f"{where}: manifest: category {category['code']} has no {key}")
+    codes = [category["code"] for category in categories]
     if len(set(codes)) != len(codes):
         errors.append(f"{where}: manifest: duplicate category code")
+    categories = [category for category in categories if category.get("reference") and category.get("decisionDocs")]
     if len(set(used)) != len(used):
         errors.append(f"{where}: manifest: duplicate module in audit.modules")
     for module in used:
@@ -531,9 +587,22 @@ def check_global_ids(reader, modules, packs, errors):
                 owners.setdefault(check["id"], where)
     for slug in packs:
         manifest = read_json(reader, f"{PACKS_DIR}/{slug}/manifest.json", []) or {}
-        for category in manifest.get("audit", {}).get("categories", []):
-            reference = f"{RULEBOOK}/{category.get('reference', '')}"
-            text = reader.read(reference) if category.get("reference") else None
+        if not isinstance(manifest, dict):
+            continue
+        audit = manifest.get("audit")
+        if not isinstance(audit, dict):
+            continue
+        categories = audit.get("categories", [])
+        if not isinstance(categories, list):
+            continue
+        for category in categories:
+            if not isinstance(category, dict):
+                continue
+            reference = category.get("reference")
+            if not isinstance(reference, str) or not reference:
+                continue
+            reference = f"{RULEBOOK}/{reference}"
+            text = reader.read(reference)
             if text is None:
                 continue
             for check in fragment_checks(parse_fragment(text, reference, [])):

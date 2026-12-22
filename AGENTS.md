@@ -16,7 +16,8 @@ This repository is the canonical, public reference for Goat It agents, skills, c
 - `goat-rulebook/` — Goat Rulebook source catalog composed per repository through `registry.json`.
 - `schemas/` — strict JSON Schemas for the repository profile, rulebook registry, pack manifests and overlays.
 - `docs/` — [`docs/architecture.md`](docs/architecture.md); `docs/specs/`, `docs/plans/` and `docs/audits/` are gitignored working docs published to `goat-plans`.
-- `scripts/` — validation scripts and fixtures under `scripts/templates/`; rulebook composition and verification under `scripts/rulebook/`.
+- `Makefile` — command entry point (`make help`, `make check`); owns the exact quality-gate commands invoked by profile `scripts`.
+- `scripts/` — validation scripts, script tests and fixtures under `scripts/templates/` and `scripts/rulebook/`; `scripts/test_scripts.sh` runs all script tests.
 - `.opencode/agents/` — generated harness agents.
 - `opencode.json` (root) — generated managed keys.
 - `AGENTS.md` (root) — meta sections plus the generated managed shared-rules block.
@@ -102,12 +103,13 @@ Every agent in a Goat It repository follows these shared rules, injected into th
 
 ## Quality gate
 
-The profile quality gate (`goat-it-agents.json` `qualityGate`) runs in order:
+The profile quality gate (`goat-it-agents.json` `qualityGate`) runs in order through the root `Makefile` targets (the profile `scripts` values invoke them):
 
-1. `validateRulebook` — `jq empty` over the rulebook registry, schemas, pack manifests and pointers (API and web-game) and the permission fixture, then `python3 scripts/rulebook/compose.py verify`.
-2. `validatePermissions` — `python3 scripts/templates/validate-agents-permissions.py`, validating the canonical templates (`templates/agents/*.md`, `templates/opencode.json`) against `scripts/templates/agents-permissions-fixture.json`.
+1. `validateRulebook` (`make validate-rulebook`) — each listed JSON file must contain exactly one JSON object document (empty, multi-document or non-object files fail), then `python3 scripts/rulebook/compose_audit_packs.py verify`.
+2. `validatePermissions` (`make validate-permissions`) — `python3 scripts/templates/validate-agents-permissions.py`, validating the canonical templates (`templates/agents/*.md`, `templates/opencode.json`) against `scripts/templates/agents-permissions-fixture.json`.
+3. `testScripts` (`make test-scripts`) — `bash scripts/test_scripts.sh`, running the unit tests of every script under `scripts/`.
 
-Exact commands live in `goat-it-agents.json` `scripts`. The gatekeeper runs the full gate at Definition of Done.
+The Makefile owns the exact commands and `make check` runs every step in order. The gatekeeper runs the full gate at Definition of Done.
 
 ## Canonical catalog (central)
 
@@ -136,6 +138,8 @@ Exact commands live in `goat-it-agents.json` `scripts`. The gatekeeper runs the 
 
 ## Useful paths
 
+- Command entry point: `Makefile` (`make help`, `make check`)
+- Script test runner: `scripts/test_scripts.sh`
 - Self-profile: `goat-it-agents.json`
 - Generated config: `opencode.json` (managed keys baseline: `templates/opencode.json`)
 - Permission validator: `scripts/templates/validate-agents-permissions.py`

@@ -52,9 +52,10 @@ This guide owns repository layout, placement, the template↔harness mapping, pl
 | `goat-rulebook/` | Goat Rulebook source catalog: `shared/` (including audit modules), `families/`, `packs/`, `registry.json`, `README.md`, `AUTHORING.md`. |
 | `schemas/` | Strict JSON Schemas: repository profile, rulebook registry, pack manifest, pack pointers and overlay. |
 | `README.md` | Repository presentation with logo; links to the main guides. |
+| `Makefile` | Command entry point: `make help`, `make check` and one target per quality-gate step; owns the exact commands invoked by profile `scripts`. |
 | `docs/` | `architecture.md` (this file) and `assets/`; `docs/specs/`, `docs/plans/` and `docs/audits/` are gitignored working docs published to the `goat-plans` branch by `git-operator`. |
 | `docs/assets/` | Static assets used by `README.md` (logo). |
-| `scripts/` | Validation scripts and fixture data supporting the quality gate: `templates/` (permission validator) and `rulebook/` (`compose.py` and its unit tests). |
+| `scripts/` | Validation scripts, tests and fixture data supporting the quality gate: `templates/` (permission validator), `rulebook/` (`compose_audit_packs.py` and its unit tests) and `test_scripts.sh` (runs every script test). |
 | `.opencode/agents/` | Generated harness agents this repository runs, with placeholders resolved; regenerate from `templates/` (never hand-edit). |
 | `AGENTS.md` | Meta project instructions by hand plus the generated managed shared-rules block from `templates/shared-rules.md`. |
 | `goat-it-agents.json` | Self-profile (`repo.kind: meta`, `repo.baseBranch: main`) driving generation and the quality gate. |
@@ -65,11 +66,12 @@ This guide owns repository layout, placement, the template↔harness mapping, pl
 - New skill: `templates/skills/<id>/SKILL.md` (plus `references/` and assets when stack-specific).
 - New command: `templates/commands/<name>.md`, plus the `slashCommands` enum in the profile schema.
 - Rulebook content: `goat-rulebook/` following [`goat-rulebook/AUTHORING.md`](../goat-rulebook/AUTHORING.md).
-- Schema changes: `schemas/` (`jq empty` over the schemas is part of the quality gate).
+- Schema changes: `schemas/` (the quality gate requires every listed JSON file to contain exactly one JSON object document).
 - Docs: `docs/`, with `docs/architecture.md` canonical.
 - Shared audit check: `goat-rulebook/shared/audit/modules/<module>/<code>.md` (`<code>` = lowercase category code).
 - Pack-only audit check and category header: `goat-rulebook/packs/<slug>/audit/references/*.md`; per-check `Look` globs and decision docs: `goat-rulebook/packs/<slug>/audit/pointers.json`.
-- Template validation scripts and fixtures: `scripts/templates/`; rulebook composition and verification: `scripts/rulebook/`.
+- Template validation scripts and fixtures: `scripts/templates/`; rulebook composition and verification: `scripts/rulebook/`; script tests live beside their scripts as `test_*.py` and run through `scripts/test_scripts.sh`.
+- Repository commands: root `Makefile` targets backed by `scripts/` entry points; profile `scripts` invoke the targets.
 
 ## 3. Template ↔ harness mapping
 
@@ -94,7 +96,7 @@ Templates keep exactly these 11 placeholders literal. They resolve from the root
 | `{{repo.slug}}` | `repo.slug` | `goat-it-agents` |
 | `{{memory.wing}}` | `memory.wing` | `wing_project_goat_it_agents` |
 | `{{memory.rooms}}` | `memory.rooms` | `architecture, workflow, decisions, docs, packs` |
-| `{{qualityGate}}` | `qualityGate` keys joined from `scripts` | `validateRulebook, validatePermissions` |
+| `{{qualityGate}}` | `qualityGate` keys joined from `scripts` | `validateRulebook, validatePermissions, testScripts` |
 | `{{skills.enabled}}` | `skills.enabled` joined | `brainstorming, context7, goat-audit, receiving-code-review, report-agent-issue, writing-plans` |
 | `{{model}}` | `models.default` (required) | `opencode-go/deepseek-v4.1-flash` |
 | `{{small_model}}` | `models.small` (required) | `opencode-go/deepseek-v4.1-flash` |
@@ -111,12 +113,13 @@ The last three placeholders are used in `templates/opencode.json` to produce the
 
 ## 6. Validation
 
-The profile quality gate (`goat-it-agents.json` `qualityGate`) runs in order:
+The profile quality gate (`goat-it-agents.json` `qualityGate`) runs in order through the root `Makefile` targets (the profile `scripts` values invoke them):
 
-1. `validateRulebook` — `jq empty` over the rulebook registry, schemas, pack manifests and pointers (API and web-game) and the permission fixture, then `python3 scripts/rulebook/compose.py verify`. The script's unit tests (`python3 -m unittest discover -s scripts/rulebook`) are not part of the gate.
-2. `validatePermissions` — `python3 scripts/templates/validate-agents-permissions.py`, validating the canonical templates (`templates/agents/*.md`, `templates/opencode.json`) against `scripts/templates/agents-permissions-fixture.json`.
+1. `validateRulebook` (`make validate-rulebook`) — each listed JSON file must contain exactly one JSON object document (empty, multi-document or non-object files fail), then `python3 scripts/rulebook/compose_audit_packs.py verify`.
+2. `validatePermissions` (`make validate-permissions`) — `python3 scripts/templates/validate-agents-permissions.py`, validating the canonical templates (`templates/agents/*.md`, `templates/opencode.json`) against `scripts/templates/agents-permissions-fixture.json`.
+3. `testScripts` (`make test-scripts`) — `bash scripts/test_scripts.sh`, running the unit tests of every script under `scripts/`.
 
-Exact commands live in `goat-it-agents.json` `scripts`; the gatekeeper runs the full gate at Definition of Done. There is no template-to-harness sync check (accepted risk), and no lock file is used: `.opencode/goat-it-agents.lock.json` is not generated or committed.
+The Makefile owns the exact commands and `make check` runs every step in order; the gatekeeper runs the full gate at Definition of Done. There is no template-to-harness sync check (accepted risk), and no lock file is used: `.opencode/goat-it-agents.lock.json` is not generated or committed.
 
 ## 7. Accepted risks and known gaps
 

@@ -128,6 +128,7 @@ Every check criterion must satisfy **all** of these rules:
   - Module check lines carry no `Look` and end with `Src: [n][, project: @decision]`; `Look` globs and decision docs come from the pack's `audit/pointers.json`. Module source numbers are local to the file.
   - `Look` is optional for category-wide checks; every glob must match at least one existing path when validated against the repository, except globs explicitly declared pending consumer migration in the pack `audit/index.md`.
   - `Src` is required; every `[n]` resolves into the file's `## Sources`; every `project:` path exists in the repository, is a mapped decision doc whose creation is tracked by an issue on that repository, or is a canonical-harness path explicitly declared pending consumer migration in the pack `audit/index.md`.
+  - Bracketed digits `[n]` in preamble/prose, check titles and criteria are source citations: every one must resolve in the fragment's `## Sources` and is renumbered at composition; do not use that form for markdown link text, inline code indices or requirement IDs.
   - Only the Evidence value and Look globs are backticked in check lines; the Diff and Severity placeholder values are not.
 - **IDs:** `[<CODE>-<UPPER-KEBAB-SLUG>]` — uppercase kebab-case slug of 2–6 meaningful words derived from the check title or outcome, unique per category. The slug is a permanent stable identity: never renumber or reuse it. New checks allocate a new unique slug; removing a check deletes its check line and its decision note keeps the retired slug marked `(removed)`. All references use the slug format.
 - **Category reference file structure:**
@@ -145,7 +146,7 @@ Every check criterion must satisfy **all** of these rules:
 - `manifest.json` matches `schemas/goat-rulebook-pack.schema.json` (schemaVersion 2): `audit.modules` is ordered, unique and required (may be empty); `audit.moduleExclusions` names the category codes of a used module deliberately left out.
 - `audit/pointers.json` matches `schemas/goat-rulebook-pointers.schema.json` and names only shared checks included in the pack.
 - A decision doc cited by a shared check is listed in the category's `decisionDocs` and obeys the existence-or-tracked rule below.
-- Manifests and pack prose never state check or Core counts; `scripts/rulebook/compose.py` reports them.
+- Manifests and pack prose never state check or Core counts; `scripts/rulebook/compose_audit_packs.py` reports them.
 - Categories: concise uppercase code, display name, one reference checklist source, at least one mapped decision document (first = primary where decision notes are appended), minimal explicit `diffTriggers`, optional `bundles` for named partial-audit scopes.
 - Categories are ordered meaningfully; boundaries in each reference name where neighboring concerns live.
 - Every mapped decision doc exists in the repository, or its creation is tracked by an issue on the repository with its title and scope stated in pack prose (`audit/index.md` §7).
@@ -159,7 +160,7 @@ Every check criterion must satisfy **all** of these rules:
 ## 7. Severity, Core and evidence feasibility
 
 - Severity scale per `audit/index.md` §5.1; default severity is the failure impact. Auditors may move one level only with written justification inside the finding; verifiers restore unjustified moves.
-- **Core tier:** critical checks are always Core; high checks are Core when failure breaks a core flow, exposes data, breaks the release, deindexes/deranks the product or corrupts data; medium checks are Core only for project-wide invariants in `AGENTS.md`; target 10–20 % of the pack for new packs; a migrated pack preserving existing Core marks (§9) is accepted up to its measured migration ceiling, reported by `compose.py verify`.
+- **Core tier:** critical checks are always Core; high checks are Core when failure breaks a core flow, exposes data, breaks the release, deindexes/deranks the product or corrupts data; medium checks are Core only for project-wide invariants in `AGENTS.md`; target 10–20 % of the pack for new packs; a migrated pack preserving existing Core marks (§9) is accepted up to its measured migration ceiling, reported by `compose_audit_packs.py verify`.
 - **Evidence feasibility check:** static/command/artifact/runtime/manual must map to a defined collection path or opt-in probe in `audit/evidence.md`. A check requiring an unavailable evidence tier must be redesigned or moved to an opt-in/manual method — never accepted as permanently `UNVERIFIED`.
 
 ## 8. Pack authoring checklist (required before a pack is accepted)
@@ -171,13 +172,13 @@ Every check criterion must satisfy **all** of these rules:
 - [ ] Every title/line follows §4; IDs are unique slug format; attributes in order; Diff ✓ only static; Look globs exist in the target repo or are explicitly declared pending consumer migration in the pack index; Sources fetched and resolvable.
 - [ ] Severity/Core calibrated per §7; Core ratio within 10–20 % (new packs) or within the §9 migration ceiling for migrated packs preserving existing Core marks.
 - [ ] Evidence profile complete for every check; Tier 2/3 category eligibility and probes defined; tracked-state rules stated.
-- [ ] Manifest and pointers validate against their schemas; `compose.py verify` passes; counts are reported by `compose.py`, never hand-written.
+- [ ] Manifest and pointers validate against their schemas; `compose_audit_packs.py verify` passes; counts are reported by `compose_audit_packs.py`, never hand-written.
 - [ ] Canonical names/paths only; no repository doc prose duplicated.
 
 ## 9. Migration policy (current decision)
 
 For existing API and web-game packs:
-- Checks move into shared modules under the §2 merge rules. No existing check is dropped without a named successor, and no severity or Core mark is downgraded; `compose.py compare` proves it against a baseline with a migration map.
+- Checks move into shared modules under the §2 merge rules. No existing check is dropped without a named successor, and no severity or Core mark is downgraded; `compose_audit_packs.py compare` proves it against a baseline with a migration map.
 - All migrated sources use canonical names and current workflow paths.
-- **Core ceiling for migrated packs:** the ceiling is the measured ratio after migration, as reported by `compose.py verify`; Core marks are never removed to satisfy the ratio.
+- **Core ceiling for migrated packs:** the ceiling is the measured ratio after migration, as reported by `compose_audit_packs.py verify`; Core marks are never removed to satisfy the ratio.
 - New packs (infra, web-admin) are authored directly under this standard.

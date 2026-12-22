@@ -1,4 +1,4 @@
-"""Unit tests for compose.py. Run: python3 -m unittest discover -s scripts/rulebook"""
+"""Unit tests for compose_audit_packs.py. Run: python3 -m unittest discover -s scripts/rulebook"""
 
 import json
 import subprocess
@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import compose
+import compose_audit_packs
 
 PACK_REFERENCE = """# SEC — Application security
 
@@ -87,16 +87,16 @@ class Fixture(unittest.TestCase):
             target = Path(directory.name) / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding="utf-8")
-        return compose.FsReader(directory.name)
+        return compose_audit_packs.FsReader(directory.name)
 
     def composed(self):
         errors, reader = [], self.reader()
-        result = compose.compose_pack(reader, SLUG, compose.load_modules(reader, errors), errors)
+        result = compose_audit_packs.compose_pack(reader, SLUG, compose_audit_packs.load_modules(reader, errors), errors)
         self.assertEqual([], errors)
-        return compose.render(result[0]["data"])
+        return compose_audit_packs.render(result[0]["data"])
 
     def assert_error(self, fragment):
-        errors, _ = compose.verify(self.reader())
+        errors, _ = compose_audit_packs.verify(self.reader())
         self.assertTrue(any(fragment in error for error in errors), f"{fragment!r} not in {errors}")
 
     def replace(self, path, old, new):
@@ -106,7 +106,7 @@ class Fixture(unittest.TestCase):
 
 class CompositionTest(Fixture):
     def test_valid_fixture_verifies(self):
-        errors, totals = compose.verify(self.reader())
+        errors, totals = compose_audit_packs.verify(self.reader())
         self.assertEqual([], errors)
         self.assertEqual({SLUG: (3, 1)}, totals)
 
@@ -151,6 +151,34 @@ class CompositionTest(Fixture):
         self.files[MANIFEST_PATH] = manifest(modules=("core", "github"), exclusions={"github": ["CICD"]})
         self.assertNotIn("CICD-RULESET", self.composed())
 
+    def test_check_text_citations_are_renumbered(self):
+        self.replace(REFERENCE_PATH, "Every pack thing holds.", "Every pack thing holds with [1].")
+        output = self.composed()
+        self.assertIn("Every pack thing holds with [2].", output)
+        self.assertNotIn("Every pack thing holds with [1].", output)
+        result, errors = compose_audit_packs.inventory(self.reader(), SLUG)
+        self.assertEqual([], errors)
+        check = next(check for check in result["checks"] if check["id"] == "SEC-PACK-ONLY")
+        self.assertEqual("Every pack thing holds with [2].", check["criterion"])
+
+    def test_check_title_citations_are_renumbered(self):
+        self.replace(REFERENCE_PATH, "Pack only", "Pack [1] only")
+        output = self.composed()
+        self.assertIn("**[SEC-PACK-ONLY] Pack [2] only**", output)
+        self.assertNotIn("Pack [1] only", output)
+
+    def test_check_text_citations_are_renumbered_before_verified_tags(self):
+        self.files["goat-rulebook/shared/audit/modules/docs/sec.md"] = (
+            "# SEC — docs module\n\n## Access\n\n"
+            "- **[SEC-DOCS-ACCESS] Docs access** — Docs criterion cites [1].\n"
+            "  Evidence: `static` · Diff: ✗ · Severity: low · Src: [1], project: @decision\n\n"
+            "## Sources\n\n[1] Docs source — https://example.org/docs (fetched 2026-01-01)\n"
+        )
+        self.files[MANIFEST_PATH] = manifest(modules=("core", "docs"))
+        self.files[POINTERS_PATH] = pointers({"SEC-DOCS-ACCESS": {"verified": ["lib 1.2"]}})
+        self.assertEqual([], compose_audit_packs.verify(self.reader())[0])
+        self.assertIn("Docs criterion cites [3] (verified: lib 1.2).", self.composed())
+
 
 class VerifyFailureTest(Fixture):
     def test_attribute_format(self):
@@ -177,6 +205,30 @@ class VerifyFailureTest(Fixture):
         self.replace(MODULE_PATH, "Src: [1], [2]", "Src: [2]")
         self.assert_error("unused source [1]")
 
+    def test_unresolved_source_in_preamble(self):
+        self.replace(REFERENCE_PATH, "Scope prose.", "Scope prose.\n\nSee [9].")
+        self.assert_error("unresolved source [9]")
+
+    def test_unresolved_source_in_section_prose(self):
+        self.replace(REFERENCE_PATH, "## Sources", "See [9].\n\n## Sources")
+        self.assert_error("unresolved source [9]")
+
+    def test_unresolved_source_in_check_criterion(self):
+        self.replace(REFERENCE_PATH, "Every pack thing holds.", "Every pack thing holds per [9].")
+        self.assert_error("SEC-PACK-ONLY: unresolved source [9]")
+
+    def test_unresolved_source_in_check_title(self):
+        self.replace(REFERENCE_PATH, "Pack only**", "Pack only [9]**")
+        self.assert_error("SEC-PACK-ONLY: unresolved source [9]")
+
+    def test_non_object_pointers_json(self):
+        self.files[POINTERS_PATH] = "null"
+        self.assert_error("JSON document must be an object")
+
+    def test_non_object_manifest_json(self):
+        self.files[MANIFEST_PATH] = "null"
+        self.assert_error("JSON document must be an object")
+
     def test_pointer_for_unknown_or_pack_check(self):
         self.files[POINTERS_PATH] = pointers({"SEC-PACK-ONLY": {"look": ["src/**"]}})
         self.assert_error("is not a shared check")
@@ -200,7 +252,7 @@ class VerifyFailureTest(Fixture):
             "  Evidence: `static` · Diff: ✓ · Severity: low · Src: project: @decision\n"
         )
         self.files[MANIFEST_PATH] = manifest(modules=("core", "scripts"))
-        errors, _ = compose.verify(self.reader())
+        errors, _ = compose_audit_packs.verify(self.reader())
         self.assertEqual([], errors)
         self.replace(path, "`scripts/`", "`scripts/ci/run.sh`")
         self.assert_error("literal repository path")
@@ -217,13 +269,42 @@ class VerifyFailureTest(Fixture):
         self.files[MANIFEST_PATH] = manifest(version=1)
         self.assert_error("schemaVersion 2")
 
+    def test_project_docs_must_be_ascii(self):
+        self.files[POINTERS_PATH] = pointers({"SEC-NO-SECRETS": {"projectDocs": ["docs/résumé.md"]}})
+        self.assert_error("invalid entry")
+
+    def test_citation_in_heading_is_rejected(self):
+        self.replace(REFERENCE_PATH, "## 1. Access", "## 1. Access [9]")
+        self.assert_error("citations are not allowed in headings")
+
+    def test_citation_in_title_is_rejected(self):
+        self.replace(REFERENCE_PATH, "# SEC — Application security", "# SEC — Application security [9]")
+        self.assert_error("citations are not allowed in headings")
+
+    def test_nested_manifest_shape_errors(self):
+        cases = [
+            ({"schemaVersion": 2, "audit": None}, "manifest: audit must be an object"),
+            ({"schemaVersion": 2, "audit": {"modules": [], "categories": None}}, "manifest: audit.categories must be a list of objects"),
+            ({"schemaVersion": 2, "audit": {"modules": [], "categories": [None]}}, "manifest: audit.categories must be a list of objects"),
+            ({"schemaVersion": 2, "audit": {"modules": [], "moduleExclusions": None, "categories": []}}, "manifest: audit.moduleExclusions must map module names to category code lists"),
+            ({"schemaVersion": 2, "audit": {"modules": "core", "categories": []}}, "manifest: audit.modules must be a list of strings"),
+        ]
+        for data, message in cases:
+            self.files[MANIFEST_PATH] = json.dumps(data)
+            self.assert_error(message)
+
+    def test_invalid_references_are_rejected(self):
+        for value in ("docs/a b.md", "/abs/path", "docs//a"):
+            self.files[POINTERS_PATH] = pointers({"SEC-NO-SECRETS": {"references": [value]}})
+            self.assert_error("invalid entry")
+
 
 class CompareTest(Fixture):
-    HEADER = "\t".join(compose.MAP_HEADER) + "\n"
+    HEADER = "\t".join(compose_audit_packs.MAP_HEADER) + "\n"
 
     def run_compare(self, rows=""):
         old = dict(self.files, **{MANIFEST_PATH: manifest(modules=()), POINTERS_PATH: pointers()})
-        return compose.compare(self.reader(old), self.reader(), self.HEADER + rows)
+        return compose_audit_packs.compare(self.reader(old), self.reader(), self.HEADER + rows)
 
     def test_unchanged_ids_need_no_row_and_gained_checks_are_listed(self):
         errors, gained = self.run_compare()
@@ -234,7 +315,7 @@ class CompareTest(Fixture):
         self.before = dict(self.files, **{MANIFEST_PATH: manifest(modules=()), POINTERS_PATH: pointers()})
         self.files[REFERENCE_PATH] = "# SEC — Application security\n"
         row = f"{SLUG}\tSEC-PACK-ONLY\tmerged\t{successor}\tcore\tmedium\t{severity}\t\t{core}\n"
-        return compose.compare(self.reader(self.before), self.reader(), self.HEADER + row)
+        return compose_audit_packs.compare(self.reader(self.before), self.reader(), self.HEADER + row)
 
     def test_merged_check_with_row(self):
         errors, gained = self.merge_pack_check("SEC-SHARED-ACCESS", "high", "")
@@ -248,13 +329,13 @@ class CompareTest(Fixture):
     def test_dropped_check_without_row(self):
         old = self.reader(dict(self.files, **{MANIFEST_PATH: manifest(modules=())}))
         self.files[REFERENCE_PATH] = "# SEC — Application security\n"
-        errors, _ = compose.compare(old, self.reader(), self.HEADER)
+        errors, _ = compose_audit_packs.compare(old, self.reader(), self.HEADER)
         self.assertTrue(any("unaccounted" in error for error in errors), errors)
 
     def test_downgrade(self):
         old = self.reader(dict(self.files, **{MANIFEST_PATH: manifest(modules=())}))
         self.replace(REFERENCE_PATH, "Severity: medium", "Severity: low")
-        errors, _ = compose.compare(old, self.reader(), self.HEADER)
+        errors, _ = compose_audit_packs.compare(old, self.reader(), self.HEADER)
         self.assertTrue(any("severity downgrade" in error for error in errors), errors)
 
 
@@ -266,12 +347,22 @@ class PointerExtrasTest(Fixture):
         output = self.composed()
         self.assertIn("Every secret follows the documented policy (verified: lib 1.2).\n", output)
         self.assertIn("project: docs/secrets.md §2.1, project: package.json", output)
-        self.assertEqual([], compose.verify(self.reader())[0])
+        self.assertEqual([], compose_audit_packs.verify(self.reader())[0])
 
     def test_verified_entries_extend_an_existing_tag(self):
         self.replace(MODULE_PATH, "Every access is explicit.", "Every access is explicit (verified: a 1).")
         self.files[POINTERS_PATH] = pointers({"SEC-SHARED-ACCESS": {"verified": ["b 2"]}})
         self.assertIn("Every access is explicit (verified: a 1; b 2).\n", self.composed())
+
+    def test_extensionless_references_are_allowed(self):
+        self.files[POINTERS_PATH] = pointers({"SEC-NO-SECRETS": {
+            "references": ["Makefile", "Dockerfile", "docs/guide.md §2"],
+        }})
+        self.assertEqual([], compose_audit_packs.verify(self.reader())[0])
+        output = self.composed()
+        self.assertIn("project: Makefile", output)
+        self.assertIn("project: Dockerfile", output)
+        self.assertIn("project: docs/guide.md §2", output)
 
 
 class GlobalIdTest(Fixture):
@@ -307,11 +398,11 @@ class ManifestErrorTest(Fixture):
 
 
 class MapParsingTest(unittest.TestCase):
-    HEADER = "\t".join(compose.MAP_HEADER)
+    HEADER = "\t".join(compose_audit_packs.MAP_HEADER)
 
     def errors(self, text):
         errors = []
-        compose.load_map(text, errors)
+        compose_audit_packs.load_map(text, errors)
         return errors
 
     def test_bad_header(self):
@@ -328,7 +419,7 @@ class MapParsingTest(unittest.TestCase):
 class CliTest(Fixture):
     def run_cli(self, *args, files=None):
         root = self.reader(files).root
-        script = Path(compose.__file__).resolve()
+        script = Path(compose_audit_packs.__file__).resolve()
         return subprocess.run(
             [sys.executable, str(script), "--root", str(root), *args], capture_output=True, encoding="utf-8"
         ), root
@@ -369,6 +460,21 @@ class CliTest(Fixture):
         self.assertEqual(1, result.returncode)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_non_object_manifest_fails_without_traceback(self):
+        self.files[MANIFEST_PATH] = "[]"
+        result, _ = self.run_cli("verify")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("JSON document must be an object", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_nested_malformed_manifest_fails_without_traceback(self):
+        data = json.loads(manifest())
+        data["audit"] = None
+        self.files[MANIFEST_PATH] = json.dumps(data)
+        result, _ = self.run_cli("verify")
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 class GitReaderTest(unittest.TestCase):
     def test_reads_and_lists_from_a_root_below_the_git_top_level(self):
@@ -388,8 +494,35 @@ class GitReaderTest(unittest.TestCase):
         git("init", "--quiet")
         git("add", "nested")
         commit = git("commit-tree", git("write-tree"), "-m", "baseline")
-        reader = compose.GitReader(root, commit)
+        reader = compose_audit_packs.GitReader(root, commit)
         self.assertEqual("baseline", reader.read("docs/a.md"))
+        self.assertEqual(["a.md"], reader.listdir("docs"))
+
+    def test_branch_ref_is_resolved_once(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        (root / "docs").mkdir(parents=True)
+        (root / "docs" / "a.md").write_text("first", encoding="utf-8")
+
+        def git(*args):
+            identity = ["-c", "user.name=test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false"]
+            result = subprocess.run(
+                ["git", *identity, *args], cwd=directory.name, capture_output=True, encoding="utf-8", check=True
+            )
+            return result.stdout.strip()
+
+        git("init", "--quiet")
+        git("add", "docs/a.md")
+        first = git("commit-tree", git("write-tree"), "-m", "first")
+        git("update-ref", "refs/heads/moving", first)
+        reader = compose_audit_packs.GitReader(root, "moving")
+        (root / "docs" / "a.md").write_text("second", encoding="utf-8")
+        git("add", "docs/a.md")
+        second = git("commit-tree", git("write-tree"), "-m", "second")
+        git("update-ref", "refs/heads/moving", second)
+        self.assertEqual(first, reader.ref)
+        self.assertEqual("first", reader.read("docs/a.md"))
         self.assertEqual(["a.md"], reader.listdir("docs"))
 
 
